@@ -34,7 +34,7 @@ const title=key.length===10?dateLabel(key):key.length===4?key:'Archiv';
   <h1>{title}</h1>
   {key.length===4?months.filter(m=>m.startsWith(key)).map(m=><a class="row" href={dayPath(m)}>{dateLabel(m,true)}<Right/></a>):
    key.length===10?<><a class="sub" href={dayPath(key.slice(0,7))}>Zum Monat</a>
-    {list[0].articles.map((a,i)=><a class="row" href={articleLink(a.path)}><span class="number">{String(i+1).padStart(2,'0')}</span><div>{a.title}<small>{categories[a.category]} · {a.levels.A2.minutes} Min.</small></div><Right/></a>)}
+    {list[0].articles.map((a,i)=><a class="row" href={articleLink(a.path)}><span class="number">{String(i+1).padStart(2,'0')}</span><div>{a.title}<small>{categories[a.category]} · <span class="story-level">{a.level}</span> · {a.minutes} Min.</small></div><Right/></a>)}
     <p class="hint">{list[0].articles.length} {list[0].articles.length===1?'Meldung':'Meldungen'} · {list[0].notice}</p></>:
     month?<><div class="calendar">
     <div class="flex justify-between items-center">

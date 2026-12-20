@@ -1,21 +1,14 @@
 import { expect, test } from "@playwright/test";
 
-test("read, switch levels, save a word and return to it", async ({ page }) => {
+test("read a fixed level, save a word and return to it", async ({ page }) => {
 	await page.goto("./");
 	await expect(page.locator("html")).toHaveAttribute("lang", "de");
 	const heading = page.locator("h1");
 	await expect(heading).toContainText("Ein Bus");
-	for (const level of ["A2", "B1", "B2", "A1"]) {
-		await page.getByRole("button", { name: level, exact: true }).click();
-		await expect(page.locator("[data-version]:visible")).toHaveAttribute(
-			"data-version",
-			level,
-		);
-	}
-	await page.reload();
-	await expect(page.locator("[data-version]:visible")).toHaveAttribute(
-		"data-version",
-		"A1",
+	await expect(page.locator(".story")).toHaveCount(1);
+	await expect(page.locator(".story-level")).toHaveText("A2");
+	await expect(page.getByRole("button", { name: /^(A2|B1|B2)$/ })).toHaveCount(
+		0,
 	);
 	const term = page.locator(".term:visible").first();
 	await term.click();
@@ -103,9 +96,9 @@ test("an archive article never replaces today's progress or preferences", async 
 }) => {
 	await page.goto("./");
 	await page.getByText("Weiter", { exact: true }).click();
-	await page.getByRole("button", { name: "B2", exact: true }).click();
+
 	const story = await page.locator("h1").innerText();
-	await page.goto("./2025/12/31/musik-im-park/?stufe=B1");
+	await page.goto("./2025/12/31/musik-im-park/?stufe=B2");
 	await expect(page.locator("[data-version]:visible")).toHaveAttribute(
 		"data-version",
 		"B1",
@@ -115,7 +108,7 @@ test("an archive article never replaces today's progress or preferences", async 
 	await expect(page.locator("h1")).toHaveText(story, { timeout: 1500 });
 	await expect(page.locator("[data-version]:visible")).toHaveAttribute(
 		"data-version",
-		"B2",
+		"A2",
 	);
 });
 test("local only audio and usable words when persistent storage is blocked", async ({
@@ -162,4 +155,19 @@ test("a missed edition shows the real date", async ({ page }) => {
 		"Letzte Ausgabe vom 20. Dezember 2026",
 		{ timeout: 1000 },
 	);
+});
+test("day overview shows five fixed levels and permanent links", async ({
+	page,
+}) => {
+	await page.goto("./2026/12/20/");
+	await expect(page.locator(".row .story-level")).toHaveText([
+		"A2",
+		"A2",
+		"B1",
+		"B1",
+		"B2",
+	]);
+	await page.locator(".row").last().click();
+	await expect(page.locator(".story-level")).toHaveText("B2");
+	await expect(page.locator(".story")).toHaveCount(1);
 });

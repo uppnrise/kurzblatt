@@ -2,6 +2,10 @@
 
 **Launch is disabled.** No real collection, AI model, quota or legal clearance ships with the project. Local builds use fictional material from `tests/fixtures/demo` when production editions are absent. Pages requires an actual edition in `content/editions` and rejects the fictional source.
 
+## Manual operation
+
+Keep generation disabled while preparing editions by hand. A full edition contains five distinct events, each with a single text. Select two A2, two B1 and one B2 story. Give each article a top-level `level`, `factIds` and `terms` and exactly one matching Markdown heading. Use the local review instructions below. The provider settings are for a future trial.
+
 ## Rehearse locally
 
 Run `pnpm pipeline` to replay the five fictional stories with a fixed Berlin clock, simulated rights renewal and synthetic cost units. The script rebuilds a temporary Markdown edition, reuses the dictionary, validates it, prints a report and removes the temporary directory. It does not call an API or update the archive. Run `pnpm exec vitest run tests/pipeline.test.ts` for adversarial cases and a second run through the production path with a mocked feed and model in an isolated checkout. Run `pnpm build` separately to test static site generation.
@@ -29,13 +33,13 @@ Run `pnpm pipeline` to replay the five fictional stories with a fixed Berlin clo
 
 A structured feed must already supply checked facts and level-specific references. Configure `FEEDS` as a JSON array, for example `[{"sourceId":"example","url":"https://news.invalid/daily","articlePath":"/reports/"}]`. This example is intentionally unreachable. Review the exact endpoint and document path before configuration. The source record must grant all five permissions with a review interval of at most 90 days. The adapter requests JSON over HTTPS without redirects and limits each response to ten seconds, 256 KiB and 30 articles. Every item must match the article front matter schema. Source links must be on the feed origin under the configured path. The model receives statements and vocabulary requirements, never raw pages. Feed operators must independently verify statements, event keys and attribution. No real publisher has demonstrated this format yet.
 
-Alternatively, supply reviewed article front matter in `scripts/news/queue/YYYY-MM-DD/YYYY-MM-DD-slug.md` and list the exact source URLs in `ENDPOINTS` as a JSON array. The pipeline generates the four bodies. It never imports arbitrary RSS or grants source rights automatically.
+Alternatively, supply reviewed article front matter in `scripts/news/queue/YYYY-MM-DD/YYYY-MM-DD-slug.md` and list the exact source URLs in `ENDPOINTS` as a JSON array. The pipeline generates one body at the assigned level. The provider must return one JSON object with a single string field named `text`. It never imports arbitrary RSS or grants source rights automatically.
 
 The 06:17 Europe/Berlin schedule and manual dispatch share one lock. Dispatch with a past date for manual catch-up. Empty runs preserve the previous edition. The model budget reserves at most 80 percent of the supplied allowance, including one possible correction per candidate. Provider failures stop the run. The quota input is a snapshot, not a persistent meter. Before unattended operation, arrange a trusted allowance refresh and account for failed attempts and concurrent workloads. Never reuse stale values.
 
 ## Review and recovery
 
-For D through D+13, review the proposal on `edition/YYYY-MM-DD`. Missing D, a rejected proposal, a historical target or absent attestations also require manual review. Check all levels against the evidence, including names, units, certainty and examples. Automated checks detect only some discrepancies. Confirm the provisional `publishedAt` timestamp at approval, update it to the approval time and review the final diff before merging. Review old proposals manually even after the pilot. If a branch push succeeded but PR creation failed, inspect the existing branch and open its PR without generating again.
+For D through D+13, review the proposal on `edition/YYYY-MM-DD`. Missing D, a rejected proposal, a historical target or absent attestations also require manual review. Check every story against the evidence, including names, units, certainty and examples. Automated checks detect only some discrepancies. Confirm the provisional `publishedAt` timestamp at approval, update it to the approval time and review the final diff before merging. Review old proposals manually even after the pilot. If a branch push succeeded but PR creation failed, inspect the existing branch and open its PR without generating again.
 
 From D+14, eligible new runs can add only new Markdown articles and an edition to main. They invoke Pages explicitly. A human merge triggers Pages via push. Review at least one edition per week and record errors, corrections, topic coverage and costs. Monitor scheduled workflow inactivity.
 
@@ -45,4 +49,4 @@ If deployment fails, retry Pages on current main without generation. For a live 
 
 Prepare a complete content tree in the ignored `.review/` folder. Use `publishedAt: null` for the edition. For a historical exercise document the actual dates, missing timestamp precision and source scope. Candidate records are readable only in preview. Rejected and suspended records stay blocked. Check permission for local processing before adding material. No preview setting grants publication rights.
 
-Run `KURZBLATT_REVIEW=1 pnpm dev --host 127.0.0.1 --port 4340` and open the project subpath on that port. Check every level, highlighted form, example and source link. Keep this local and separate from the installed reader. CI and release builds reject review mode. Only copy approved files to content after review and use the actual approval timestamp.
+Run `KURZBLATT_REVIEW=1 pnpm dev --host 127.0.0.1 --port 4340` and open the project subpath on that port. Check each story’s level, highlighted form, example and source link. Keep this local and separate from the installed reader. CI and release builds reject review mode. Only copy approved files to content after review and use the actual approval timestamp.

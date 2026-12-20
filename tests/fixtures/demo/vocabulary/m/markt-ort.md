@@ -9,13 +9,6 @@ forms:
   plural: Märkte
 ---
 
-## A1
-
-Hier verkaufen Menschen zum Beispiel Obst und Brot.
-
-- Am Samstag kaufe ich auf dem Markt Brot.
-- Wir treffen uns vor dem Markt.
-
 ## A2
 
 An diesem Ort bieten Menschen an kleinen Ständen Waren an.

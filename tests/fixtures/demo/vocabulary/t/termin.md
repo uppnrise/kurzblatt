@@ -9,13 +9,6 @@ forms:
   plural: Termine
 ---
 
-## A1
-
-Dann treffe ich jemanden. Die Zeit steht schon fest.
-
-- Bei der Bank habe ich morgen einen Termin.
-- Ich verschiebe den Termin beim Friseur.
-
 ## A2
 
 Das ist eine feste Zeit für ein Treffen.

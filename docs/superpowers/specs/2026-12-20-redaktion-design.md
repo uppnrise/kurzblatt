@@ -26,22 +26,20 @@ Prefer Deutschland when suitable. Then favor unrepresented categories. Within ea
 
 Prepare a fact sheet before writing. Give each fact an ID, source, precise reference and time context. Who does what, when, where and with what degree of certainty? Include units, reference periods and comparison baselines for numbers. Avoid direct quotations. Distinguish forecasts, plans and confirmed events. Hold stories when sources disagree on essential facts.
 
-Write all four versions from the same fact sheet. A1 may omit secondary details. Never turn “plant” into “macht” or percentage points into percentages at any level. The headline must be understandable at A1. Choose another topic if simplifying it to A1 would change its meaning.
+Assign a level before drafting. Choose two everyday events for A2, two suitable for B1 and one with enough context for B2. Each event appears once. Write one headline and one text at its assigned level. Preserve certainty, units and comparison periods. Choose a different event when simplifying would change its meaning.
 
 | Level | Target length excluding headline | Editorial guidance |
 | --- | --- | --- |
-| A1 | 40–60 words | Concrete people and things. One idea per sentence. Common verbs, present tense and clear repetition. |
 | A2 | 60–80 words | Short clauses linked by “weil” or “wenn”. Everyday language, chronological order and simple past forms. |
 | B1 | 80–120 words | Connect causes and effects supported by sources. Explain specialist terms. Attribute viewpoints clearly. |
 | B2 | 120–150 words | Explain nuances in documented relationships. Preserve qualifications and indirect speech. Avoid unnecessary complexity. |
 
-Count words in the visible body. Count each hyphenated compound and decimal number as one word. Round reading time up to whole minutes, with a one-minute minimum. Suggested speeds in ascending level order are 60, 80, 100 and 120 words per minute. Justify length deviations in the review report or regenerate. Assess comprehension separately from word count.
+Count words in the visible body. Count each hyphenated compound and decimal number as one word. Round reading time up to whole minutes, with a one-minute minimum. Suggested speeds in ascending level order are 80, 100 and 120 words per minute. Justify length deviations in the review report or regenerate. Assess comprehension separately from word count.
 
-## Comparing the four levels
+## Style examples for editors
 
-These fictional facts are for a language test. The city plans to open its library on Sundays from 10:00 to 14:00 starting in January. The city council has yet to decide. These excerpts are deliberately short.
+These excerpts illustrate writing styles for editors. Publish only one text per event. The city plans to open its library on Sundays from 10:00 to 14:00 starting in January. The city council has yet to decide. These excerpts are deliberately short.
 
-- **A1** “Die Stadt hat einen Plan. Die Bibliothek soll ab Januar auch am Sonntag öffnen. Der Plan ist noch nicht sicher.”
 - **A2** “Ab Januar soll die Bibliothek auch sonntags von 10 bis 14 Uhr öffnen. Der Stadtrat muss noch Ja sagen.”
 - **B1** “Die Stadt möchte die Bibliothek ab Januar auch sonntags von 10 bis 14 Uhr öffnen. Der Stadtrat hat über den Vorschlag noch nicht entschieden.”
 - **B2** “Die Stadt plant, die Öffnungszeiten der Bibliothek ab Januar auf den Sonntag auszuweiten. Für die zusätzliche Öffnungszeit von 10 bis 14 Uhr steht die Zustimmung des Stadtrats noch aus.”
@@ -63,4 +61,4 @@ For “steigen” in the sense of an increase at A2, use “Etwas wird mehr oder
 
 ## Approval checklist
 
-Compare all four versions of each story side by side. Mark each criterion as passed or flagged for review. Cover the main point, certainty, numbers, names, language, readability, meanings of marked words, grammar and examples. Record the level and passage for every issue. Incorrect facts, unclear rights or a missing version block the article. Style edits must preserve the facts. Compare all affected levels again after corrections.
+Check the edition mix and compare each text with its own fact sheet. Mark each criterion as passed or flagged for review. Cover the main point, certainty, numbers, names, language, readability, meanings of marked words, grammar and examples. Record the level and passage for every issue. Incorrect facts, unclear rights or a missing or mismatched level block the article. Style edits must preserve the facts. Check the corrected text and its vocabulary again after changes.

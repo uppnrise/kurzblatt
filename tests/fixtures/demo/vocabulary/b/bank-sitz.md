@@ -9,13 +9,6 @@ forms:
   plural: Bänke
 ---
 
-## A1
-
-Hier können mehrere Menschen zusammen sitzen.
-
-- Am See steht eine Bank.
-- Im Flur sitzen die Kinder auf einer Bank.
-
 ## A2
 
 Das ist ein langer Sitz für mehrere Personen.

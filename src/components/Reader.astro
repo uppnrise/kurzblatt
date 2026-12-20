@@ -1,7 +1,7 @@
 ---
 import Layout from './Layout.astro';
 import {base,dayPath,dateLabel,articleLink} from '../lib/reading';
-import {categories,levels,type Edition} from '../lib/content';
+import {categories,type Edition} from '../lib/content';
 import ArrowLeft from '@lucide/astro/icons/arrow-left';
 import ArrowRight from '@lucide/astro/icons/arrow-right';
 import X from '@lucide/astro/icons/x';
@@ -20,7 +20,7 @@ const path=articleLink(article.path);
 const demo=article.sources.some(s=>s.sourceId==='musterblatt');
 ---
 <Layout title={article.title} active={current?'Heute':'Archiv'} canonical={path}>
- <section id="reader" data-edition={date} data-home={home} data-current={current} data-path={path}>
+ <section id="reader" data-edition={date} data-story-level={article.level} data-home={home} data-current={current} data-path={path}>
   <div class="edition flex items-center justify-between gap-3">
     <a data-offline-page={dayPath(date)} href={dayPath(date)}>{dateLabel(date)}</a>
     <div class="flex items-center gap-3">
@@ -34,21 +34,16 @@ const demo=article.sources.some(s=>s.sourceId==='musterblatt');
   <article>
     <div class="flex justify-between gap-3 items-center">
       <span class="category">{categories[article.category]}</span>
-      <div class="segment js" role="group" aria-label="Sprachniveau">
-       {levels.map(l=><button data-level={l} aria-pressed={l==='A2'}>{l}</button>)}
-      </div>
+      <span class="story-level" aria-label={'Sprachniveau '+article.level}>{article.level}</span>
     </div>
     <h1 tabindex="-1">{article.title}</h1>
-    <div class="meta flex items-center gap-2"><Clock size={15}/><span id="time">{article.levels.A2.minutes}</span> Min. Lesezeit
+    <div class="meta flex items-center gap-2"><Clock size={15}/><span id="time">{article.minutes}</span> Min. Lesezeit
       {demo&&<span class="sample">· Übungstext</span>}
     </div>
-    {levels.map(l=>{
-      const v=article.levels[l];
-      return <div data-version={l} data-minutes={v.minutes} hidden={l!=='A2'}>
-        <p class="story">{v.terms.map((t,i)=><>{v.text.slice(i?v.terms[i-1].end:0,t.start)}<button class="term" data-term={JSON.stringify(t)}>{t.surface}</button></>)}{v.text.slice(v.terms.at(-1)?.end??0)}</p>
+    <div data-version={article.level}>
+        <p class="story">{article.terms.map((t,i)=><>{article.text.slice(i?article.terms[i-1].end:0,t.start)}<button class="term" data-term={JSON.stringify(t)}>{t.surface}</button></>)}{article.text.slice(article.terms.at(-1)?.end??0)}</p>
       </div>
-    })}
-    <noscript><details><summary>Wörter im Text</summary>{article.levels.A2.terms.map(t=><p><b>{t.lemma}</b> {t.definition} {t.examples.join(' ')}</p>)}</details></noscript>
+    <noscript><details><summary>Wörter im Text</summary>{article.terms.map(t=><p><b>{t.lemma}</b> {t.definition} {t.examples.join(' ')}</p>)}</details></noscript>
     <div class="tools flex flex-wrap items-center">
       <button class="js action" id="listen"><Listen size={19}/><span>Anhören</span></button>
       <button class="action" id="stop" hidden>Stopp</button>

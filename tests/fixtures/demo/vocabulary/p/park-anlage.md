@@ -9,13 +9,6 @@ forms:
   plural: Parks
 ---
 
-## A1
-
-Hier gibt es Bäume und Wege zum Spazieren.
-
-- Im Park gibt es ein Konzert.
-- Ich gehe mit meinem Hund durch den Park.
-
 ## A2
 
 Das ist ein großer Garten mit Wegen und oft auch Wiesen.

@@ -15,7 +15,7 @@ import { parse, stringify } from "yaml";
 import {
 	articleSchema,
 	countWords,
-	levels,
+	wordLimits,
 	loadContent,
 	sourceSchema,
 } from "../src/lib/content.ts";
@@ -130,11 +130,8 @@ async function run() {
 					!article.sources.some((s) => s.sourceId === f.sourceId),
 			) ||
 			!article.facts.some((f) => f.core) ||
-			levels.some((k) =>
-				article.facts.some(
-					(f) => f.core && !article.levels[k].factIds.includes(f.id),
-				),
-			)
+			article.facts.some((f) => f.core && !article.factIds.includes(f.id)) ||
+			article.factIds.some((id) => !article.facts.some((f) => f.id === id))
 		)
 			continue;
 		const ok = article.sources.every((s) => {
@@ -195,9 +192,7 @@ async function run() {
 		);
 		if (!article) throw new Error("Testdaten");
 		return {
-			raw: JSON.stringify(
-				Object.fromEntries(levels.map((k) => [k, article.levels[k].text])),
-			),
+			raw: JSON.stringify({ text: article.text }),
 			input: 0,
 			output: 0,
 		};
@@ -229,19 +224,21 @@ async function run() {
 		async (article, repair) => {
 			const response = await provider(
 				JSON.stringify({
-					version: 1,
+					version: 2,
 					id: article.id,
-					format:
-						"JSON mit genau A1 (40–60 Wörter), A2 (60–80), B1 (80–120), B2 (120–150) als Zeichenketten. Beachte Fakten, Sicherheit und Wortformen je Stufe.",
+					level: article.level,
+					format: `JSON mit genau einem Feld "text" als Zeichenkette. Schreibe auf Niveau ${article.level}, ${wordLimits[article.level].join("–")} Wörter. Beachte Fakten, Sicherheit und Wortformen.`,
 					repair: repair
 						? "Prüfe Format, Länge, Maße, Planung und Wortvorkommen."
 						: undefined,
-					facts: article.facts.map(({ id, statement, certainty }) => ({
-						id,
-						statement,
-						certainty,
-					})),
-					levels: article.levels,
+					facts: article.facts
+						.filter((f) => article.factIds.includes(f.id))
+						.map(({ id, statement, certainty }) => ({
+							id,
+							statement,
+							certainty,
+						})),
+					terms: article.terms,
 				}),
 			);
 			usage.push({
@@ -250,22 +247,24 @@ async function run() {
 				output: response.output,
 				repair,
 			});
-			const draft = parseDraft(response.raw, article.facts);
+			const draft = parseDraft(
+				response.raw,
+				article.facts.filter((f) => article.factIds.includes(f.id)),
+			);
 			return { article, draft };
 		},
-		({ article, draft }) =>
-			!!draft &&
-			levels.every((k, i) => {
-				const n = countWords(draft[k]);
-				return (
-					n >= [40, 60, 80, 120][i] &&
-					n <= [60, 80, 120, 150][i] &&
-					article.levels[k].terms.every(
-						(t) => draft[k].split(t.surface).length > t.occurrence,
-					)
-				);
-			}),
+		({ article, draft }) => {
+			if (!draft) return false;
+			const n = countWords(draft);
+			const [min, max] = wordLimits[article.level];
+			return (
+				n >= min &&
+				n <= max &&
+				article.terms.every((t) => draft.split(t.surface).length > t.occurrence)
+			);
+		},
 	);
+	accepted.sort((a, b) => a.article.level.localeCompare(b.article.level));
 	if (!live && accepted.length !== 5)
 		throw new Error("Testausgabe unvollständig");
 	if (!accepted.length) throw new Error("Keine gültige Meldung");
@@ -282,7 +281,7 @@ async function run() {
 		save(
 			join(temp, path),
 			{ ...article, aiGenerated: true, generatedAt: cutoff },
-			levels.map((k) => `## ${k}\n\n${draft?.[k]}`).join("\n\n"),
+			`## ${article.level}\n\n${draft}`,
 		);
 	}
 	const full = accepted.length === 5;
@@ -304,7 +303,7 @@ async function run() {
 		date,
 		mode,
 		model,
-		version: 1,
+		version: 2,
 		calls,
 		remaining,
 		reserved: cost * calls,
@@ -314,7 +313,8 @@ async function run() {
 		articles: edition.articles.map((a) => ({
 			id: a.id,
 			sources: a.sources.map((s) => s.url),
-			words: levels.map((k) => a.levels[k].wordCount),
+			level: a.level,
+			words: a.wordCount,
 		})),
 	};
 	console.log(JSON.stringify(report, null, 2));

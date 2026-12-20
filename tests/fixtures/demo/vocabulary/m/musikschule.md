@@ -9,13 +9,6 @@ forms:
   plural: Musikschulen
 ---
 
-## A1
-
-Hier lernt man zum Beispiel Klavier spielen.
-
-- Die Musikschule gibt ein Konzert.
-- In der Musikschule lerne ich Geige.
-
 ## A2
 
 Hier gibt es Unterricht für Gesang und Instrumente.

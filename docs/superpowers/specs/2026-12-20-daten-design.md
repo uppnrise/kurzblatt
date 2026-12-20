@@ -6,7 +6,7 @@
 
 | Pattern | Contents and lifetime |
 | --- | --- |
-| `content/news/JJJJ/MM/JJJJ-MM-TT-kurztitel.md` | One file per event containing all four levels, permanently under version control |
+| `content/news/JJJJ/MM/JJJJ-MM-TT-kurztitel.md` | One file per event with one fixed level and one text, permanently under version control |
 | `content/vocabulary/b/bibliothek-ort.md` | One entry per sense, grouped by the first letter of its ID |
 | `content/editions/JJJJ/MM/JJJJ-MM-TT.md` | Order, articles actually published and edition status |
 | `content/sources/quellenkennung.md` | Rights review for each approved collection, including exceptions |
@@ -33,12 +33,13 @@ All files use UTF-8, unique keys and an integer schemaVersion starting at 1. Unk
 | generatedAt, aiGenerated | UTC timestamp ending in Z and a boolean. Always true for AI-generated content, even after corrections. |
 | sources | At least one source record with sourceId, url, publishedAt, accessedAt, attribution, licenseUrl, changes. Only explicitly allowed HTTPS destinations. |
 | facts | Short facts written in original wording with id, sourceId, locator, statement, core and certainty. At least one core fact. No copied articles. |
-| levels | Exactly A1, A2, B1, B2. Each level contains factIds and terms. Reference every core fact. |
-| revisions | Chronological list of timestamps, reasons and affected levels. Initially empty. |
+| level | Exactly one of A2, B1 or B2. |
+| factIds, terms | Top-level arrays. Reference every core fact and annotate five to eight expressions in the single text. |
+| revisions | Chronological list of timestamps and reasons for corrections to this story. Initially empty. |
 
-The body has exactly four second-level headings in order A1, A2, B1, B2. Each contains at least one German paragraph. No additional languages. Never enter word counts, reading times or HTML IDs manually.
+The body has exactly one heading such as `## B1` matching the level in front matter, followed by at least one German paragraph. Reject extra headings and legacy multi-text records. No additional languages. Never enter word counts, reading times or HTML IDs manually.
 
-Each terms entry contains senseId, surface and occurrence. After Unicode NFC normalization, the visible form must match an entire word or contiguous phrase exactly. Count occurrence from 1 within each version, respecting case. Reject overlapping spans, missing matches and unknown senses. In “Die Preise steigen. Auch die Mieten steigen.” the pair “steigen”, 2 refers to the second sentence. Mark separated verb components only when the selected form remains unambiguous.
+Each terms entry contains senseId, surface and occurrence. After Unicode NFC normalization, the visible form must match an entire word or contiguous phrase exactly. Count occurrence from 1 within the article, respecting case. Reject overlapping spans, missing matches and unknown senses. In “Die Preise steigen. Auch die Mieten steigen.” the pair “steigen”, 2 refers to the second sentence. Mark separated verb components only when the selected form remains unambiguous.
 
 ### Dictionary
 
@@ -48,7 +49,7 @@ Keep the same ID when improving an explanation. Assign a new ID to a new meaning
 
 ### Edition
 
-Require date, articleIds, status, publishedAt, generationMode and schemaVersion. The articleIds list is ordered and has no duplicates. A complete edition contains five articles. A partial edition contains one to four and requires a German notice in the body. Zero articles produce no edition. The generationMode field identifies manual or automatic approval. The publishedAt field records approval time. Exclude reviewers’ personal data from front matter.
+Require date, articleIds, status, publishedAt, generationMode and schemaVersion. The articleIds list is ordered and has no duplicates. A complete edition contains exactly two A2, two B1 and one B2 article. Use the order A2, A2, B1, B1, B2 by default. A partial edition contains one to four and requires a German notice in the body. The same per-level maxima apply. Zero articles produce no edition. The generationMode field identifies manual or automatic approval. The publishedAt field records approval time. Exclude reviewers’ personal data from front matter.
 
 ### Source
 
@@ -67,7 +68,7 @@ Every key starts with `kurzblatt:v1:`. Never read or delete other data on the sa
 
 | Key | Meaning | Fallback |
 | --- | --- | --- |
-| preferences | Level, font size, color scheme and speed | A2, normal, system, 1× |
+| preferences | Font size, color scheme and speed | Normal, system, 1× |
 | current | Edition date, last ID, visited IDs, completion status | First story, empty history |
 | words | One entry per senseId with level, short German definition, examples, forms, article path and save time | Empty list |
 | offline | Version and date of the last complete package, recoverable from cache | Offline status unknown |

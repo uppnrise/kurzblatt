@@ -9,13 +9,6 @@ forms:
   plural: Teiche
 ---
 
-## A1
-
-Hier ist Wasser wie in einem kleinen See.
-
-- Die Bank steht am Teich.
-- Im Garten haben wir einen Teich.
-
 ## A2
 
 Das ist ein kleines Gewässer, oft in einem Garten.

@@ -9,13 +9,6 @@ forms:
   plural: Kilometer
 ---
 
-## A1
-
-So lang sind tausend Meter.
-
-- Die Strecke ist zwei Kilometer lang.
-- Die Schule ist einen Kilometer entfernt.
-
 ## A2
 
 Damit misst man lange Wege. Ein Kilometer hat tausend Meter.

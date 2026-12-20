@@ -9,13 +9,6 @@ forms:
   plural: Samstage
 ---
 
-## A1
-
-Dieser Tag kommt vor dem Sonntag.
-
-- Am Samstag ist Markt.
-- Wir spielen jeden Samstag Karten.
-
 ## A2
 
 Das ist der Tag zwischen Freitag und Sonntag.

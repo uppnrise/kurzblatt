@@ -15,7 +15,7 @@ const {title,active,canonical=Astro.url.pathname}=Astro.props;
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   {[serif,sans].map(href=><link rel="preload" href={href} as="font" type="font/woff2" crossorigin="anonymous"/>)}
   <title>{title} · kurzblatt.</title>
-  <meta name="description" content="Kurze Nachrichten auf Deutsch lesen und Wörter im Zusammenhang verstehen. Vier Sprachniveaus von A1 bis B2."/>
+  <meta name="description" content="Kurze Nachrichten auf Deutsch lesen und Wörter im Zusammenhang verstehen. Pro Ausgabe zwei Texte auf A2, zwei auf B1 und einer auf B2."/>
   <meta name="theme-color" content="#faf9f6"/>
   <link rel="canonical" href={new URL(canonical,Astro.site)}/>
   <link rel="manifest" href={base+'manifest.webmanifest'}/>

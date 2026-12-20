@@ -599,3 +599,15 @@ small {
 		transition: none !important;
 	}
 }
+.story-level {
+	color: var(--green);
+	font-weight: 700;
+	font-variant-numeric: tabular-nums;
+}
+#reader .story-level {
+	font-size: 14px;
+	line-height: 1.5;
+	background: var(--wash);
+	padding: 4px 11px;
+	border-radius: 6px;
+}

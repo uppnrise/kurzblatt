@@ -9,13 +9,6 @@ forms:
   plural: Freitage
 ---
 
-## A1
-
-Dieser Tag kommt vor dem Samstag.
-
-- Am Freitag gehen wir ins Kino.
-- Der Kurs endet nächsten Freitag.
-
 ## A2
 
 Das ist der Tag zwischen Donnerstag und Samstag.

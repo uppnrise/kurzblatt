@@ -1,3 +1,4 @@
+import { slots, type Level } from "../../src/lib/content.ts";
 export function berlinDate(now: Date) {
 	return new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Berlin" }).format(
 		now,
@@ -113,7 +114,7 @@ export function select<T extends { eventKey: string; category: string }>(
 }
 
 // Charge the upper bound even when a provider returns invalid text.
-export async function generate<T, R>(
+export async function generate<T extends { level: Level }, R>(
 	queue: T[],
 	remaining: number | undefined,
 	ceiling: number,
@@ -125,9 +126,11 @@ export async function generate<T, R>(
 		Number.isSafeInteger(remaining) && remaining !== undefined
 			? Math.floor(remaining * 0.8)
 			: 0;
+	const available: Record<Level, number> = { ...slots };
 	let calls = 0;
 	for (const story of queue) {
 		if (accepted.length === 5) break;
+		if (!available[story.level]) continue;
 		for (const repair of [false, true]) {
 			if (
 				!Number.isSafeInteger(ceiling) ||
@@ -139,6 +142,7 @@ export async function generate<T, R>(
 			const response = await request(story, repair);
 			if (valid(response, story)) {
 				accepted.push(response);
+				available[story.level]--;
 				break;
 			}
 		}

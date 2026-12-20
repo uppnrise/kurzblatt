@@ -6,8 +6,6 @@ export function fresh(published: string, cutoff: string, previous?: string) {
 	return Date.parse(published) > start && Date.parse(published) <= end;
 }
 
-const keys = ["A1", "A2", "B1", "B2"] as const;
-export type Draft = Record<(typeof keys)[number], string>;
 type Fact = { statement: string; certainty: string };
 
 function figures(text: string) {
@@ -17,35 +15,33 @@ function figures(text: string) {
 		) ?? []
 	);
 }
-export function parseDraft(raw: string, facts: Fact[]): Draft | null {
+export function parseDraft(raw: string, facts: Fact[]): string | null {
 	try {
 		const result = JSON.parse(raw);
-		if (Object.keys(result).length !== 4) return null;
+		if (Object.keys(result).length !== 1) return null;
 		const known = new Set(facts.flatMap((f) => figures(f.statement)));
-		for (const key of keys) {
-			const text = result[key];
-			if (
-				typeof text !== "string" ||
-				!text.trim() ||
-				text.length > 4000 ||
-				/[<>[\]{}#`*_\\/]|\w+:|www\.|\p{L}\.\p{L}/iu.test(text) ||
-				figures(text).some((value) => !known.has(value))
+		const text = result.text;
+		if (
+			typeof text !== "string" ||
+			!text.trim() ||
+			text.length > 4000 ||
+			/[<>[\]{}#`*_\\/]|\w+:|www\.|\p{L}\.\p{L}/iu.test(text) ||
+			figures(text).some((value) => !known.has(value))
+		)
+			return null;
+		if (
+			facts.some((f) => f.certainty === "planned") &&
+			!/\b(plan\w*|soll\w*|will|geplant|vorgeschlagen|vorgesehen|möchte\w*)\b/iu.test(
+				text,
 			)
-				return null;
-			if (
-				facts.some((f) => f.certainty === "planned") &&
-				!/\b(plan\w*|soll\w*|will|geplant|vorgeschlagen|vorgesehen|möchte\w*)\b/iu.test(
-					text,
-				)
-			)
-				return null;
-			if (
-				facts.some((f) => f.certainty === "estimated") &&
-				!/\b(rund|etwa|circa|ungefähr|geschätzt)\b/iu.test(text)
-			)
-				return null;
-		}
-		return result;
+		)
+			return null;
+		if (
+			facts.some((f) => f.certainty === "estimated") &&
+			!/\b(rund|etwa|circa|ungefähr|geschätzt)\b/iu.test(text)
+		)
+			return null;
+		return text;
 	} catch {
 		return null;
 	}

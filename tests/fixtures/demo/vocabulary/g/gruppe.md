@@ -9,13 +9,6 @@ forms:
   plural: Gruppen
 ---
 
-## A1
-
-Das sind mehrere Menschen zusammen.
-
-- Unsere Gruppe läuft zusammen los.
-- Eine Gruppe besucht das Museum.
-
 ## A2
 
 Diese Menschen machen etwas zusammen.

@@ -9,13 +9,6 @@ forms:
   plural: Busse
 ---
 
-## A1
-
-Er bringt viele Menschen von Ort zu Ort.
-
-- Am Bahnhof wartet ein Bus.
-- Wir fahren mit dem Bus zur Schule.
-
 ## A2
 
 Dieses große Auto hat Platz für viele Fahrgäste.

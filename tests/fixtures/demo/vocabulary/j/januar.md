@@ -9,13 +9,6 @@ forms:
   plural: Januare
 ---
 
-## A1
-
-Das Jahr beginnt mit diesem Monat.
-
-- Im Januar fährt der Bus öfter.
-- Meine Schwester hat im Januar Geburtstag.
-
 ## A2
 
 Das ist der erste Monat im Jahr.

@@ -48,9 +48,7 @@ listen.onclick = () => {
 		speak(
 			document.querySelector("h1")!.innerText +
 				". " +
-				document.querySelector<HTMLElement>(
-					"[data-version]:not([hidden]) .story",
-				)!.innerText,
+				document.querySelector<HTMLElement>("#reader .story")!.innerText,
 			true,
 		);
 	} else if (synth.paused) {

@@ -9,13 +9,6 @@ forms:
   plural: Brücken
 ---
 
-## A1
-
-Darauf geht man über einen Fluss.
-
-- Wir warten an der Brücke.
-- Der Zug fährt über eine Brücke.
-
 ## A2
 
 So kommt man über Wasser oder eine Straße.

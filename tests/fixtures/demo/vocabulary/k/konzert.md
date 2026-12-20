@@ -9,13 +9,6 @@ forms:
   plural: Konzerte
 ---
 
-## A1
-
-Menschen machen Musik. Andere hören zu.
-
-- Heute gibt es ein Konzert im Park.
-- Zum Geburtstag schenke ich dir Karten für ein Konzert.
-
 ## A2
 
 Bei dieser Veranstaltung spielen oder singen Menschen vor Gästen.

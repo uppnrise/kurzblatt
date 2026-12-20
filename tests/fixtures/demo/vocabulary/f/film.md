@@ -9,13 +9,6 @@ forms:
   plural: Filme
 ---
 
-## A1
-
-Man sieht Bilder, die sich bewegen.
-
-- Im Kino läuft ein neuer Film.
-- Im Unterricht sehen wir einen Film über das Meer.
-
 ## A2
 
 Viele bewegte Bilder erzählen zusammen eine Geschichte oder zeigen etwas.

@@ -9,13 +9,6 @@ forms:
   plural: Läufe
 ---
 
-## A1
-
-Viele Menschen gehen zum Start. Dann rennen sie los.
-
-- Der Lauf beginnt am Markt.
-- Die Schule organisiert einen Lauf für die Kinder.
-
 ## A2
 
 Bei diesem Sport machen Menschen eine Strecke zu Fuß in schnellem Tempo.

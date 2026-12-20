@@ -1,15 +1,6 @@
-import type { Level } from "./content";
 export const base = "/kurzblatt/";
 export const dayPath = (date: string) => base + date.replaceAll("-", "/") + "/";
-export const articleLink = (path: string, level?: Level) =>
-	base + path + (level ? "?stufe=" + level : "");
-export function preferredLevel(...values: unknown[]): Level {
-	return (
-		(values.find(
-			(v) => typeof v === "string" && ["A1", "A2", "B1", "B2"].includes(v),
-		) as Level) ?? "A2"
-	);
-}
+export const articleLink = (path: string) => base + path;
 export function monthDays(month: string) {
 	const first = new Date(month + "-01T12:00Z");
 	const last = new Date(first);

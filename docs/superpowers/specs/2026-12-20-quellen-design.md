@@ -36,7 +36,7 @@ Target €0 in additional recurring costs. Use only free allocations and the exi
 | Metric | Record |
 | --- | --- |
 | Input | Date, model ID, prompt version, source count, eligible event count |
-| Volume | Five stories, 20 versions, number of new word senses and level-specific definitions |
+| Volume | Five texts across five events (two A2, two B1 and one B2), number of new word senses and level-specific definitions |
 | Consumption | Input and output units per step, Neurons before and after, retries, runtime |
 | Quality | Deviations by level, rejected articles, correction time, correct attribution |
 | Operations | Remaining allowance, usage by other projects, build time and site size |

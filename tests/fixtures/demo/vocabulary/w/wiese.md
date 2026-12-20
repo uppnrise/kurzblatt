@@ -9,13 +9,6 @@ forms:
   plural: Wiesen
 ---
 
-## A1
-
-Hier wächst viel Gras.
-
-- Wir sitzen auf der Wiese.
-- Der Bauer mäht die Wiese.
-
 ## A2
 
 Auf dieser Fläche wachsen Gras und oft auch Blumen.

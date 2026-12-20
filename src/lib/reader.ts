@@ -1,7 +1,7 @@
 import { stop } from "./audio";
 import type { Level, Term } from "./content";
-import { notify, preferences, read, save } from "./preferences";
-import { preferredLevel } from "./reading";
+import { notify, read, save } from "./preferences";
+
 import { keep, remove, words } from "./words";
 
 const el = (id: string) => document.getElementById(id)!;
@@ -10,14 +10,12 @@ const path = root.dataset.path!;
 const date = root.dataset.edition!;
 const headline = root.querySelector("h1")!;
 const dialog = el("definition") as HTMLDialogElement;
-const choices = root.querySelectorAll<HTMLButtonElement>("[data-level]");
+
 const stories = root.querySelectorAll<HTMLAnchorElement>(".progress a");
 const next = el("next") || el("end");
 const prev = el("prev");
 const allTerms = el("all-terms");
-const params = new URLSearchParams(location.search);
-let level = preferredLevel(params.get("stufe"), preferences.level);
-
+const level = root.dataset.storyLevel as Level;
 if (root.dataset.current === "true") {
 	const today = new Date().toLocaleDateString("sv-SE", {
 		timeZone: "Europe/Berlin",
@@ -39,8 +37,7 @@ if (root.dataset.current === "true") {
 		root.dataset.home === "true" &&
 		current.date === date &&
 		last &&
-		last.pathname !== path &&
-		!params.has("stufe")
+		last.pathname !== path
 	) {
 		location.replace(last.href);
 	} else {
@@ -56,40 +53,14 @@ if (root.dataset.current === "true") {
 		});
 	}
 }
-function select(l: Level) {
-	level = l;
-	stop();
-	dialog.close();
-	for (const button of choices)
-		button.setAttribute("aria-pressed", String(button.dataset.level === level));
-	for (const section of root.querySelectorAll<HTMLElement>("[data-version]")) {
-		section.hidden = section.dataset.version !== level;
-		if (!section.hidden) {
-			el("time").textContent = section.dataset.minutes!;
-			allTerms.replaceChildren();
-			for (const button of section.querySelectorAll<HTMLButtonElement>(
-				".term",
-			)) {
-				const term: Term = JSON.parse(button.dataset.term!);
-				const item = document.createElement("button");
-				item.textContent = term.lemma;
-				item.onclick = () => openWord(term, item);
-				allTerms.append(item);
-				button.onclick = () => openWord(term, button);
-			}
-		}
-	}
+for (const button of root.querySelectorAll<HTMLButtonElement>(".term")) {
+	const term: Term = JSON.parse(button.dataset.term!);
+	const item = document.createElement("button");
+	item.textContent = term.lemma;
+	item.onclick = () => openWord(term, item);
+	allTerms.append(item);
+	button.onclick = () => openWord(term, button);
 }
-select(level);
-for (const button of choices)
-	button.onclick = () => {
-		select(preferredLevel(button.dataset.level));
-		preferences.level = level;
-		save("preferences", preferences);
-		if (params.has("stufe")) history.replaceState(null, "", location.pathname);
-		headline.focus({ preventScroll: true });
-		if (headline.getBoundingClientRect().top < 0) headline.scrollIntoView();
-	};
 el("terms").onclick = () => {
 	allTerms.hidden = !allTerms.hidden;
 	el("terms").setAttribute("aria-expanded", String(!allTerms.hidden));
@@ -158,7 +129,7 @@ function openWord(term: Term, button: HTMLElement) {
 	}
 }
 el("share").onclick = async () => {
-	const url = location.origin + path + "?stufe=" + level;
+	const url = location.origin + path;
 	try {
 		if (navigator.share)
 			await navigator.share({ title: headline.innerText, url });

@@ -10,7 +10,7 @@
 | Language service | Convert verified statements and level profiles into structured draft texts | Repository write permissions or browser access |
 | Content validation | Check data contracts, cross-references and editorial rules | AI service availability during a normal build |
 | Page generation | Read and sort Markdown, then emit complete HTML pages, indexes and an offline resource list | A running application server |
-| Reading controls | Manage levels, navigation, vocabulary, audio and appearance in the browser | Sign-in or a network connection for texts already loaded |
+| Reading controls | Show fixed levels and manage navigation, vocabulary, audio and appearance in the browser | Sign-in or a network connection for texts already loaded |
 | Offline management | Make the last fully prepared edition available locally | Access to storage belonging to other projects |
 
 Data moves through three stages. The editorial process supplies versioned Markdown files. The build generates static pages and a list of required resources per edition. The browser stores only personal preferences, reading progress, copies of saved words and the offline package. Rebuilding the same content must trigger no new model requests or editorial timestamps.
@@ -27,9 +27,9 @@ Data moves through three stages. The editorial process supplies versioned Markdo
 
 Use https://bnacar.dev as the base address and `/kurzblatt/` as the project path. Derive all internal links, styles, icons, canonical URLs, manifest and worker paths from them. Set no separate CNAME for the project. Test the project path during the trial build for [Astro deployment to Pages](https://docs.astro.build/en/guides/deploy/github/). The home page, direct deep links and reloads must work without redirect rules.
 
-Each article page contains all four texts and the necessary vocabulary data. Only one level is active at a time. Without JavaScript, at least the A2 text, sources, word list and standard navigation links remain accessible. Keep the full archive file off the home page. Year and month indexes contain only their respective references. Use one canonical link per story without a level parameter. Dates, page titles and summaries are in German. A static error page links back to the home page.
+Each article page contains one text and its vocabulary data. Without JavaScript, the text, fixed level label, sources, word list and standard navigation links remain accessible. Keep the full archive file off the home page. Year and month indexes contain only their respective references. Use one canonical link per story without a level parameter. Dates, page titles and summaries are in German. A static error page links back to the home page.
 
-At 365 regular editions per year, the site generates 1,825 article files with 7,300 versions. Measure generated HTML size, dictionary entries, file count, build time and Git history separately. Test simulated one-year and five-year collections. When approaching hosting limits, reduce duplicate data and unnecessary pages first. Preserve permanent links.
+At 365 regular editions per year, the site generates 1,825 article files with 730 A2 stories, 730 B1 stories and 365 B2 stories. Measure generated HTML size, dictionary entries, file count, build time and Git history separately. Test simulated one-year and five-year collections. When approaching hosting limits, reduce duplicate data and unnecessary pages first. Preserve permanent links.
 
 ## Installation and updates
 
@@ -39,7 +39,7 @@ Place the service worker under the project path. Handle only read requests to th
 
 ### Complete package
 
-Include the entry page, day overview, all stories from the latest edition with four levels and vocabulary explanations, the empty page shell for saved words, the offline notice, required fonts, icons, scripts and styles. Exclude audio files, external source pages and older articles. The version identifier accounts for the date, corrections and dependencies. A new date alone is insufficient.
+Include the entry page, day overview, all stories from the latest edition with their assigned level and vocabulary explanations, the empty page shell for saved words, the offline notice, required fonts, icons, scripts and styles. Exclude audio files, external source pages and older articles. The version identifier accounts for the date, corrections and dependencies. A new date alone is insufficient.
 
 1. Allow immediate reading on the first online visit. Fetch the resource list in the background and build a new package separately from the active one.
 2. Accept only successful responses from the expected origin and path. Verify completeness and version consistency for every required file. Only then show “Offline verfügbar” with the date.
@@ -50,7 +50,7 @@ Include the entry page, day overview, all stories from the latest edition with f
 
 | Situation | Expected outcome |
 | --- | --- |
-| Device offline, current article saved | Text, level switching, explanations and navigation work. |
+| Device offline, current article saved | Text, level label, explanations and navigation work. |
 | Historical link without a saved copy | Show “Diese Nachricht ist offline nicht verfügbar.” with a link to the saved edition. |
 | Source link without connectivity | The publisher and reference remain readable. External retrieval requires a connection. |
 | No local voice | Reading functions remain available. Never silently substitute a network voice. |

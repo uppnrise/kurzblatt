@@ -2,9 +2,9 @@
 
 **Deutsch lernen. Auf Deutsch.**
 
-Read one story, understand a word and stop whenever you like. Each daily edition aims to offer five short news stories. Readers can choose A1, A2, B1 or B2 for each one. Definitions and example sentences stay in German, too.
+Read one story, understand a word and stop whenever you like. Each complete edition has **five distinct stories**. Two are written at A2, two at B1 and one at B2. Each story has one fixed level, visible above its headline and in the daily archive. Definitions and example sentences stay in German, too.
 
-**Local MVP** · The preview uses two fictional German editions, including five articles for the latest day. Live generation and deployment are disabled. The sample texts are for learning and testing.
+**Manual editorial preview** · The preview uses two fictional German editions, including five articles for the latest day. Live generation and deployment are disabled. The sample texts are for learning and testing.
 
 ## Run locally
 
@@ -40,7 +40,7 @@ The [MVP design](docs/superpowers/specs/2026-12-20-kurzblatt-design.md) covers d
 | Question | Document |
 | --- | --- |
 | How do readers use an edition? | [Reading, archive and vocabulary](docs/superpowers/specs/2026-12-20-leseerlebnis-design.md) |
-| How do the four levels differ? | [Editorial and language guidelines](docs/superpowers/specs/2026-12-20-redaktion-design.md) |
+| How do the three levels differ? | [Editorial and language guidelines](docs/superpowers/specs/2026-12-20-redaktion-design.md) |
 | Which data do we keep? | [Markdown and data contracts](docs/superpowers/specs/2026-12-20-daten-design.md) |
 | Which sources and costs are acceptable? | [Sources and operating limits](docs/superpowers/specs/2026-12-20-quellen-design.md) |
 | How does an edition reach the archive? | [Generation and publication](docs/superpowers/specs/2026-12-20-publikation-design.md) |

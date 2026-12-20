@@ -9,13 +9,6 @@ forms:
   plural: Bahnhöfe
 ---
 
-## A1
-
-Hier halten Züge.
-
-- Der Bus hält am Bahnhof.
-- Im Bahnhof kaufe ich eine Zeitung.
-
 ## A2
 
 Hier kann man in den Zug steigen oder aussteigen.

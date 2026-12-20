@@ -9,13 +9,6 @@ forms:
   plural: Karten
 ---
 
-## A1
-
-Damit kann ich bezahlen oder Geld holen.
-
-- Ich stecke die Karte in den Automaten.
-- Im Supermarkt bezahle ich mit der Karte.
-
 ## A2
 
 Mit diesem kleinen Stück Plastik kann man am Automaten Geld holen.

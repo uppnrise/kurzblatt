@@ -86,7 +86,7 @@ test("reserve every attempt including a correction, never exceed free buffer", a
 	] as const) {
 		let calls = 0;
 		const result = await generate(
-			["a"],
+			[{ level: "A2" }],
 			remaining,
 			10,
 			async () => ++calls,
@@ -99,7 +99,7 @@ test("reserve every attempt including a correction, never exceed free buffer", a
 test("one correction, replacement and quota rejection", async () => {
 	let calls = 0;
 	const result = await generate(
-		["a", "b"],
+		[{ level: "A2" }, { level: "B1" }],
 		100,
 		10,
 		async () => ++calls,
@@ -109,7 +109,7 @@ test("one correction, replacement and quota rejection", async () => {
 	expect(result.calls).toBe(3);
 	await expect(
 		generate(
-			["a", "b"],
+			[{ level: "A2" }, { level: "B1" }],
 			100,
 			10,
 			async () => {
@@ -150,9 +150,10 @@ test("first run, bounded catch-up and future reports", () => {
 test("untrusted drafts reject markup, invented figures, units and certainty", () => {
 	const text = "Die Stadt plant 10 Kilometer.";
 	const facts = [{ statement: text, certainty: "planned" }];
-	const draft = { A1: text, A2: text, B1: text, B2: text };
-	expect(parseDraft(JSON.stringify(draft), facts)).toEqual(draft);
-	for (const A1 of [
+	const draft = { text };
+	expect(parseDraft(JSON.stringify(draft), facts)).toEqual(text);
+	expect(parseDraft(JSON.stringify({ text, B2: text }), facts)).toBeNull();
+	for (const invalid of [
 		"",
 		"<b>plant</b>",
 		"plant https://spam.invalid",
@@ -160,7 +161,7 @@ test("untrusted drafts reject markup, invented figures, units and certainty", ()
 		"plant 11 Kilometer",
 		"Die Stadt baut 10 Kilometer.",
 	])
-		expect(parseDraft(JSON.stringify({ ...draft, A1 }), facts)).toBeNull();
+		expect(parseDraft(JSON.stringify({ text: invalid }), facts)).toBeNull();
 });
 test("provider refuses redirects and quota errors without retry", async () => {
 	let calls = 0;
@@ -207,7 +208,7 @@ test("workflow separation and closed launch gates", () => {
 					expect(step.uses).toMatch(/@[a-f0-9]{40}$/);
 	}
 });
-test("actual offline pipeline generates twenty validated versions", () => {
+test("actual offline pipeline generates five single-level stories", () => {
 	const report = JSON.parse(
 		execFileSync(process.execPath, ["scripts/pipeline.ts"], {
 			encoding: "utf8",
@@ -215,9 +216,28 @@ test("actual offline pipeline generates twenty validated versions", () => {
 	);
 	expect(report.model).toBe("simulation");
 	expect(report.articles).toHaveLength(5);
+	expect(report.articles.map((a: { level: string }) => a.level)).toEqual([
+		"A2",
+		"A2",
+		"B1",
+		"B1",
+		"B2",
+	]);
 	expect(
-		report.articles.flatMap((a: { words: number[] }) => a.words),
-	).toHaveLength(20);
+		report.articles.every((a: { words: number }) => Number.isInteger(a.words)),
+	).toBe(true);
+});
+test("skip filled levels before spending quota and replace failed stories", async () => {
+	const input = ["B2", "B2", "A2", "A2", "A2", "A2", "B1", "B1"] as const;
+	const result = await generate(
+		input.map((level, i) => ({ level, i })),
+		100,
+		10,
+		async (a) => a.i,
+		(i) => i !== 2,
+	);
+	expect(result.accepted).toEqual([0, 3, 4, 6, 7]);
+	expect(result.calls).toBe(7);
 });
 
 import { readFeed } from "../scripts/news/feed.ts";
@@ -272,7 +292,7 @@ test("feed adapter checks rights before fetch and rejects redirects, oversized a
 import { cpSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import { levels, loadContent } from "../src/lib/content.ts";
+import { loadContent } from "../src/lib/content.ts";
 
 test("a mocked production run writes only one edition in an isolated checkout and skips reruns", () => {
 	const temp = mkdtempSync(join(tmpdir(), "editorial-"));
@@ -297,9 +317,7 @@ test("a mocked production run writes only one edition in an isolated checkout an
 		const modelReply = {
 			success: true,
 			result: {
-				response: JSON.stringify(
-					Object.fromEntries(levels.map((k) => [k, story.levels[k].text])),
-				),
+				response: JSON.stringify({ text: story.text }),
 				usage: { prompt_tokens: 2, completion_tokens: 3 },
 			},
 		};

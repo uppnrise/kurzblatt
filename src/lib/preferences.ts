@@ -1,5 +1,3 @@
-import { preferredLevel } from "./reading";
-
 const prefix = "kurzblatt:v1:";
 const memory = new Map<string, unknown>();
 let timeout = 0;
@@ -58,7 +56,6 @@ export const preferences = {
 	theme: valid(stored.theme, ["system", "light", "dark"]),
 	size: valid(stored.size, ["normal", "small", "large"]),
 	speed: valid(stored.speed, ["1", "0.75", "1.25"]),
-	level: preferredLevel(stored.level),
 };
 function refresh() {
 	const html = document.documentElement;

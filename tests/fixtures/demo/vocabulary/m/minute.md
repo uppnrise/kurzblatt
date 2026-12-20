@@ -9,13 +9,6 @@ forms:
   plural: Minuten
 ---
 
-## A1
-
-Das sind sechzig Sekunden.
-
-- Das Lied dauert drei Minuten.
-- Der Reis braucht noch eine Minute.
-
 ## A2
 
 Eine Stunde hat sechzig solche Teile.

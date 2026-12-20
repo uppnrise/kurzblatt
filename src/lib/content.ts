@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { parse } from "yaml";
 import { z } from "zod";
 
-export const levels = ["A1", "A2", "B1", "B2"] as const;
+export const levels = ["A2", "B1", "B2"] as const;
 export type Level = (typeof levels)[number];
 export const categories = {
 	deutschland: "Deutschland",
@@ -16,7 +16,13 @@ export const categories = {
 	umwelt: "Umwelt",
 	spiele: "Videospiele",
 };
-const speed = { A1: 60, A2: 80, B1: 100, B2: 120 };
+export const slots = { A2: 2, B1: 2, B2: 1 } as const;
+export const wordLimits = {
+	A2: [60, 80],
+	B1: [80, 120],
+	B2: [120, 150],
+} as const;
+const speed = { A2: 80, B1: 100, B2: 120 };
 export function slugify(title: string) {
 	const slug = title
 		.normalize()
@@ -118,16 +124,14 @@ export const articleSchema = z.strictObject({
 				!fs.some((f) => f.core && f.certainty === "disputed") &&
 				distinct(fs.map((f) => f.id)),
 		),
-	levels: z.record(
-		z.enum(levels),
-		z.strictObject({ factIds: ids, terms: z.array(termSchema).min(5).max(8) }),
-	),
+	level: z.enum(levels),
+	factIds: ids,
+	terms: z.array(termSchema).min(5).max(8),
 	revisions: z
 		.array(
 			z.strictObject({
 				timestamp: utc,
 				reason: s,
-				levels: z.array(z.enum(levels)).min(1).refine(distinct),
 			}),
 		)
 		.refine((rs) =>
@@ -189,17 +193,17 @@ type Meaning = {
 };
 export type Term = z.infer<typeof termSchema> &
 	Meaning & { start: number; end: number };
-type Version = {
+type Reading = {
 	text: string;
 	wordCount: number;
 	minutes: number;
 	terms: Term[];
 	factIds: string[];
 };
-export type Article = Omit<z.infer<typeof articleSchema>, "levels"> & {
-	path: string;
-	levels: Record<Level, Version>;
-};
+export type Article = Omit<z.infer<typeof articleSchema>, "terms"> &
+	Reading & {
+		path: string;
+	};
 export type Edition = Omit<z.infer<typeof editionSchema>, "publishedAt"> & {
 	notice: string;
 	publishedAt: string;
@@ -214,7 +218,7 @@ function check(
 ): asserts ok {
 	if (!ok) throw Error(`${file} · ${path} · ${reason}`);
 }
-function sections(body: string, file: string, all: boolean) {
+function sections(body: string, file: string, expected?: Level) {
 	const parts = body.split(/^## ([^\n]*)$/m);
 	const heads = parts.filter((_, i) => i % 2);
 	check(
@@ -222,9 +226,9 @@ function sections(body: string, file: string, all: boolean) {
 			heads.length &&
 			distinct(heads) &&
 			heads.join(",") ===
-				levels.filter((l) => all || heads.includes(l)).join(","),
+				(expected ?? levels.filter((l) => heads.includes(l)).join(",")),
 		file,
-		"A1, A2, B1, B2",
+		expected ?? "A2, B1, B2",
 		"Abschnitte fehlen, sind doppelt oder falsch sortiert.",
 	);
 	const result = new Map<string, string>();
@@ -332,7 +336,7 @@ export function loadContent(
 			adjective: "Adjektiv",
 			phrase: "Wendung",
 		}[d.partOfSpeech];
-		for (const [level, text] of sections(body, file, false)) {
+		for (const [level, text] of sections(body, file)) {
 			const m = text.match(/^([^\n]+)\n+[-*] (.+)\n[-*] (.+)$/);
 			check(m, file, level, "Eine Erklärung und genau zwei Beispiele angeben.");
 			entries.set(level, {
@@ -384,64 +388,51 @@ export function loadContent(
 				"Eindeutiger Beleg fehlt.",
 			);
 		}
-		const texts = sections(body, file, true);
-		const versions = {} as Record<Level, Version>;
-		for (const level of levels) {
-			const text = texts.get(level);
-			check(text, file, level, "Text fehlt.");
-			const { factIds, terms } = d.levels[level];
-			check(
-				factIds.every((id) => d.facts.some((f) => f.id === id)) &&
-					d.facts.every((f) => !f.core || factIds.includes(f.id)),
-				file,
-				`${level}.factIds`,
-				"Kernaussage fehlt oder Aussage unbekannt.",
-			);
-			const spans = terms
-				.map((t, i) => {
-					const field = `${level}.terms[${i}]`;
-					const meaning = meanings.get(t.senseId)?.get(level);
-					check(meaning, file, field, "Worterklärung fehlt.");
-					const literal = t.surface.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-					const boundary = "[\\p{L}\\p{M}\\p{N}_‑-]";
-					const occurrence = [
-						...text.matchAll(
-							new RegExp(`(?<!${boundary})${literal}(?!${boundary})`, "gu"),
-						),
-					][t.occurrence - 1];
-					check(
-						occurrence,
-						file,
-						field,
-						"Wort an dieser Stelle nicht gefunden.",
-					);
-					return {
-						...t,
-						...meaning,
-						start: occurrence.index,
-						end: occurrence.index + t.surface.length,
-					};
-				})
-				.sort((a, b) => a.start - b.start);
-			check(
-				spans.every((t, i) => !i || spans[i - 1].end <= t.start),
-				file,
-				`${level}.terms`,
-				"Markierungen überlappen sich.",
-			);
-			const wordCount = countWords(text);
-			versions[level] = {
-				text,
-				wordCount,
-				minutes: Math.max(1, Math.ceil(wordCount / speed[level])),
-				factIds,
-				terms: spans,
-			};
-		}
+		const { level, factIds, terms } = d;
+		const text = sections(body, file, level).get(level);
+		check(text, file, level, "Text fehlt.");
+		check(
+			factIds.every((id) => d.facts.some((f) => f.id === id)) &&
+				d.facts.every((f) => !f.core || factIds.includes(f.id)),
+			file,
+			`${level}.factIds`,
+			"Kernaussage fehlt oder Aussage unbekannt.",
+		);
+		const spans = terms
+			.map((t, i) => {
+				const field = `${level}.terms[${i}]`;
+				const meaning = meanings.get(t.senseId)?.get(level);
+				check(meaning, file, field, "Worterklärung fehlt.");
+				const literal = t.surface.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+				const boundary = "[\\p{L}\\p{M}\\p{N}_‑-]";
+				const occurrence = [
+					...text.matchAll(
+						new RegExp(`(?<!${boundary})${literal}(?!${boundary})`, "gu"),
+					),
+				][t.occurrence - 1];
+				check(occurrence, file, field, "Wort an dieser Stelle nicht gefunden.");
+				return {
+					...t,
+					...meaning,
+					start: occurrence.index,
+					end: occurrence.index + t.surface.length,
+				};
+			})
+			.sort((a, b) => a.start - b.start);
+		check(
+			spans.every((t, i) => !i || spans[i - 1].end <= t.start),
+			file,
+			`${level}.terms`,
+			"Markierungen überlappen sich.",
+		);
+		const wordCount = countWords(text);
 		news.set(d.id, {
 			...d,
+			text,
+			wordCount,
+			minutes: Math.max(1, Math.ceil(wordCount / speed[level])),
+			terms: spans,
 			path: `${d.date.replaceAll("-", "/")}/${d.slug}/`,
-			levels: versions,
 		});
 	}
 	const editions = files(root, "editions", editionSchema).map(
@@ -477,6 +468,15 @@ export function loadContent(
 				file,
 				"eventKey",
 				"Doppeltes Ereignis.",
+			);
+			check(
+				levels.every(
+					(level) =>
+						articles.filter((a) => a.level === level).length <= slots[level],
+				),
+				file,
+				"articleIds",
+				"Zu viele Meldungen für ein Sprachniveau.",
 			);
 			return { ...d, publishedAt: d.publishedAt ?? "", articles, notice: body };
 		},

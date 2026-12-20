@@ -8,12 +8,7 @@ import {
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { expect, it } from "vitest";
-import {
-	countWords,
-	levels,
-	loadContent,
-	slugify,
-} from "../src/lib/content.ts";
+import { countWords, loadContent, slugify } from "../src/lib/content.ts";
 
 it("builds stable complete and partial editions across years", () => {
 	const [latest, older] = loadContent("tests/fixtures/demo");
@@ -22,25 +17,51 @@ it("builds stable complete and partial editions across years", () => {
 	expect(older.notice).toBeTruthy();
 	expect(latest.articles).toHaveLength(5);
 	expect(latest.articles[0].path).toBe("2026/12/20/ein-bus-fuer-den-markt/");
-	for (const article of [...latest.articles, ...older.articles])
-		levels.forEach((level, i) => {
-			const v = article.levels[level];
-			expect(v.terms).toHaveLength(5);
-			expect(v.wordCount, article.id + level).toBeGreaterThanOrEqual(
-				[40, 60, 80, 120][i],
-			);
-			expect(v.wordCount).toBeLessThanOrEqual([60, 80, 120, 150][i]);
-			for (const t of v.terms)
-				expect(v.text.slice(t.start, t.end)).toBe(t.surface);
-		});
+	expect(latest.articles.map((a) => a.level)).toEqual([
+		"A2",
+		"A2",
+		"B1",
+		"B1",
+		"B2",
+	]);
+	for (const v of [...latest.articles, ...older.articles]) {
+		const [min, max] = { A2: [60, 80], B1: [80, 120], B2: [120, 150] }[v.level];
+		expect(v.terms).toHaveLength(5);
+		expect(v.wordCount).toBeGreaterThanOrEqual(min);
+		expect(v.wordCount).toBeLessThanOrEqual(max);
+		for (const t of v.terms)
+			expect(v.text.slice(t.start, t.end)).toBe(t.surface);
+	}
+});
+it("rejects a wrong mix even when every story is individually valid", () => {
+	const dir = mkdtempSync(join(tmpdir(), "kurzblatt-"));
+	try {
+		cpSync("tests/fixtures/demo", dir, { recursive: true });
+		const source = join(
+			dir,
+			"news/2026/12/2026-12-20-ein-bus-fuer-den-markt.md",
+		);
+		const id = "2026-12-20-sport-am-markt";
+		const other = join(dir, "news/2026/12/" + id + ".md");
+		writeFileSync(
+			other,
+			readFileSync(source, "utf8").replaceAll(
+				"ein-bus-fuer-den-markt",
+				"sport-am-markt",
+			),
+		);
+		expect(() => loadContent(dir)).toThrow(/Sprachniveau/);
+	} finally {
+		rmSync(dir, { recursive: true, force: true });
+	}
 });
 it("counts compounds and normalizes titles", () => {
 	expect(countWords("E-Bikes kosten 2,50 Euro.")).toBe(4);
 	expect(slugify(" Neue Züge für Köln! ")).toBe("neue-zuege-fuer-koeln");
 });
 it.each([
-	["## B1", "## C1"],
-	["## B1", ""],
+	["## A2", "## C1"],
+	["## A2", ""],
 	["2026-12-20", "2026-02-30"],
 	["markt-ort", "unbekannt"],
 	["occurrence: 1", "occurrence: 98"],
@@ -48,8 +69,10 @@ it.each([
 	["surface: Samstag", "surface: Markt"],
 	["factIds: [f1]", "factIds: [f2]"],
 	["schemaVersion: 1", "schemaVersion: 2"],
-	["## B2", "## B2\n<script>"],
-	["## B1", "## B1\n## B1"],
+	["## A2", "## A2\n<script>"],
+	["## A2", "## A2\n## B1"],
+	["level: A2", "level: A1"],
+	["level: A2", "level: B1"],
 	["aiGenerated: true", "aiGenerated: true\naiGenerated: true"],
 ])("rejects a malformed %s → %s", (from, to) => {
 	const dir = mkdtempSync(join(tmpdir(), "kurzblatt-"));

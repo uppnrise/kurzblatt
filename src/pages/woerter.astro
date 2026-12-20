@@ -36,7 +36,7 @@ import {base} from '../lib/reading';
   for (const word of data){
    const el=document.querySelector<HTMLTemplateElement>('#word')!.content.cloneNode(true) as DocumentFragment;
    el.querySelector('h2')!.textContent=word.lemma;
-   el.querySelector('small')!.textContent=word.level+' · '+word.forms;
+   el.querySelector('small')!.textContent=(['A2','B1','B2'].includes(word.level)?word.level+' · ':'')+word.forms;
    el.querySelector('p')!.textContent=word.definition;
    for(const example of word.examples){
     const li=document.createElement('li');
@@ -44,7 +44,7 @@ import {base} from '../lib/reading';
     el.querySelector('ul')!.append(li);
    }
    const link=el.querySelector('a')!;
-   link.href=word.path+'?stufe='+word.level;
+   link.href=word.path;
    link.textContent=word.title;
    el.querySelector('button')!.onclick=()=>{
     remove(word.senseId);

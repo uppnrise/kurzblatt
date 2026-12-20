@@ -63,11 +63,14 @@ test("rejects a corrupt update and switches after the last open window closes", 
 		]);
 		corrupt = false;
 		expect(await update()).toBe("installed");
-		await page.close();
+		// Cut the origin itself. A worker can still reach loopback during browser emulation.
+		server.close();
+		server.closeAllConnections();
 		await context.setOffline(true);
 		await other.reload();
 		await expect(other.locator("body")).toHaveText("Erste Ausgabe");
 		await other.close();
+		await page.close();
 		const restart = await context.newPage();
 		await restart.goto(home);
 		await expect(restart.locator("body")).toHaveText("Korrektur");

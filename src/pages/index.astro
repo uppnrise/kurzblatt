@@ -1,0 +1,7 @@
+---
+import {editions} from '../lib/editions';
+import Reader from '../components/Reader.astro';
+import Layout from '../components/Layout.astro';
+const [latest]=await editions();
+---
+{latest?<Reader edition={latest} index={0} home current/>:<Layout title="Heute"><h1 data-empty-edition>Noch keine Ausgabe verfügbar.</h1><a href="/kurzblatt/">Erneut laden</a></Layout>}

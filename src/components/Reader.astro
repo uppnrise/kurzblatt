@@ -1,0 +1,92 @@
+---
+import Layout from './Layout.astro';
+import {base,dayPath,dateLabel,articleLink} from '../lib/reading';
+import {categories,levels,type Edition} from '../lib/content';
+import ArrowLeft from '@lucide/astro/icons/arrow-left';
+import ArrowRight from '@lucide/astro/icons/arrow-right';
+import X from '@lucide/astro/icons/x';
+import Clock from '@lucide/astro/icons/clock-3';
+import Listen from '@lucide/astro/icons/headphones';
+import Share from '@lucide/astro/icons/share-2';
+import Book from '@lucide/astro/icons/book-open';
+import Bookmark from '@lucide/astro/icons/bookmark';
+import Volume from '@lucide/astro/icons/volume-2';
+import Link from '@lucide/astro/icons/link';
+interface Props { edition:Edition;index:number;current:boolean;home?:boolean }
+const {edition,index,current,home}=Astro.props;
+const {date,articles,notice}=edition;
+const article=articles[index];
+const path=articleLink(article.path);
+const demo=article.sources.some(s=>s.sourceId==='musterblatt');
+---
+<Layout title={article.title} active={current?'Heute':'Archiv'} canonical={path}>
+ <section id="reader" data-edition={date} data-home={home} data-current={current} data-path={path}>
+  <div class="edition flex items-center justify-between gap-3">
+    <a data-offline-page={dayPath(date)} href={dayPath(date)}>{dateLabel(date)}</a>
+    <div class="flex items-center gap-3">
+      <span class="count">{index+1} von {articles.length}</span>
+      <div class="progress flex gap-1">
+       {articles.map((a,i)=><a href={articleLink(a.path)} data-offline-page={articleLink(a.path)} aria-label={a.title} aria-current={i===index?'step':undefined} class:list={{filled:i<=index}}></a>)}
+      </div>
+    </div>
+  </div>
+  <a hidden data-offline-page={base+'woerter/'} href={base+'woerter/'}>Wörter</a>
+  <article>
+    <div class="flex justify-between gap-3 items-center">
+      <span class="category">{categories[article.category]}</span>
+      <div class="segment js" role="group" aria-label="Sprachniveau">
+       {levels.map(l=><button data-level={l} aria-pressed={l==='A2'}>{l}</button>)}
+      </div>
+    </div>
+    <h1 tabindex="-1">{article.title}</h1>
+    <div class="meta flex items-center gap-2"><Clock size={15}/><span id="time">{article.levels.A2.minutes}</span> Min. Lesezeit
+      {demo&&<span class="sample">· Übungstext</span>}
+    </div>
+    {levels.map(l=>{
+      const v=article.levels[l];
+      return <div data-version={l} data-minutes={v.minutes} hidden={l!=='A2'}>
+        <p class="story">{v.terms.map((t,i)=><>{v.text.slice(i?v.terms[i-1].end:0,t.start)}<button class="term" data-term={JSON.stringify(t)}>{t.surface}</button></>)}{v.text.slice(v.terms.at(-1)?.end??0)}</p>
+      </div>
+    })}
+    <noscript><details><summary>Wörter im Text</summary>{article.levels.A2.terms.map(t=><p><b>{t.lemma}</b> {t.definition} {t.examples.join(' ')}</p>)}</details></noscript>
+    <div class="tools flex flex-wrap items-center">
+      <button class="js action" id="listen"><Listen size={19}/><span>Anhören</span></button>
+      <button class="action" id="stop" hidden>Stopp</button>
+      <button class="js action" id="terms"><Book size={18}/>Wörter im Text</button>
+      <button class="js icon ml-auto" aria-label="Link teilen" id="share"><Share size={18}/></button>
+    </div>
+    <div id="all-terms" hidden></div>
+  </article>
+  <nav class="step flex justify-between items-center" aria-label="Nachrichten">
+    {index>0?<a id="prev" class="action" href={articleLink(articles[index-1].path)}><ArrowLeft size={18}/>Zurück</a>:<span/>}
+    {index+1<articles.length?<a id="next" class="primary" href={articleLink(articles[index+1].path)}>Weiter<ArrowRight size={19}/></a>:<a id="end" class="primary" href={dayPath(date)}>Abschließen<ArrowRight size={19}/></a>}
+  </nav>
+  <div class="credits">
+    <details>
+      <summary><Link size={16}/> Quellen {article.aiGenerated&&'· Mit KI erstellt'}</summary>
+      {article.sources.map(s=>demo?<p>{s.attribution} · {s.changes}</p>:<p><a href={s.url}>{s.attribution}</a> · {s.changes} · <a href={s.licenseUrl}>Lizenz</a></p>)}
+      {article.revisions.map(r=><p>Korrektur vom {dateLabel(r.timestamp.slice(0,10))} · {r.reason}</p>)}
+      <a href={base+'ueber/'}>So entstehen die Texte</a>
+    </details>
+    {notice&&<p>{notice}</p>}
+  </div>
+ </section>
+ <section id="done" hidden>
+   <span class="category">kurzblatt.</span>
+   <h2 tabindex="-1">{current?'Das war’s für heute.':'Ende dieser Ausgabe.'}</h2>
+   <div class="flex gap-5 items-center flex-wrap"><a id="again" class="primary" href={articleLink(articles[0].path)}>Noch einmal lesen</a><a href={base+'archiv/'}>Archiv</a></div>
+ </section>
+ <dialog id="definition" aria-labelledby="lemma">
+   <button class="icon close" data-close aria-label="Schließen"><X/></button>
+   <h2 id="lemma"></h2>
+   <p class="hint" id="forms"></p>
+   <p id="meaning"></p>
+   <h3>Beispiele</h3><ul id="examples" class="list-disc pl-5"></ul>
+   <div class="flex justify-between items-center gap-2 mt-5">
+    <button class="action" id="pronounce"><Volume size={18}/>Anhören</button>
+    <button id="save" class="primary"><Bookmark size={16}/><span>Speichern</span></button>
+   </div>
+   <p role="status" id="word-status"></p>
+ </dialog>
+ <script>import '../lib/reader';</script>
+</Layout>

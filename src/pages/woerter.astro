@@ -1,0 +1,61 @@
+---
+import Layout from '../components/Layout.astro';
+import {base} from '../lib/reading';
+---
+<Layout title="Wörter" active="Wörter">
+ <h1>Meine Wörter</h1>
+ <section id="empty" class="prose">
+   <p>Tippe im Text auf ein markiertes Wort und wähle „Speichern“.</p>
+   <a class="primary" href={base}>Zur Ausgabe</a>
+ </section>
+ <div id="list"></div>
+ <button class="sub mt-8" hidden id="clear" data-open="confirm">Alle Wörter löschen</button>
+ <dialog id="confirm" aria-labelledby="question">
+   <h2 id="question">Alle Wörter löschen?</h2>
+   <div class="flex justify-between gap-4 mt-6">
+    <button data-close>Abbrechen</button><button class="primary" data-close id="delete">Löschen</button>
+   </div>
+ </dialog>
+ <template id="word">
+  <article class="entry">
+   <h2></h2><small></small><p></p><ul class="list-disc pl-5"></ul>
+   <div class="flex justify-between items-center gap-3"><a></a><button>Entfernen</button></div>
+  </article>
+ </template>
+</Layout>
+<script>
+ import {words,remove,keep} from '../lib/words';
+ import {notify,save} from '../lib/preferences';
+ const list=document.getElementById('list')!;
+ const clear=document.getElementById('clear')!;
+ function render(){
+  const data=words();
+  list.replaceChildren();
+  document.getElementById('empty')!.hidden=!!data.length;
+  clear.hidden=!data.length;
+  for (const word of data){
+   const el=document.querySelector<HTMLTemplateElement>('#word')!.content.cloneNode(true) as DocumentFragment;
+   el.querySelector('h2')!.textContent=word.lemma;
+   el.querySelector('small')!.textContent=word.level+' · '+word.forms;
+   el.querySelector('p')!.textContent=word.definition;
+   for(const example of word.examples){
+    const li=document.createElement('li');
+    li.textContent=example;
+    el.querySelector('ul')!.append(li);
+   }
+   const link=el.querySelector('a')!;
+   link.href=word.path+'?stufe='+word.level;
+   link.textContent=word.title;
+   el.querySelector('button')!.onclick=()=>{
+    remove(word.senseId);
+    render();
+    notify('Wort entfernt.',()=>{keep(word);render()});
+   };
+   list.append(el);
+  }
+ }
+ document.getElementById('delete')!.onclick=()=>{save('words',[]);render()};
+ window.addEventListener('storage',e=>{if(e.key==='kurzblatt:v1:words')render()});
+ window.addEventListener('pageshow',render);
+ render();
+</script>

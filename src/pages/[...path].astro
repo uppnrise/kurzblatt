@@ -1,0 +1,59 @@
+---
+import type {GetStaticPaths} from "astro";
+import {editions} from "../lib/editions";
+import {base,dayPath,dateLabel,articleLink,monthDays} from "../lib/reading";
+import {categories} from "../lib/content";
+import Layout from '../components/Layout.astro';
+import Reader from '../components/Reader.astro';
+import Left from '@lucide/astro/icons/chevron-left';
+import Right from '@lucide/astro/icons/chevron-right';
+
+export const getStaticPaths= (async ()=>{
+ const all=await editions();
+ const unique=(n:number)=>[...new Set(all.map(e=>e.date.slice(0,n)))];
+ const months=unique(7);
+ const archives=['archiv',...unique(4),...months,...unique(10)].map(key=>({
+   params:{path:key.replaceAll('-','/')},
+   props:{key,months,list:all.filter(d=>d.date.startsWith(key==='archiv'?months[0]:key))}
+ }));
+ return [...archives,...all.flatMap((edition,i)=>edition.articles.map((a,index)=>({
+  params:{path:a.path.slice(0,-1)},props:{edition,index,current:i===0}
+ })))];
+}) satisfies GetStaticPaths;
+const props=Astro.props;
+const {key='',months=[],list=[]}='key' in props?props:{};
+const month=key==='archiv'?months[0]:key;
+const year=month?.slice(0,4);
+const current=months.indexOf(month);
+const title=key.length===10?dateLabel(key):key.length===4?key:'Archiv';
+
+---
+{props.edition ? <Reader {...props}/>:
+<Layout title={title} active="Archiv">
+ <div class="archive">
+  <h1>{title}</h1>
+  {key.length===4?months.filter(m=>m.startsWith(key)).map(m=><a class="row" href={dayPath(m)}>{dateLabel(m,true)}<Right/></a>):
+   key.length===10?<><a class="sub" href={dayPath(key.slice(0,7))}>Zum Monat</a>
+    {list[0].articles.map((a,i)=><a class="row" href={articleLink(a.path)}><span class="number">{String(i+1).padStart(2,'0')}</span><div>{a.title}<small>{categories[a.category]} · {a.levels.A2.minutes} Min.</small></div><Right/></a>)}
+    <p class="hint">{list[0].articles.length} {list[0].articles.length===1?'Meldung':'Meldungen'} · {list[0].notice}</p></>:
+    month?<><div class="calendar">
+    <div class="flex justify-between items-center">
+      {months[current+1]?<a class="icon" aria-label="Vorheriger Monat" href={dayPath(months[current+1])}><Left/></a>:<span class="icon"/>}
+      <a href={base+year+'/'}>{dateLabel(month,true)}</a>
+      {months[current-1]?<a class="icon" aria-label="Nächster Monat" href={dayPath(months[current-1])}><Right/></a>:<span class="icon"/>}
+    </div>
+    <div class="grid grid-cols-7">
+      {['Mo','Di','Mi','Do','Fr','Sa','So'].map(d=><b>{d}</b>)}
+      {monthDays(month).map(d=>d&&list.some(e=>e.date===d)?
+        <a data-day={d} aria-label={dateLabel(d)+' · Ausgabe verfügbar'} href={dayPath(d)}>{Number(d.slice(-2))}</a>:
+        <span data-day={d}>{d?Number(d.slice(-2)):''}</span>)}
+    </div></div>
+    {list.map(e=><a href={dayPath(e.date)} class="row"><div>{dateLabel(e.date)}<small>{e.articles.length} {e.articles.length===1?'Meldung':'Meldungen'}</small></div><Right/></a>)}</>:<p>Noch keine Ausgabe verfügbar.</p>}
+ </div>
+<script>
+ const today=new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Berlin'});
+ for(const cell of document.querySelectorAll<HTMLElement>('[data-day]')){
+   if(cell.dataset.day===today)cell.setAttribute('aria-current','date');
+ }
+</script>
+</Layout>}

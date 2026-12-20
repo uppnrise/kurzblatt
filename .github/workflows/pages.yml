@@ -1,0 +1,66 @@
+name: Pages
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  workflow_call:
+    inputs:
+      revision:
+        required: true
+        type: string
+permissions: {}
+concurrency:
+  group: kurzblatt-pages
+  cancel-in-progress: false
+env:
+  REVISION: ${{ inputs.revision || github.sha }}
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main' && vars.LAUNCH == 'approved' && vars.PAGES_ENABLED == 'true' && vars.MODE != 'pause'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ env.REVISION }}
+          persist-credentials: false
+      - run: |
+          test -n "$(find content/editions -name '*.md' -print -quit)"
+          test ! -f content/sources/musterblatt.md
+          if grep -rF 'musterblatt.invalid' content; then exit 1; fi
+      - uses: ./.github/actions/install
+      - run: |
+          pnpm check
+          pnpm test
+          pnpm build
+        env:
+          KURZBLATT_RELEASE: '1'
+          SITE_OPERATOR: ${{ vars.SITE_OPERATOR }}
+          SITE_CONTACT: ${{ vars.SITE_CONTACT }}
+          SITE_PRIVACY: ${{ vars.SITE_PRIVACY }}
+      - run: |
+          if grep -rF 'musterblatt.invalid' dist; then exit 1; fi
+          test -s dist/index.html
+          test -s dist/404.html
+          test ! -e dist/CNAME
+          test -z "$(find dist -type l -print -quit)"
+          grep -q '/kurzblatt/' dist/index.html
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: dist
+  publish:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment: github-pages
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: test "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" = "$REVISION"
+      - uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

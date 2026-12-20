@@ -1,0 +1,13 @@
+name: Locked dependencies
+description: Install the pinned toolchain from the lockfile
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      with:
+        node-version: 24.18.0
+        package-manager-cache: false
+    - shell: bash
+      run: |
+        npm install --global pnpm@11.9.0 --ignore-scripts
+        pnpm install --frozen-lockfile

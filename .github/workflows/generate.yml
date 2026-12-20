@@ -1,0 +1,114 @@
+name: Edition
+on:
+  schedule:
+    - cron: '17 6 * * *'
+      timezone: Europe/Berlin
+  workflow_dispatch:
+    inputs:
+      target:
+        description: Optional historical date (YYYY-MM-DD)
+        required: false
+        type: string
+permissions: {}
+concurrency:
+  group: kurzblatt-generation
+  cancel-in-progress: false
+jobs:
+  generate:
+    if: github.ref == 'refs/heads/main' && vars.LAUNCH == 'approved' && vars.MODE != 'pause'
+    runs-on: ubuntu-24.04
+    environment: editorial
+    timeout-minutes: 20
+    permissions:
+      contents: write
+      pull-requests: write
+    outputs:
+      revision: ${{ steps.integrate.outputs.revision }}
+    steps:
+      - id: clock
+        env:
+          TARGET: ${{ inputs.target }}
+          START: ${{ vars.PILOT_START }}
+          CADENCE: ${{ vars.CADENCE }}
+        run: |
+          started=$(date -u +%FT%TZ)
+          echo "STARTED_AT=$started" >> "$GITHUB_ENV"
+          today=$(TZ=Europe/Berlin date -d "$started" +%F)
+          day=${TARGET:-$today}
+          [[ "$day" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ && "$day" == "$(date -u -d "$day" +%F)" && ! "$day" > "$today" ]] || exit 1
+          if [[ -z "$TARGET" && "$CADENCE" == alternate ]]; then
+            [[ "$START" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]] || exit 1
+            delta=$(( $(date -u -d "$today" +%s) - $(date -u -d "$START" +%s) ))
+            if (( delta / 86400 % 2 != 0 )); then exit 0; fi
+          fi
+          echo "day=$day" >> "$GITHUB_OUTPUT"
+      - if: steps.clock.outputs.day
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          persist-credentials: false
+      - if: steps.clock.outputs.day
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DAY: ${{ steps.clock.outputs.day }}
+        run: |
+          state=$(gh pr list --base main --head "edition/$DAY" --state all --limit 1 --json state --jq '.[0].state // "NONE"')
+          echo "PROPOSAL=$state" >> "$GITHUB_ENV"
+      - if: steps.clock.outputs.day
+        uses: ./.github/actions/install
+      - id: draft
+        if: steps.clock.outputs.day
+        env:
+          LAUNCH: ${{ vars.LAUNCH }}
+          ACCOUNT: ${{ vars.CF_ACCOUNT }}
+          MODEL: ${{ vars.CF_MODEL }}
+          AI_TOKEN: ${{ secrets.WORKERS_AI_TOKEN }}
+          ENDPOINTS: ${{ vars.ENDPOINTS }}
+          FEEDS: ${{ vars.FEEDS }}
+          QUOTA_DATE: ${{ vars.QUOTA_DATE }}
+          FREE_REMAINING: ${{ vars.FREE_REMAINING }}
+          CALL_CEILING: ${{ vars.CALL_CEILING }}
+          TARGET: ${{ inputs.target }}
+          MODE: ${{ vars.MODE }}
+          PILOT_START: ${{ vars.PILOT_START }}
+          PILOT_REVIEWED: ${{ vars.PILOT_REVIEWED }}
+          CRITICAL: ${{ vars.CRITICAL }}
+        run: node scripts/pipeline.ts --live > "$RUNNER_TEMP/report.json"
+      - if: steps.draft.outputs.mode
+        run: |
+          pnpm check
+          pnpm test
+          pnpm build
+      - id: integrate
+        if: steps.draft.outputs.mode
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DAY: ${{ steps.draft.outputs.date }}
+          MODE: ${{ steps.draft.outputs.mode }}
+        run: |
+          gh auth setup-git
+          git fetch origin main
+          test "$(git rev-parse HEAD)" = "$(git rev-parse origin/main)"
+          folder="${DAY:0:4}/${DAY:5:2}"
+          git add -- "content/editions/$folder/$DAY.md" content/news/"$folder"/"$DAY"-*.md
+          test -z "$(git diff --cached --name-only --diff-filter=a)"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "Ausgabe $DAY"
+          if [[ "$MODE" == automatic ]]; then
+            git push origin HEAD:main
+            echo "revision=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          else
+            git push origin "HEAD:refs/heads/edition/$DAY"
+            gh pr create --head "edition/$DAY" --base main --title "Ausgabe $DAY" --body-file "$RUNNER_TEMP/report.json"
+          fi
+  deploy:
+    needs: generate
+    if: needs.generate.outputs.revision
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/pages.yml
+    with:
+      revision: ${{ needs.generate.outputs.revision }}

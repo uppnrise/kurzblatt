@@ -1,0 +1,65 @@
+---
+import '../styles/global.css';
+import Settings from '@lucide/astro/icons/sliders-horizontal';
+import X from '@lucide/astro/icons/x';
+import {base} from '../lib/reading';
+interface Props {title:string; active?:string; canonical?:string}
+const {title,active,canonical=Astro.url.pathname}=Astro.props;
+---
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>{title} · kurzblatt.</title>
+  <meta name="description" content="Kurze Nachrichten auf Deutsch lesen und Wörter im Zusammenhang verstehen. Vier Sprachniveaus von A1 bis B2."/>
+  <meta name="theme-color" content="#faf9f6"/>
+  <link rel="canonical" href={new URL(canonical,Astro.site)}/>
+  <link rel="manifest" href={base+'manifest.webmanifest'}/>
+  <link rel="apple-touch-icon" href={base+'icon-192.png'}/>
+  <link rel="icon" href={base+'icon.svg'}/>
+  <script is:inline>
+    try {
+      const p=JSON.parse(localStorage.getItem('kurzblatt:v1:preferences')||'{}');
+      document.documentElement.dataset.theme=p.theme||'system';
+      document.documentElement.dataset.size=p.size||'normal';
+    } catch {}
+  </script>
+  <noscript><style>.js {display:none!important}.term{pointer-events:none}</style></noscript>
+</head>
+<body>
+  <a class="skip" href="#text">Zum Text</a>
+  <header class="mast flex items-center justify-between">
+    <a class="brand" href={base}>kurzblatt<span>.</span></a>
+    <nav aria-label="Hauptnavigation" class="flex items-center">
+      {[[base,'Heute'],[base+'archiv/','Archiv'],[base+'woerter/','Wörter']].map(([href,name])=>
+        <a href={href} aria-current={active===name?'page':undefined}>{name}</a>)}
+      <button class="js icon" aria-label="Einstellungen" data-open="settings"><Settings size={19}/></button>
+    </nav>
+  </header>
+  <main id="text" tabindex="-1">{process.env.KURZBLATT_REVIEW==='1' && <p class="sample">Entwurf zur Prüfung · Nicht veröffentlicht</p>}<slot/></main>
+  <footer class="flex flex-wrap gap-3 justify-between">
+    <a href={base+'ueber/'}>Über kurzblatt.</a>
+    <span data-offline role="status"></span>
+  </footer>
+  <dialog id="settings" aria-labelledby="settings-title">
+    <button class="icon close" aria-label="Schließen" data-close><X/></button>
+    <h2 id="settings-title">Einstellungen</h2>
+    {[
+      ['theme','Darstellung',[['system','System'],['light','Hell'],['dark','Dunkel']]],
+      ['size','Schriftgröße',[['small','Klein'],['normal','Normal'],['large','Groß']]],
+      ['speed','Sprechtempo',[['0.75','0,75×'],['1','1×'],['1.25','1,25×']]]
+    ].map(([key,title,values])=>
+      <fieldset><legend>{String(title)}</legend>
+        <div class="segment">{(values as string[][]).map(([v,label])=><button data-pref={String(key)} value={v}>{label}</button>)}</div>
+      </fieldset>)}
+    <button hidden class="primary" data-install>Installieren</button>
+    <p role="status"></p><p class="hint">Auf dem Smartphone kannst du kurzblatt. über das Browsermenü zum Startbildschirm hinzufügen.</p>
+  </dialog>
+  <div id="status" role="status" hidden></div>
+  <script>
+    import '../lib/preferences';
+    import '../lib/offline';
+  </script>
+</body>
+</html>

@@ -1,0 +1,24 @@
+---
+import { editions } from '../lib/editions';
+import { publication } from '../lib/publication';
+import Layout from '../components/Layout.astro';
+const issues = await editions();
+const demo = issues.some(e=>e.articles.some(a=>a.sources.some(s=>s.sourceId==='musterblatt')));
+const info = publication(demo, process.env);
+---
+<Layout title="Über kurzblatt.">
+ <div class="prose">
+  <h1>Über kurzblatt.</h1>
+  <p>Eine Nachricht, vier Sprachniveaus. Wähle A1, A2, B1 oder B2. Tippe auf die unterstrichenen Wörter, um Erklärungen und Beispiele auf Deutsch zu lesen.</p>
+  <h2>Texte und Quellen</h2>
+  <p>{info.description}</p>
+  <p>Korrekturen erscheinen unter derselben Adresse wie die ursprüngliche Meldung.</p>
+  <h2>Datenschutz</h2>
+  <p>Lesestand, Einstellungen und Wörter bleiben in diesem Browser. Für das Lesen ohne Netz speichert er die letzte vollständige Ausgabe. Wenn du die Websitedaten löschst, gehen auch diese Daten verloren.</p>
+  <p>Für das Vorlesen nutzen wir lokale deutsche Stimmen. Es gibt keine Werbung und keine Reichweitenmessung. Beim Öffnen externer Links gelten die Datenschutzregeln der jeweiligen Anbieter.</p>
+  {info.privacy && <p class="whitespace-pre-line">{info.privacy}</p>}
+  <h2>Impressum und Kontakt</h2>
+  <p class="whitespace-pre-line">{info.operator}</p>
+  {info.contact && <p class="whitespace-pre-line">Fragen oder Korrekturen? {info.contact}</p>}
+ </div>
+</Layout>

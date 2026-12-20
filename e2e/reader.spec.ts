@@ -1,0 +1,160 @@
+import { expect, test } from "@playwright/test";
+
+test("read, switch levels, save a word and return to it", async ({ page }) => {
+	await page.goto("./");
+	await expect(page.locator("html")).toHaveAttribute("lang", "de");
+	const heading = page.locator("h1");
+	await expect(heading).toContainText("Ein Bus");
+	for (const level of ["A2", "B1", "B2", "A1"]) {
+		await page.getByRole("button", { name: level, exact: true }).click();
+		await expect(page.locator("[data-version]:visible")).toHaveAttribute(
+			"data-version",
+			level,
+		);
+	}
+	await page.reload();
+	await expect(page.locator("[data-version]:visible")).toHaveAttribute(
+		"data-version",
+		"A1",
+	);
+	const term = page.locator(".term:visible").first();
+	await term.click();
+	const dialog = page.getByRole("dialog");
+	const lemma = await dialog.locator("h2").innerText();
+	await expect(dialog.locator("li")).toHaveCount(2);
+	await dialog.getByText("Speichern", { exact: true }).click();
+	await page.keyboard.press("Escape");
+	await expect(term).toBeFocused();
+	await page.getByRole("link", { name: "Wörter", exact: true }).click();
+	await expect(page.locator("main")).toContainText(lemma);
+	await page.getByRole("button", { name: "Entfernen", exact: true }).click();
+	await page.getByText("Rückgängig").click();
+	await page.reload();
+	await expect(page.locator("main")).toContainText(lemma);
+});
+test("progress, archive, completion and settings on mobile", async ({
+	page,
+}) => {
+	await page.setViewportSize({ width: 320, height: 680 });
+	await page.goto("./");
+	await page.getByRole("button", { name: "Einstellungen" }).click();
+	await page.getByText("Dunkel", { exact: true }).click();
+	await page.getByText("Groß", { exact: true }).click();
+	await page.keyboard.press("Escape");
+	await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+	expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
+		320,
+	);
+	await page.keyboard.press("ArrowRight");
+	await expect(page.getByText("2 von 5", { exact: true })).toBeVisible();
+	const title = await page.locator("h1").innerText();
+	await page.getByText("Archiv", { exact: true }).first().click();
+	await page.getByLabel("Vorheriger Monat").click();
+	await expect(page.locator("main")).toContainText("Dezember 2025");
+	await page.getByText("Heute", { exact: true }).first().click();
+	await expect(page.locator("h1")).toHaveText(title);
+	for (let i = 0; i < 3; i++)
+		await page.getByText("Weiter", { exact: true }).click();
+	await page.getByText("Abschließen", { exact: true }).click();
+	await expect(page.locator("main")).toContainText("Das war’s für heute.");
+	await page.getByText("Noch einmal lesen").click();
+	await expect(page.locator("h1")).toContainText("Ein Bus");
+});
+test("article works without JavaScript", async ({ browser, baseURL }) => {
+	const page = await browser.newPage({ javaScriptEnabled: false, baseURL });
+	await page.goto("./2026/12/20/ein-bus-fuer-den-markt/");
+	await expect(page.locator("[data-version=A2]")).toBeVisible();
+	await expect(page.getByText("Weiter", { exact: true })).toBeVisible();
+	await page.close();
+});
+test("keeps all reading controls in view and serves local resources", async ({
+	page,
+	baseURL,
+}, testInfo) => {
+	const errors: string[] = [];
+	page.on("pageerror", (e) => errors.push(e.message));
+	page.on("request", (req) => {
+		if (!req.url().startsWith(baseURL!)) errors.push(req.url());
+	});
+	for (const width of [1280, 390, 320]) {
+		await page.setViewportSize({ width, height: 900 });
+		await page.goto("./");
+		await page.evaluate(() => document.fonts.ready);
+		expect(
+			await page.evaluate(() => document.documentElement.scrollWidth),
+		).toBe(width);
+		await page.screenshot({
+			path: testInfo.outputPath(width + ".png"),
+			fullPage: true,
+		});
+		await page.locator(".term:visible").first().click();
+		await page.screenshot({ path: testInfo.outputPath(width + "-word.png") });
+		await page.keyboard.press("Escape");
+	}
+	expect(errors).toEqual([]);
+});
+test("an archive article never replaces today's progress or preferences", async ({
+	page,
+}) => {
+	await page.goto("./");
+	await page.getByText("Weiter", { exact: true }).click();
+	await page.getByRole("button", { name: "B2", exact: true }).click();
+	const story = await page.locator("h1").innerText();
+	await page.goto("./2025/12/31/musik-im-park/?stufe=B1");
+	await expect(page.locator("[data-version]:visible")).toHaveAttribute(
+		"data-version",
+		"B1",
+	);
+	await page.getByText("Abschließen", { exact: true }).click();
+	await page.getByText("Heute", { exact: true }).click();
+	await expect(page.locator("h1")).toHaveText(story, { timeout: 1500 });
+	await expect(page.locator("[data-version]:visible")).toHaveAttribute(
+		"data-version",
+		"B2",
+	);
+});
+test("local only audio and usable words when persistent storage is blocked", async ({
+	page,
+}) => {
+	await page.addInitScript(() => {
+		Object.defineProperty(window, "speechSynthesis", { value: undefined });
+		Object.defineProperty(window, "localStorage", {
+			get: () => {
+				throw new Error("blocked");
+			},
+		});
+	});
+	await page.goto("./");
+	await page.locator("#listen").click();
+	await expect(
+		page.getByRole("status").filter({ hasText: "Stimme" }),
+	).toBeVisible();
+	await page.locator(".term:visible").first().click();
+	await page.getByText("Speichern", { exact: true }).click();
+	await expect(page.locator("#word-status")).toContainText("Schließen", {
+		timeout: 1000,
+	});
+});
+test("two tabs keep each other's saved senses", async ({ page, context }) => {
+	const other = await context.newPage();
+	for (const tab of [page, other]) await tab.goto("./");
+	for (const [tab, index] of [
+		[page, 0],
+		[other, 1],
+		[page, 2],
+	] as const) {
+		await tab.locator(".term:visible").nth(index).click();
+		await tab.getByText("Speichern", { exact: true }).click();
+		await tab.keyboard.press("Escape");
+	}
+	await page.goto("./woerter/");
+	await expect(page.locator(".entry")).toHaveCount(3, { timeout: 1000 });
+});
+test("a missed edition shows the real date", async ({ page }) => {
+	await page.clock.setFixedTime(new Date("2026-12-21T16:00:00Z"));
+	await page.goto("./");
+	await expect(page.locator(".edition")).toContainText(
+		"Letzte Ausgabe vom 20. Dezember 2026",
+		{ timeout: 1000 },
+	);
+});

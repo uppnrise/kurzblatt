@@ -1,0 +1,52 @@
+# kurzblatt.
+
+**Deutsch lernen. Auf Deutsch.**
+
+Read one story, understand a word and stop whenever you like. Each daily edition aims to offer five short news stories. Readers can choose A1, A2, B1 or B2 for each one. Definitions and example sentences stay in German, too.
+
+**Local MVP** · The preview uses two fictional German editions, including five articles for the latest day. Live generation and deployment are disabled. The sample texts are for learning and testing.
+
+## Run locally
+
+Use Node.js 24.18.0 and pnpm 11.9.0. From the repository root, run the following commands.
+
+```sh
+pnpm install --frozen-lockfile
+pnpm dev
+```
+
+Open [the local reader](http://127.0.0.1:4321/kurzblatt/) on the port shown by Astro. For offline reading, run `pnpm build` followed by `pnpm preview` instead. Use a separate port or browser profile for development to avoid an installed service worker controlling the development server.
+
+## Verify the app
+
+| Command | Purpose |
+| --- | --- |
+| `pnpm check` | Check Astro templates and strict TypeScript |
+| `pnpm test` | Validate editions, word references, date handling, generation rules and offline packages |
+| `pnpm pipeline` | Run an isolated five-story simulation without credentials, network requests or archive changes |
+| `pnpm build` | Generate static HTML and a versioned offline package |
+| `pnpm e2e` | Run browser scenarios against the latest build on an isolated port, using Chrome (Chromium in CI), Firefox and WebKit. Install with `pnpm exec playwright install firefox webkit` alongside local Chrome |
+
+Browser tests use the fictional dataset. Once production content exists, run `KURZBLATT_DEMO=1 pnpm build` before browser tests and rebuild normally before publishing. The reader loads from `tests/fixtures/demo/` only in demo mode or when `content/editions/` is absent.
+
+## Release status
+
+The [publication runbook](docs/publication.md) describes the source contract, pilot approval workflow and deployment gates. The current generator accepts reviewed structured facts and existing vocabulary. It does not convert arbitrary news feeds into fact sheets. Before a live pilot, verify source rights, prepare a real input adapter or editorial queue, check the free AI budget and replace preview-only operator information. Keep credentials outside Git. No live costs, language-level accuracy, physical device installation or production deployment have been verified.
+
+## Where to start
+
+The [MVP design](docs/superpowers/specs/2026-12-20-kurzblatt-design.md) covers decisions, assumptions and release criteria. Each supporting document answers a specific question.
+
+| Question | Document |
+| --- | --- |
+| How do readers use an edition? | [Reading, archive and vocabulary](docs/superpowers/specs/2026-12-20-leseerlebnis-design.md) |
+| How do the four levels differ? | [Editorial and language guidelines](docs/superpowers/specs/2026-12-20-redaktion-design.md) |
+| Which data do we keep? | [Markdown and data contracts](docs/superpowers/specs/2026-12-20-daten-design.md) |
+| Which sources and costs are acceptable? | [Sources and operating limits](docs/superpowers/specs/2026-12-20-quellen-design.md) |
+| How does an edition reach the archive? | [Generation and publication](docs/superpowers/specs/2026-12-20-publikation-design.md) |
+| What works without a network connection? | [Architecture and offline operation](docs/superpowers/specs/2026-12-20-architektur-design.md) |
+| How do we verify the result? | [Acceptance criteria and test cases](docs/superpowers/specs/2026-12-20-abnahme-design.md) |
+
+## License
+
+The [MIT license](LICENSE) covers the software. News articles, editions, source material and vocabulary entries, including fictional fixtures, are excluded. Check each item's attribution and license before reuse. Third-party dependencies and fonts retain their respective licenses.

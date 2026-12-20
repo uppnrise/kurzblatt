@@ -17,6 +17,10 @@ pnpm dev
 
 Open [the local reader](http://127.0.0.1:4321/kurzblatt/) on the port shown by Astro. For offline reading, run `pnpm build` followed by `pnpm preview` instead. Use a separate port or browser profile for development to avoid an installed service worker controlling the development server.
 
+## Review stories
+
+Run `pnpm desk` to open a local review session at [127.0.0.1:4341](http://127.0.0.1:4341/). Edit the latest draft, check facts and vocabulary, save private notes and download checked Markdown. Use `pnpm desk --eurostat` to add an optional read-only research tab. See the [editorial instructions](docs/publication.md#local-editorial-desk) for scope and limits.
+
 ## Verify the app
 
 | Command | Purpose |

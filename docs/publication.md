@@ -67,3 +67,19 @@ These commands make real requests. The two sizes select Llama 3.3 70B FP8 fast a
 The runner limits prompts to 6,500 bytes and outputs to 900 tokens. For the two selected models, 450 Neurons per call allows for 9,000 input tokens including wrappers and schema at 26,668 Neurons per million and 900 output tokens at 204,805 per million, rounded up. Recheck this assumption before changing prompts or rates. The daily ledger reserves the ceiling before sending and settles measured usage afterward. It refuses to spend over 80% of the starting balance. Errors leave a lock. Verify no active process and reconcile the dashboard with outstanding reservations before removing a stale lock. Retain the ledger throughout the day. This local guard cannot see usage in other checkouts or applications.
 
 Inspect ignored `.review/trials/` JSONL files for requests, response text, timing, tokens, Neurons and decisions. Keep them private. Only share aggregate results. No trial updates the dictionary, article archive or deployment.
+
+## Local editorial desk
+
+Run `pnpm desk` and open [Redaktion](http://127.0.0.1:4341/). The server binds to IPv4 loopback and reads the newest local review edition at startup. Use `pnpm desk --demo` for fictional material. The demo also loads when there is no review edition. Restart after changing source files. Keep this port private and stop the server with Ctrl+C when finished.
+
+1. Select a story and compare it with **Belege**. Check the original source, scope, dates and certainty. **Wörter** shows the existing meanings and examples. Edit the article body and add private notes. **Leseansicht** previews the text.
+2. **Entwurf speichern** keeps a working copy and runs checks. **Zurückstellen** records that the story needs work. An unsaved edit stays in the browser until explicitly saved. After a conflict, copy the text before reloading.
+3. **Geprüft** records the editorial decision if the local checks pass. Check meaning, grammar, sources and vocabulary by hand. **Markdown herunterladen** exports the checked body and original metadata without notes. Validate the downloaded file with the matching vocabulary, sources and edition in a separate preview tree before release.
+
+Working copies live under ignored `.review/desk/` and are keyed by the original article including evidence and vocabulary. Reloading a modified original starts a fresh review while preserving the previous copy. Review decisions never grant rights, modify the original, change the reader preview, write production files or publish anything.
+
+### Optional Eurostat research
+
+Start with `pnpm desk --eurostat` for one read of the German unemployment series at startup. **Recherche** shows the two latest available consecutive months, independent of the selected article. This is a research aid for the editor. It sends no draft or credential to Eurostat. Network or validation failure leaves the desk available without that tab. No data goes to a model.
+
+The [source assessment](superpowers/specs/2026-12-20-quellen-design.md#eurostat-research-pilot) describes the scope and attribution. Verify the actual release and publication time before proposing an article. A monthly table update cannot establish the date of a news event.

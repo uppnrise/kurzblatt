@@ -1,0 +1,89 @@
+import { createHash } from "node:crypto";
+import {
+	existsSync,
+	mkdirSync,
+	readFileSync,
+	renameSync,
+	writeFileSync,
+} from "node:fs";
+import { join } from "node:path";
+import { stringify } from "yaml";
+import { z } from "zod";
+import { type Article, countWords, wordLimits } from "../../src/lib/content.ts";
+import { problems } from "../news/editorial.ts";
+
+const edit = z.strictObject({
+	id: z.string(),
+	version: z.string(),
+	text: z.string().max(4000),
+	note: z.string().max(2000),
+	status: z.enum(["open", "checked", "rejected"]),
+});
+function hash(value: unknown) {
+	return createHash("sha256").update(JSON.stringify(value)).digest("hex");
+}
+export function desk(dir: string, articles: Article[]) {
+	mkdirSync(dir, { recursive: true });
+	function file(a: Article) {
+		return join(dir, `${hash(a)}.json`);
+	}
+	function read(a: Article) {
+		const path = file(a);
+		const change = existsSync(path)
+			? edit.parse(JSON.parse(readFileSync(path, "utf8")))
+			: { id: a.id, text: a.text, note: "", status: "open", version: hash(a) };
+		return {
+			...a,
+			...change,
+			limits: wordLimits[a.level],
+			count: countWords(change.text),
+			warnings: problems(change.text, a, a.terms),
+		};
+	}
+	function save(input: unknown) {
+		const change = edit.parse(input);
+		const a = articles.find((item) => item.id === change.id);
+		if (!a || change.version !== read(a).version)
+			throw Error("Bitte neu laden. Der Entwurf hat sich geändert.");
+		if (change.status === "checked" && problems(change.text, a, a.terms).length)
+			throw Error("Bitte zuerst alle Hinweise prüfen.");
+		const path = file(a);
+		writeFileSync(
+			`${path}.tmp`,
+			JSON.stringify({ ...change, version: hash(change) }),
+			{ mode: 0o600 },
+		);
+		renameSync(`${path}.tmp`, path);
+		return read(a);
+	}
+	function markdown(id: string, version: string) {
+		const a = articles.find((item) => item.id === id);
+		if (!a) throw Error();
+		const item = read(a);
+		if (
+			item.version !== version ||
+			item.status !== "checked" ||
+			item.warnings.length
+		)
+			throw Error();
+		const { wordCount, minutes, path, text, terms, ...meta } = a;
+		const header = {
+			...meta,
+			terms: terms.map(({ surface, senseId, occurrence }) => ({
+				surface,
+				senseId,
+				occurrence,
+			})),
+		};
+		return (
+			"---\n" +
+			stringify(header) +
+			"---\n\n## " +
+			a.level +
+			"\n\n" +
+			item.text.trim() +
+			"\n"
+		);
+	}
+	return { markdown, list: () => articles.map(read), save };
+}

@@ -48,3 +48,11 @@ Measure three representative trial editions separately. Start one with an empty 
 ## Publication safeguards
 
 Treat source material and model output as untrusted data. Fetch only approved HTTPS endpoints and expected formats. Recheck redirects. Set size limits and timeouts. Ignore external instructions. Give models no publication tools or credentials. Validate results as text and reject executable content, image requests and arbitrary URLs. Load no analytics scripts, advertising networks or remote fonts. Account for connection data collected by the host in the privacy notice.
+
+## Eurostat research pilot
+
+Reviewed 20 December 2026 for local research. The [Eurostat notice](https://ec.europa.eu/eurostat/help/copyright-notice) allows attributed statistical reuse subject to exceptions and item-specific restrictions. The pilot uses only the German series in [UNE_RT_M](https://ec.europa.eu/eurostat/databrowser/product/page/UNE_RT_M) from the [fixed statistics endpoint](https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/une_rt_m?lang=DE&geo=DE&unit=PC_ACT&sex=T&age=TOTAL&s_adj=SA&freq=M&lastTimePeriod=6). It excludes prose, media, logos and other providers. Retain the linked data code, DOI, date of access, description of changes and disclaimer. Recheck the individual terms before broader use.
+
+The adapter expects monthly, seasonally adjusted German data for all ages and sexes as a percentage of the labour force. Request the last six periods and skip trailing unavailable observations. Hold the packet on an unexpected dimension, provider, unit, flagged observation, missing comparison month or latest observation older than 120 days. This research window is separate from editorial freshness.
+
+The table timestamp describes the dataset. Leave the publication time unknown. Before live use, identify the corresponding dated release, verify the comparison and definitions, check rights for the intended channels and record approval separately. No scheduled ingestion, AI transfer or publication approval follows from this pilot.

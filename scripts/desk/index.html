@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="de">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Redaktion · kurzblatt.</title><link rel="stylesheet" href="/desk.css"><script type="module" src="/desk.js"></script></head>
+<body>
+<header><strong>kurzblatt<span>.</span></strong><span>Redaktion</span><small>Nur lokal · Keine Veröffentlichung</small></header>
+<main hidden>
+<aside><h2 id="edition">Ausgabe</h2><p id="date"></p><progress id="progress" aria-label="Geprüfte Meldungen"></progress><p id="summary"></p><nav aria-label="Meldungen"></nav></aside>
+<article><div class="line"><b id="level"></b><span id="state"></span><button type="button" id="preview">Leseansicht</button></div>
+<h1>Meldung</h1>
+<textarea id="body" aria-label="Meldung" maxlength="4000" spellcheck="true"></textarea><div hidden id="reading"></div>
+<div class="line"><small id="count"></small><small id="message" role="status"></small></div>
+<div id="warnings" role="alert"></div>
+<label for="note">Interne Notiz</label><textarea id="note" maxlength="2000" placeholder="Was muss noch geprüft werden?"></textarea>
+<footer><button type="button" id="open">Entwurf speichern</button><button type="button" id="rejected">Zurückstellen</button><button type="button" id="checked">Geprüft</button></footer><p><a href="/" id="export" hidden>Markdown herunterladen</a></p>
+</article>
+<section><div class="tabs"><button type="button" id="facts">Belege</button><button type="button" id="terms">Wörter</button><button type="button" id="source">Recherche</button></div><div id="panel"></div></section>
+</main><p id="error" role="alert"></p></body></html>

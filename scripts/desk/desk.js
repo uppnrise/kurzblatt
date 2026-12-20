@@ -1,0 +1,205 @@
+const $ = (s) => document.querySelector(s);
+const body = $("#body"),
+	note = $("#note"),
+	panel = $("#panel");
+const labels = {
+	open: "Entwurf",
+	checked: "Geprüft",
+	rejected: "Zurückgestellt",
+};
+let index = 0,
+	tab = "facts",
+	busy = false;
+function add(parent, tag, text) {
+	const element = document.createElement(tag);
+	element.textContent = text;
+	parent.append(element);
+	return element;
+}
+function link(text, url) {
+	const a = add(panel, "a", `${text} ↗`);
+	a.href = url;
+	a.target = "_blank";
+	a.rel = "noopener noreferrer";
+}
+function start({ articles, source, demo }) {
+	const current = () => articles[index];
+	const dirty = () =>
+		body.value !== current().text || note.value !== current().note;
+	$("#edition").textContent = demo ? "Fiktive Ausgabe" : "Probeausgabe";
+	$("#date").textContent = new Date(current().date).toLocaleDateString(
+		"de-DE",
+		{ dateStyle: "long", timeZone: "UTC" },
+	);
+	$("#source").hidden = !source;
+	function showTab(name) {
+		tab = name;
+		panel.replaceChildren();
+		for (const button of document.querySelectorAll(".tabs button"))
+			button.setAttribute("aria-pressed", String(name === button.id));
+		const a = current();
+		if (name === "source") {
+			add(panel, "h2", "Eurostat · Deutschland");
+			add(
+				panel,
+				"p",
+				"Eigenständige Recherche. Kein bestätigtes Veröffentlichungsdatum.",
+			);
+			for (const fact of source.facts) {
+				add(panel, "p", fact.statement);
+				add(panel, "small", fact.locator);
+			}
+			add(panel, "p", source.attribution);
+			link("Datensatz", source.url);
+			link("Nutzungsbedingungen", source.licenseUrl);
+			add(
+				panel,
+				"small",
+				`Datenstand ${new Date(source.updated).toLocaleString("de-DE")}`,
+			);
+			return;
+		}
+		if (name === "terms") {
+			for (const t of a.terms) {
+				add(panel, "h2", t.surface);
+				add(panel, "p", t.definition);
+				for (const example of t.examples) add(panel, "p", example);
+				add(panel, "small", t.forms);
+			}
+			return;
+		}
+		for (const f of a.facts) {
+			const certainty = {
+				confirmed: "Bestätigt",
+				planned: "Geplant",
+				estimated: "Schätzung",
+				disputed: "Strittig",
+			};
+			add(
+				panel,
+				"h2",
+				(f.core
+					? "Kernaussage"
+					: a.factIds.includes(f.id)
+						? "Weitere Angabe"
+						: "Hintergrund") +
+					" · " +
+					certainty[f.certainty],
+			);
+			add(panel, "p", f.statement);
+			add(panel, "small", f.locator);
+		}
+		for (const s of a.sources) {
+			add(panel, "p", s.attribution);
+			add(panel, "p", s.changes);
+			link("Originalquelle", s.url);
+			link("Nutzungsbedingungen", s.licenseUrl);
+		}
+	}
+	function update() {
+		const a = current();
+		$("#reading").textContent = body.value;
+		$("#export").hidden =
+			dirty() || a.status !== "checked" || a.warnings.length > 0;
+		$("#export").href = `/export/${a.id}/${a.version}`;
+		$("#checked").disabled = !dirty() && a.warnings.length > 0;
+		const n =
+			body.value.match(
+				/[\p{L}\p{M}\d]+(?:[-‑][\p{L}\p{M}\d]+|(?<=\d)[.,]\d+)*/gu,
+			)?.length ?? 0;
+		$("#count").textContent = `${n} Wörter · Ziel ${a.limits.join("–")}`;
+		$("#message").textContent = dirty() ? "Ungespeichert" : "";
+		$("#warnings").textContent =
+			body.value === a.text ? a.warnings.join(" · ") : "";
+		$("#state").textContent = dirty() ? "In Bearbeitung" : labels[a.status];
+	}
+	function render() {
+		const nav = $("nav");
+		nav.replaceChildren();
+		const checked = articles.filter((a) => a.status === "checked").length;
+		$("#progress").max = articles.length;
+		$("#progress").value = checked;
+		$("#summary").textContent = `${checked} von ${articles.length} geprüft`;
+		articles.forEach((item, i) => {
+			const b = add(nav, "button", "");
+			add(b, "small", `${item.level} · ${labels[item.status]}`);
+			b.append(item.title);
+			b.setAttribute("aria-current", String(i === index));
+			b.onclick = () => {
+				if (
+					busy ||
+					index === i ||
+					(dirty() && !confirm("Ungespeicherte Änderungen verwerfen?"))
+				)
+					return;
+				index = i;
+				render();
+			};
+		});
+		const a = current();
+		$("h1").textContent = a.title;
+		$("#level").textContent = a.level;
+		body.value = a.text;
+		note.value = a.note;
+		update();
+		showTab(tab);
+	}
+	async function save(status) {
+		if (busy) return;
+		busy = true;
+		const { id, version } = current();
+		const edit = { id, version, status, text: body.value, note: note.value };
+		try {
+			const res = await fetch("/save", {
+				method: "POST",
+				headers: { "Content-Type": "application/json" },
+				body: JSON.stringify(edit),
+			});
+			if (!res.ok)
+				throw Error(
+					"Speichern fehlgeschlagen. Bitte Text sichern und neu laden.",
+				);
+			articles[index] = await res.json();
+			render();
+			$("#message").textContent = "Lokal gespeichert";
+		} catch (e) {
+			$("#message").textContent = e.message;
+		} finally {
+			busy = false;
+			body.readOnly = note.readOnly = false;
+		}
+	}
+	for (const b of document.querySelectorAll("footer button"))
+		b.onclick = async () => {
+			if (busy) return;
+			body.readOnly = note.readOnly = true;
+			if (b.id === "checked" && dirty()) {
+				const prev = current().version;
+				await save("open");
+				if (current().version === prev || current().warnings.length) return;
+				body.readOnly = note.readOnly = true;
+			}
+			await save(b.id);
+		};
+	for (const b of document.querySelectorAll(".tabs button"))
+		b.onclick = () => showTab(b.id);
+	$("#preview").onclick = () => {
+		body.hidden = !body.hidden;
+		$("#reading").hidden = !body.hidden;
+		$("#preview").textContent = body.hidden ? "Bearbeiten" : "Leseansicht";
+	};
+	body.oninput = note.oninput = update;
+	window.onbeforeunload = (e) => {
+		if (dirty() || busy) {
+			e.preventDefault();
+		}
+	};
+	render();
+	$("main").hidden = false;
+}
+fetch("/data")
+	.then((r) => r.json())
+	.then(start)
+	.catch(() => {
+		$("#error").textContent = "Die Ausgabe konnte nicht geladen werden.";
+	});

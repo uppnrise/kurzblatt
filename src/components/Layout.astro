@@ -1,5 +1,7 @@
 ---
 import '../styles/global.css';
+import serif from '@fontsource-variable/source-serif-4/files/source-serif-4-latin-wght-normal.woff2?url';
+import sans from '@fontsource-variable/dm-sans/files/dm-sans-latin-wght-normal.woff2?url';
 import Settings from '@lucide/astro/icons/sliders-horizontal';
 import X from '@lucide/astro/icons/x';
 import {base} from '../lib/reading';
@@ -11,6 +13,7 @@ const {title,active,canonical=Astro.url.pathname}=Astro.props;
 <head>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  {[serif,sans].map(href=><link rel="preload" href={href} as="font" type="font/woff2" crossorigin="anonymous"/>)}
   <title>{title} · kurzblatt.</title>
   <meta name="description" content="Kurze Nachrichten auf Deutsch lesen und Wörter im Zusammenhang verstehen. Vier Sprachniveaus von A1 bis B2."/>
   <meta name="theme-color" content="#faf9f6"/>

@@ -80,6 +80,11 @@ test("keeps all reading controls in view and serves local resources", async ({
 		await page.setViewportSize({ width, height: 900 });
 		await page.goto("./");
 		await page.evaluate(() => document.fonts.ready);
+		for (const link of await page.locator(".progress a:visible").all()) {
+			const target = await link.boundingBox();
+			expect(target?.width).toBeGreaterThanOrEqual(24);
+			expect(target?.height).toBeGreaterThanOrEqual(24);
+		}
 		expect(
 			await page.evaluate(() => document.documentElement.scrollWidth),
 		).toBe(width);

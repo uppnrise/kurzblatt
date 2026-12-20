@@ -49,7 +49,7 @@ export function parseDraft(raw: string, facts: Fact[]): string | null {
 
 export type Provider = (
 	prompt: string,
-) => Promise<{ raw: string; input: number; output: number }>;
+) => Promise<{ raw: string; input: number; output: number; neurons?: number }>;
 
 export function workers(
 	account: string,
@@ -89,17 +89,23 @@ export function workers(
 			},
 		);
 		const data = await boundedJson(response, 65536);
-		const { response: raw, usage } = data.result;
+		const { response: value, usage } = data.result;
+		const raw =
+			value && typeof value === "object" && !Array.isArray(value)
+				? JSON.stringify(value)
+				: value;
+		const neurons = usage?.neurons;
 		const input = usage?.prompt_tokens,
 			output = usage?.completion_tokens;
 		if (
 			data.success !== true ||
 			typeof raw !== "string" ||
 			![input, output].every((n) => Number.isSafeInteger(n) && n >= 0) ||
+			(neurons !== undefined && (!Number.isFinite(neurons) || neurons < 0)) ||
 			output > 2048
 		)
 			throw new Error("Verbrauch unbekannt");
-		return { raw, input, output };
+		return { raw, input, output, neurons };
 	};
 }
 

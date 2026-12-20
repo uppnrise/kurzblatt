@@ -15,9 +15,10 @@ import { parse, stringify } from "yaml";
 import {
 	articleSchema,
 	countWords,
-	wordLimits,
 	loadContent,
 	sourceSchema,
+	termOccurrence,
+	wordLimits,
 } from "../src/lib/content.ts";
 import { type Feed, readFeed } from "./news/feed.ts";
 import { fresh, type Provider, parseDraft, workers } from "./news/model.ts";
@@ -215,6 +216,7 @@ async function run() {
 		id: string;
 		input: number;
 		output: number;
+		neurons?: number;
 		repair: boolean;
 	}[] = [];
 	const { accepted, calls } = await generate(
@@ -241,7 +243,10 @@ async function run() {
 					terms: article.terms,
 				}),
 			);
+			if (response.neurons !== undefined && response.neurons > cost)
+				throw new Error("Budget überschritten");
 			usage.push({
+				neurons: response.neurons,
 				id: article.id,
 				input: response.input,
 				output: response.output,
@@ -260,7 +265,7 @@ async function run() {
 			return (
 				n >= min &&
 				n <= max &&
-				article.terms.every((t) => draft.split(t.surface).length > t.occurrence)
+				article.terms.every((t) => termOccurrence(draft, t))
 			);
 		},
 	);

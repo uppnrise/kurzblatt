@@ -36,6 +36,18 @@ export function slugify(title: string) {
 	if (!slug) throw Error("Bitte einen Kurztitel angeben.");
 	return slug;
 }
+export function termOccurrence(
+	text: string,
+	t: { surface: string; occurrence: number },
+) {
+	const literal = t.surface.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+	const boundary = "[\\p{L}\\p{M}\\p{N}_‑-]";
+	return [
+		...text.matchAll(
+			new RegExp(`(?<!${boundary})${literal}(?!${boundary})`, "gu"),
+		),
+	][t.occurrence - 1];
+}
 export function countWords(text: string) {
 	return (
 		text.match(/[\p{L}\p{M}\d]+(?:[-‑][\p{L}\p{M}\d]+|(?<=\d)[.,]\d+)*/gu)
@@ -403,13 +415,7 @@ export function loadContent(
 				const field = `${level}.terms[${i}]`;
 				const meaning = meanings.get(t.senseId)?.get(level);
 				check(meaning, file, field, "Worterklärung fehlt.");
-				const literal = t.surface.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-				const boundary = "[\\p{L}\\p{M}\\p{N}_‑-]";
-				const occurrence = [
-					...text.matchAll(
-						new RegExp(`(?<!${boundary})${literal}(?!${boundary})`, "gu"),
-					),
-				][t.occurrence - 1];
+				const occurrence = termOccurrence(text, t);
 				check(occurrence, file, field, "Wort an dieser Stelle nicht gefunden.");
 				return {
 					...t,

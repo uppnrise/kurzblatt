@@ -359,3 +359,36 @@ test("a mocked production run writes only one edition in an isolated checkout an
 		rmSync(temp, { recursive: true, force: true });
 	}
 });
+
+import { termOccurrence } from "../src/lib/content.ts";
+
+test("draft vocabulary counts standalone words only", () => {
+	const text = "Uferbank und Bank-Karte. Bank am Markt.";
+	expect(termOccurrence(text, { surface: "Bank", occurrence: 1 })?.index).toBe(
+		text.lastIndexOf("Bank"),
+	);
+	expect(
+		termOccurrence(text, { surface: "Bank", occurrence: 2 }),
+	).toBeUndefined();
+});
+
+test("Workers AI accepts decoded JSON and reports measured Neurons", async () => {
+	const result = {
+		response: { text: "Der Bus kommt." },
+		usage: { prompt_tokens: 296, completion_tokens: 75, neurons: 23.254 },
+	};
+	const provider = workers(
+		"a".repeat(32),
+		"mock",
+		"@cf/vendor/model",
+		async () => Response.json({ success: true, result }),
+	);
+	expect(await provider("prompt")).toEqual({
+		raw: JSON.stringify(result.response),
+		input: 296,
+		output: 75,
+		neurons: 23.254,
+	});
+	result.usage.neurons = -1;
+	await expect(provider("prompt")).rejects.toThrow("Verbrauch unbekannt");
+});

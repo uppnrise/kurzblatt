@@ -14,12 +14,10 @@ import { dirname, join } from "node:path";
 import { parse, stringify } from "yaml";
 import {
 	articleSchema,
-	countWords,
 	loadContent,
 	sourceSchema,
-	termOccurrence,
-	wordLimits,
 } from "../src/lib/content.ts";
+import { draftPrompt, problems } from "./news/editorial.ts";
 import { type Feed, readFeed } from "./news/feed.ts";
 import { fresh, type Provider, parseDraft, workers } from "./news/model.ts";
 import { allowed, berlinDate, generate, plan, select } from "./news/rules.ts";
@@ -225,25 +223,14 @@ async function run() {
 		cost,
 		async (article, repair) => {
 			const response = await provider(
-				JSON.stringify({
-					version: 2,
-					id: article.id,
-					level: article.level,
-					format: `JSON mit genau einem Feld "text" als Zeichenkette. Schreibe auf Niveau ${article.level}, ${wordLimits[article.level].join("–")} Wörter. Beachte Fakten, Sicherheit und Wortformen.`,
-					repair: repair
-						? "Prüfe Format, Länge, Maße, Planung und Wortvorkommen."
-						: undefined,
-					facts: article.facts
-						.filter((f) => article.factIds.includes(f.id))
-						.map(({ id, statement, certainty }) => ({
-							id,
-							statement,
-							certainty,
-						})),
-					terms: article.terms,
-				}),
+				draftPrompt(
+					article,
+					article.terms,
+					repair ? ["Prüfe Länge, Wortformen und Belege."] : undefined,
+				),
+				"draft",
 			);
-			if (response.neurons !== undefined && response.neurons > cost)
+			if (live && (response.neurons === undefined || response.neurons > cost))
 				throw new Error("Budget überschritten");
 			usage.push({
 				neurons: response.neurons,
@@ -260,13 +247,7 @@ async function run() {
 		},
 		({ article, draft }) => {
 			if (!draft) return false;
-			const n = countWords(draft);
-			const [min, max] = wordLimits[article.level];
-			return (
-				n >= min &&
-				n <= max &&
-				article.terms.every((t) => termOccurrence(draft, t))
-			);
+			return !problems(draft, article, article.terms).length;
 		},
 	);
 	accepted.sort((a, b) => a.article.level.localeCompare(b.article.level));
@@ -308,7 +289,7 @@ async function run() {
 		date,
 		mode,
 		model,
-		version: 2,
+		version: 4,
 		calls,
 		remaining,
 		reserved: cost * calls,

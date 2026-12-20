@@ -62,3 +62,13 @@ For “steigen” in the sense of an increase at A2, use “Etwas wird mehr oder
 ## Approval checklist
 
 Check the edition mix and compare each text with its own fact sheet. Mark each criterion as passed or flagged for review. Cover the main point, certainty, numbers, names, language, readability, meanings of marked words, grammar and examples. Record the level and passage for every issue. Incorrect facts, unclear rights or a missing or mismatched level block the article. Style edits must preserve the facts. Check the corrected text and its vocabulary again after changes.
+
+## Draft and review experiment
+
+Prompt version 4 leads with the change, keeps names and uncertainty stable and asks for a new fact in each sentence. Editors should cut vague praise, invented implications, closing summaries and redundant restatements. Keep ordinary German syntax and repeat a key noun when a synonym would make the story harder to follow. Preserve the same meaning at every reading level. A natural sentence can still be false.
+
+The writer returns German prose. The client wraps the body locally so line breaks survive unchanged. Check length, known figures, uncertainty markers, repeated sentences and common filler before any dictionary work. Allow one rewrite with feedback. Hold a story if the material cannot support its length. Never add unsupported detail to satisfy a minimum.
+
+In the local experiment, select five exact surface forms after drafting or reuse the five existing references in a separate comparison. Require a German definition and two distinct examples per entry. Check meaning, spelling, forms, grammar and reading level manually before adding a sense to the dictionary. Trial notes omit morphology and cannot be imported as published senses.
+
+A fresh request to the same model compares the article and notes with the evidence. Each of facts, level and vocabulary must pass with an empty issue list to reach manual review. A second request shares model biases. Check names, scope, numbers, negations, pending decisions and example claims independently. Neither outcome grants permission to publish. The scheduled path still requires reviewed terms up front.

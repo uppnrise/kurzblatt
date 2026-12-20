@@ -50,3 +50,20 @@ If deployment fails, retry Pages on current main without generation. For a live 
 Prepare a complete content tree in the ignored `.review/` folder. Use `publishedAt: null` for the edition. For a historical exercise document the actual dates, missing timestamp precision and source scope. Candidate records are readable only in preview. Rejected and suspended records stay blocked. Check permission for local processing before adding material. No preview setting grants publication rights.
 
 Run `KURZBLATT_REVIEW=1 pnpm dev --host 127.0.0.1 --port 4340` and open the project subpath on that port. Check each story’s level, highlighted form, example and source link. Keep this local and separate from the installed reader. CI and release builds reject review mode. Only copy approved files to content after review and use the actual approval timestamp.
+
+## Local measured trials
+
+Only run on a verified free account after checking the [current allocation and model rates](https://developers.cloudflare.com/workers-ai/platform/pricing/). Set `CF_ACCOUNT` and `WORKERS_AI_TOKEN` in a private, ignored `.env.local`. Export `TRIAL_UTC` as today's UTC date in YYYY-MM-DD format and `TRIAL_REMAINING` as the verified whole Neurons available to this project, rounded down. Exclude other workloads. Stop if usage is unknown. Use a single checkout and a single starting balance for the UTC day. Confirm there is no competing usage between runs.
+
+```sh
+node --env-file=.env.local scripts/trial.ts large empty
+node --env-file=.env.local scripts/trial.ts small empty
+node --env-file=.env.local scripts/trial.ts large reuse
+node --env-file=.env.local scripts/trial.ts large repair
+```
+
+These commands make real requests. The two sizes select Llama 3.3 70B FP8 fast and Llama 3.1 8B Instruct. Both use the same five fictional packets. The empty case generates new vocabulary. Reuse requires the existing word forms. Repair discards the first article response as a simulated format failure and permits a single rewrite. A failed stage can prevent later calls, so compare counts alongside costs.
+
+The runner limits prompts to 6,500 bytes and outputs to 900 tokens. For the two selected models, 450 Neurons per call allows for 9,000 input tokens including wrappers and schema at 26,668 Neurons per million and 900 output tokens at 204,805 per million, rounded up. Recheck this assumption before changing prompts or rates. The daily ledger reserves the ceiling before sending and settles measured usage afterward. It refuses to spend over 80% of the starting balance. Errors leave a lock. Verify no active process and reconcile the dashboard with outstanding reservations before removing a stale lock. Retain the ledger throughout the day. This local guard cannot see usage in other checkouts or applications.
+
+Inspect ignored `.review/trials/` JSONL files for requests, response text, timing, tokens, Neurons and decisions. Keep them private. Only share aggregate results. No trial updates the dictionary, article archive or deployment.

@@ -31,7 +31,7 @@ Browser tests use the fictional dataset. Once production content exists, run `KU
 
 ## Release status
 
-The [publication runbook](docs/publication.md) describes the source contract, pilot approval workflow and deployment gates. The current generator accepts reviewed structured facts and existing vocabulary. It does not convert arbitrary news feeds into fact sheets. Before a live pilot, verify source rights, prepare a real input adapter or editorial queue, check the free AI budget and replace preview-only operator information. Keep credentials outside Git. No live costs, language-level accuracy, physical device installation or production deployment have been verified.
+The [publication runbook](docs/publication.md) describes the source contract, pilot approval workflow and deployment gates. The current generator accepts reviewed structured facts and existing vocabulary. It does not convert arbitrary news feeds into fact sheets. Before a live pilot, verify source rights, prepare a real input adapter or editorial queue, check the free AI budget and replace preview-only operator information. Keep credentials outside Git. See the [measured results](docs/editorial-trials.md). The [local model trials](docs/publication.md#local-measured-trials) measure usage on fictional stories and test German vocabulary and review after drafting. Production costs, language-level accuracy, physical device installation and deployment remain unverified.
 
 ## Where to start
 

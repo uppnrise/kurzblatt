@@ -317,8 +317,8 @@ test("a mocked production run writes only one edition in an isolated checkout an
 		const modelReply = {
 			success: true,
 			result: {
-				response: JSON.stringify({ text: story.text }),
-				usage: { prompt_tokens: 2, completion_tokens: 3 },
+				response: story.text,
+				usage: { prompt_tokens: 2, completion_tokens: 3, neurons: 5 },
 			},
 		};
 		const mock = join(temp, "mock.mjs");
@@ -350,6 +350,12 @@ test("a mocked production run writes only one edition in an isolated checkout an
 			`globalThis.fetch = async (url)=>Response.json(url==="https://feed.invalid/feed"?${JSON.stringify([packet])}:${JSON.stringify(modelReply)});`,
 		);
 		const args = ["--import", mock, resolve("scripts/pipeline.ts"), "--live"];
+		const validMock = readFileSync(mock, "utf8");
+		writeFileSync(mock, validMock.replace(',"neurons":5', ""));
+		expect(() =>
+			execFileSync(process.execPath, args, { ...options, stdio: "pipe" }),
+		).toThrow();
+		writeFileSync(mock, validMock);
 		expect(
 			JSON.parse(execFileSync(process.execPath, args, options)).calls,
 		).toBe(1);
@@ -391,4 +397,17 @@ test("Workers AI accepts decoded JSON and reports measured Neurons", async () =>
 	});
 	result.usage.neurons = -1;
 	await expect(provider("prompt")).rejects.toThrow("Verbrauch unbekannt");
+});
+test("German punctuation and clock times survive while URI schemes stay blocked", () => {
+	const text = "Es gibt zwei Strecken: Die kurze Strecke beginnt um 10:30 Uhr.";
+	const facts = [{ statement: text, certainty: "confirmed" }];
+	expect(parseDraft(JSON.stringify({ text }), facts)).toBe(text);
+	for (const value of [
+		"javascript: alert(0)",
+		"mailto:test@example.org",
+		"data: text",
+		"ftp://example.org",
+	]) {
+		expect(parseDraft(JSON.stringify({ text: value }), facts)).toBeNull();
+	}
 });

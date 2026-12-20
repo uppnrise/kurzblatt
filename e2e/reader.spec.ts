@@ -97,15 +97,27 @@ test("an archive article never replaces today's progress or preferences", async 
 	await page.goto("./");
 	await page.getByText("Weiter", { exact: true }).click();
 
-	const story = await page.locator("h1").innerText();
+	const story = "Bänke am Fluss";
+	const path = "/kurzblatt/2026/12/20/baenke-am-fluss/";
+	const savedPath = () =>
+		page.evaluate(
+			() =>
+				JSON.parse(localStorage.getItem("kurzblatt:v1:current") ?? "{}").last,
+		);
+	await expect(page.locator("h1")).toHaveText(story);
+	// A visible server-rendered heading can precede the module that records progress.
+	await expect.poll(savedPath).toBe(path);
 	await page.goto("./2025/12/31/musik-im-park/?stufe=B2");
 	await expect(page.locator("[data-version]:visible")).toHaveAttribute(
 		"data-version",
 		"B1",
 	);
 	await page.getByText("Abschließen", { exact: true }).click();
+	await expect(page.locator("#done")).toBeVisible();
+	expect(await savedPath()).toBe(path);
 	await page.getByText("Heute", { exact: true }).click();
-	await expect(page.locator("h1")).toHaveText(story, { timeout: 1500 });
+	await expect(page.locator("h1")).toHaveText(story);
+	await expect(page).toHaveURL(new URL(path, page.url()).href);
 	await expect(page.locator("[data-version]:visible")).toHaveAttribute(
 		"data-version",
 		"A2",

@@ -32,12 +32,63 @@ function start({ articles, source, demo }) {
 		{ dateStyle: "long", timeZone: "UTC" },
 	);
 	$("#source").hidden = !source;
+	$("#compare").hidden = !current().previous;
+	if (current().previous) {
+		tab = "compare";
+		$("#edition").textContent = "Überarbeitung · V2";
+		$("main").classList.add("revision");
+	}
+	function showQuality() {
+		const a = current();
+		const q = a.quality;
+		const changed = body.value !== a.text;
+		$("#quality summary").textContent = changed
+			? "Stilprüfung nach dem Speichern"
+			: q.score === null
+				? "Stilprüfung blockiert"
+				: `Stilprüfung · ${q.score}/100 · ${q.tips.length} Hinweise`;
+		const box = $("#advice");
+		box.replaceChildren();
+		if (changed) return;
+		add(
+			box,
+			"p",
+			`${q.sentences} Sätze · Ø ${q.average.toLocaleString("de-DE")} Wörter pro Satz`,
+		);
+		for (const tip of q.tips) add(box, "p", tip);
+		add(
+			box,
+			"small",
+			"Je Hinweis 10 Punkte Abzug. Fakten, Grammatik und Sprachniveau bitte selbst prüfen.",
+		);
+	}
 	function showTab(name) {
 		tab = name;
 		panel.replaceChildren();
 		for (const button of document.querySelectorAll(".tabs button"))
 			button.setAttribute("aria-pressed", String(name === button.id));
 		const a = current();
+		if (name === "compare" && a.previous) {
+			const old = a.previous;
+			add(panel, "h2", `Erste Fassung · ${old.title}`);
+			add(panel, "p", old.text).className = "original";
+			add(
+				panel,
+				"small",
+				`Stilprüfung · ${old.quality.score === null ? "blockiert" : `${old.quality.score}/100`}`,
+			);
+			for (const tip of old.quality.tips) add(panel, "p", tip);
+			add(panel, "h2", "Lernwörter vorher");
+			add(panel, "p", old.terms.map((t) => t.surface).join(" · "));
+			add(panel, "h2", "Lernwörter jetzt");
+			add(panel, "p", a.terms.map((t) => t.surface).join(" · "));
+			if (old.note) {
+				const notes = add(panel, "details", "");
+				add(notes, "summary", "Bisherige interne Notiz");
+				add(notes, "p", old.note).className = "prior-note";
+			}
+			return;
+		}
 		if (name === "source") {
 			add(panel, "h2", "Eurostat · Deutschland");
 			add(
@@ -98,6 +149,7 @@ function start({ articles, source, demo }) {
 	}
 	function update() {
 		const a = current();
+		showQuality();
 		$("#reading").textContent = body.value;
 		$("#export").hidden =
 			dirty() || a.status !== "checked" || a.warnings.length > 0;

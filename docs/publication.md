@@ -83,3 +83,11 @@ Working copies live under ignored `.review/desk/` and are keyed by the original 
 Start with `pnpm desk --eurostat` for one read of the German unemployment series at startup. **Recherche** shows the two latest available consecutive months, independent of the selected article. This is a research aid for the editor. It sends no draft or credential to Eurostat. Network or validation failure leaves the desk available without that tab. No data goes to a model.
 
 The [source assessment](superpowers/specs/2026-12-20-quellen-design.md#eurostat-research-pilot) describes the scope and attribution. Verify the actual release and publication time before proposing an article. A monthly table update cannot establish the date of a news event.
+
+### Comparing revised drafts
+
+Keep the original review tree under `.review/`. Prepare a second complete local preview tree under `.review/v2/` with its own sources, editions, vocabulary and articles. The newest editions must have the same article IDs and levels. Keep the original paths even if a title changes. Run `pnpm desk --compare` and open [the comparison desk](http://127.0.0.1:4343/).
+
+**Vergleich** shows the earlier saved text, vocabulary and private notes beside the editable revision. On narrow screens the comparison follows the editor. The original is a snapshot from startup. Restart to pick up changes to the first review. New decisions and notes stay in `.review/v2/desk/`. A checked original does not approve the revision. Downloads contain only the current article and its metadata. Keep its matching dictionary files with it when preparing a separate edition.
+
+Save a working copy to refresh **Stilprüfung**. See the [editorial rules](superpowers/specs/2026-12-20-redaktion-design.md#editorial-quality-v2) for the limits of this indicator.

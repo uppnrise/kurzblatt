@@ -1,18 +1,19 @@
 import { z } from "zod";
 import {
 	type Article,
-	countWords,
 	termOccurrence,
 	wordLimits,
 } from "../../src/lib/content.ts";
-import { parseDraft } from "./model.ts";
+import { problems, styleChecks } from "./quality.ts";
+
+export { problems };
 
 type Story = Pick<Article, "level" | "id" | "facts" | "factIds">;
 type RequiredWord = { surface: string; occurrence: number };
 const style = {
-	A2: "Kurze Hauptsätze, bekannte Verben, eine Information pro Satz. Nenne Zeiten ausdrücklich.",
-	B1: "Verbinde zusammengehörige Aussagen mit einfachen Nebensätzen. Erkläre Fachwörter. Was ist noch offen?",
-	B2: "Nutze abwechslungsreiche Satzformen. Erkläre belegte Zusammenhänge und Einschränkungen präzise.",
+	A2: "Kurze Hauptsätze, bekannte Verben, eine Information pro Satz. Nutze vertraute Verben, das Perfekt oder geläufige Formen wie war. Erkläre neue Begriffe konkret. Pro Satz höchstens eine Prozentangabe.",
+	B1: "Verbinde zusammengehörige Aussagen mit einfachen Nebensätzen. Erkläre Fachwörter. Bevorzuge direkte Verben. Erkläre, was die Zahlen messen und was offen bleibt.",
+	B2: "Nutze abwechslungsreiche Satzformen. Erkläre belegte Zusammenhänge und Einschränkungen präzise. Nenne die untersuchte Gruppe und unterscheide genannte Gründe von Vermutungen.",
 };
 function evidence(a: Story) {
 	return a.facts
@@ -26,44 +27,22 @@ export function draftPrompt(
 ) {
 	const [min, max] = wordLimits[a.level];
 	return JSON.stringify({
-		version: 4,
+		version: 5,
 		task: "draft",
 		id: a.id,
 		level: a.level,
 		style: style[a.level],
 		format: `Schreibe eine deutsche Meldung ohne Titel mit etwa ${(min + max) / 2} Wörtern (mindestens ${min}, höchstens ${max}). Gib nur den Artikel in zwei oder drei Absätzen aus. Beginne mit der konkreten Nachricht. Jeder Satz liefert eine neue Information. Behalte Namen, Zeitangaben, Zahlen, Einheiten, Verneinungen und Ausnahmen bei. Pläne bleiben offen, Schätzungen bleiben ungefähr. Keine erfundenen Gründe, Folgen, Wertungen, Werbung, Floskeln oder Schlussbilanz. Verwende klare, gleichbleibende Begriffe. Reichen die Fakten nicht aus, gib einen leeren Text zurück.`,
+		statistics:
+			"Nenne Bezugsgruppe, Einheit und Vergleichszeitraum. Trenne Wert und Menge, Durchschnitt und Summe sowie Schätzung und Ergebnis. Stelle Institutionen kurz vor, wenn ihre Funktion belegt ist. Verwende pro Begriff eine Bezeichnung. Verteile Zahlen auf kurze Sätze.",
 		facts: evidence(a),
 		terms: terms?.map(({ surface, occurrence }) => ({ surface, occurrence })),
 		words: terms
 			? "Verwende jede Wortform mindestens so oft wie angegeben als ganzes Wort. Erfinde dafür keine Fakten."
 			: undefined,
 		feedback,
-		aufbau: `Schreibe die Fakten in eigenen Worten als vollständige Sätze für Deutschlernende. Nutze alle Einzelheiten. ${{ A2: "Ziel sind 72 Wörter.", B1: "Ziel sind 105 Wörter.", B2: "Ziel sind 140 Wörter." }[a.level]}`,
+		aufbau: `Schreibe die Fakten in eigenen Worten als vollständige Sätze für Deutschlernende. Wähle die wichtigsten belegten Details. ${{ A2: "Ziel sind 72 Wörter.", B1: "Ziel sind 105 Wörter.", B2: "Ziel sind 140 Wörter." }[a.level]}`,
 	});
-}
-export function problems(text: string, a: Story, terms: RequiredWord[] = []) {
-	const errors: string[] = [];
-	if (!parseDraft(JSON.stringify({ text }), evidence(a)))
-		errors.push("Fakten oder Format");
-	const [min, max] = wordLimits[a.level],
-		n = countWords(text);
-	if (n < min || n > max)
-		errors.push(`${n} Wörter, benötigt werden ${min} bis ${max}`);
-	const sentences = text
-		.toLowerCase()
-		.split(/[.!?]+(?:\s+|$)/u)
-		.map((s) => s.trim().replace(/\s+/gu, " "))
-		.filter((s) => s.length > 8);
-	if (new Set(sentences).size < sentences.length) errors.push("Wiederholung");
-	if (
-		/zusammenfassend lässt sich sagen|es bleibt abzuwarten|in der heutigen zeit|als ki-modell|hier ist (?:der|die) (?:text|meldung)|ein wichtiger meilenstein/iu.test(
-			text,
-		)
-	)
-		errors.push("Floskel");
-	for (const t of terms)
-		if (!termOccurrence(text, t)) errors.push(`Wort fehlt: ${t.surface}`);
-	return errors;
 }
 const field = z
 	.string()
@@ -164,7 +143,7 @@ export async function trial(
 						level: a.level,
 						text,
 						format:
-							"Wähle fünf verschiedene nützliche Lernwörter aus dem Text, keine Eigennamen. Gib für jedes Wort die exakte Wortform aus dem Text (surface), eine einfache deutsche Erklärung der Bedeutung im Satz (definition) und zwei verschiedene vollständige deutsche Beispielsätze (examples) an. Verwende das Wort in beiden Beispielen, einmal im passenden Themenbereich, einmal im Alltag. Keine neuen Aussagen über die Meldung. JSON mit entries.",
+							"Wähle fünf verschiedene nützliche Lernwörter aus dem Text, keine Eigennamen. Wähle zum Niveau passende Schlüsselbegriffe, Verben und Wendungen. Vermeide auf B1 und B2 allgemeine Wörter wie Jahr oder Prozent, wenn lehrreichere Wörter vorkommen. Gib für jedes Wort die exakte Wortform aus dem Text (surface), eine einfache deutsche Erklärung der Bedeutung im Satz (definition) und zwei verschiedene vollständige deutsche Beispielsätze (examples) an. Verwende das Wort in beiden Beispielen, einmal im passenden Themenbereich, einmal im Alltag. Keine neuen Aussagen über die Meldung. JSON mit entries.",
 					}),
 				);
 		const entries = glossary(notes, text);
@@ -172,13 +151,14 @@ export async function trial(
 		const check = await ask(
 			JSON.stringify({
 				task: "review",
+				hinweise: styleChecks(text, a, entries).tips,
 				level: a.level,
 				style: style[a.level],
 				facts: evidence(a),
 				text,
 				entries,
 				format:
-					"Prüfe unabhängig jeden Satz gegen die Fakten. Fehlen Kernangaben oder ändern sich Datum, Ort, Gültigkeit von Terminen, Bedingungen oder Gewissheit? Jede unbelegte Behauptung ergibt facts=false. Prüfe Grammatik, Wiederholungen und Sprachniveau (level), deutsche Erklärungen und beide Beispiele je Wort im richtigen Sinn (vocabulary). Gib für jedes Problem die betroffene Stelle mit Grund auf Deutsch in issues an, sonst eine leere Liste. Bewerte streng.",
+					"Prüfe unabhängig jeden Satz gegen die Fakten. Fehlen Kernangaben oder ändern sich Datum, Ort, Gültigkeit von Terminen, Bedingungen oder Gewissheit? Jede unbelegte Behauptung ergibt facts=false. Prüfe Bezugsgruppe, Vergleichszeitraum und Schätzungen. Prüfe einheitliche Begriffe, Grammatik, Wiederholungen und Sprachniveau (level), deutsche Erklärungen und beide Beispiele je Wort im richtigen Sinn (vocabulary). Gib für jedes Problem die betroffene Stelle mit Grund auf Deutsch in issues an, sonst eine leere Liste. Bewerte streng.",
 			}),
 		);
 		return {

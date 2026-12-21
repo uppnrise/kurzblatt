@@ -289,7 +289,7 @@ async function run() {
 		date,
 		mode,
 		model,
-		version: 4,
+		version: 5,
 		calls,
 		remaining,
 		reserved: cost * calls,

@@ -10,14 +10,22 @@ const demo = process.argv.includes("--demo") || !existsSync(".review/editions");
 const [edition] = loadContent(demo ? "tests/fixtures/demo" : ".review", {
 	preview: !demo,
 });
+const compare = process.argv.includes("--compare");
+if (compare && demo) throw Error("Lokale Probeausgabe fehlt.");
+const workspace = compare
+	? desk(
+			".review/v2/desk",
+			loadContent(".review/v2", { preview: true })[0].articles,
+			desk(".review/desk", edition.articles).list(),
+		)
+	: desk(".review/desk", edition.articles);
 const source = process.argv.includes("--eurostat")
 	? await research().catch(() => {
 			console.warn("Eurostat konnte nicht geprüft werden.");
 			return null;
 		})
 	: null;
-server(desk(".review/desk", edition.articles), source, demo).listen(
-	4341,
-	"127.0.0.1",
-	() => console.log("http://127.0.0.1:4341/"),
+const port = compare ? 4343 : 4341;
+server(workspace, source, demo).listen(port, "127.0.0.1", () =>
+	console.log(`http://127.0.0.1:${port}/`),
 );

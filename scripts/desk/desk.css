@@ -302,3 +302,34 @@ h1 {
 #export[hidden] {
 	display: none;
 }
+@media (min-width: 1051px) {
+	main.revision {
+		grid-template-columns: 20% 42% 38%;
+	}
+}
+.original {
+	white-space: pre-wrap;
+	font:
+		18px / 1.6 Source,
+		Georgia,
+		serif;
+}
+.prior-note {
+	white-space: pre-wrap;
+}
+details {
+	margin-top: 16px;
+	border-block: 1px solid var(--line);
+	padding: 12px 0;
+}
+summary {
+	cursor: pointer;
+	font-weight: 600;
+	color: var(--green);
+}
+#advice {
+	padding-top: 6px;
+}
+#advice small {
+	display: block;
+}

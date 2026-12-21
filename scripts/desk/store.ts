@@ -12,6 +12,8 @@ import { z } from "zod";
 import { type Article, countWords, wordLimits } from "../../src/lib/content.ts";
 import { problems } from "../news/editorial.ts";
 
+import { quality } from "../news/quality.ts";
+
 const edit = z.strictObject({
 	id: z.string(),
 	version: z.string(),
@@ -22,7 +24,19 @@ const edit = z.strictObject({
 function hash(value: unknown) {
 	return createHash("sha256").update(JSON.stringify(value)).digest("hex");
 }
-export function desk(dir: string, articles: Article[]) {
+type Prior = Pick<Article, "id" | "level" | "text" | "title" | "terms"> & {
+	note: string;
+	quality: ReturnType<typeof quality>;
+};
+export function desk(dir: string, articles: Article[], baseline?: Prior[]) {
+	const prior = new Map(baseline?.map((item) => [item.id, item]));
+	if (
+		baseline &&
+		(prior.size !== articles.length ||
+			baseline.length !== articles.length ||
+			articles.some((a) => prior.get(a.id)?.level !== a.level))
+	)
+		throw Error("Ausgaben stimmen nicht überein.");
 	mkdirSync(dir, { recursive: true });
 	function file(a: Article) {
 		return join(dir, `${hash(a)}.json`);
@@ -35,6 +49,8 @@ export function desk(dir: string, articles: Article[]) {
 		return {
 			...a,
 			...change,
+			previous: prior.get(a.id),
+			quality: quality(change.text, a),
 			limits: wordLimits[a.level],
 			count: countWords(change.text),
 			warnings: problems(change.text, a, a.terms),

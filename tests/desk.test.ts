@@ -129,3 +129,37 @@ test("loopback editor blocks cross-site saves and private file reads", async () 
 		rmSync(path, { recursive: true, force: true });
 	}
 });
+test("comparison isolates prior notes and approval from an independently editable revision", () => {
+	const path = mkdtempSync(join(tmpdir(), "comparison-"));
+	try {
+		const original = desk(join(path, "old"), [a]);
+		const before = original.save({
+			id: a.id,
+			version: original.list()[0].version,
+			text: a.text,
+			note: "privat",
+			status: "checked",
+		});
+		const revised = desk(join(path, "new"), [a], original.list());
+		const item = revised.list()[0];
+		expect(item.previous?.note).toBe("privat");
+		expect(item.previous?.text).toBe(before.text);
+		expect(item.note).toBe("");
+		expect(item.status).toBe("open");
+		expect(item.quality.score).toBeGreaterThan(0);
+		const updated = revised.save({
+			id: item.id,
+			version: item.version,
+			text: item.text,
+			note: "neu",
+			status: "checked",
+		});
+		expect(updated.previous?.note).toBe("privat");
+		expect(revised.markdown(item.id, updated.version)).not.toContain("privat");
+		expect(original.list()[0]).toEqual(before);
+		expect(() => desk(path, [a], [])).toThrow();
+		expect(() => desk(path, [a], [{ ...before, level: "B2" }])).toThrow();
+	} finally {
+		rmSync(path, { recursive: true, force: true });
+	}
+});

@@ -72,3 +72,23 @@ The writer returns German prose. The client wraps the body locally so line break
 In the local experiment, select five exact surface forms after drafting or reuse the five existing references in a separate comparison. Require a German definition and two distinct examples per entry. Check meaning, spelling, forms, grammar and reading level manually before adding a sense to the dictionary. Trial notes omit morphology and cannot be imported as published senses.
 
 A fresh request to the same model compares the article and notes with the evidence. Each of facts, level and vocabulary must pass with an empty issue list to reach manual review. A second request shares model biases. Check names, scope, numbers, negations, pending decisions and example claims independently. Neither outcome grants permission to publish. The scheduled path still requires reviewed terms up front.
+
+## Editorial quality v2
+
+Prompt version 5 implements the following editorial rules. Use them for drafts, manual edits and reviews. Keep the evidence and editorial judgment separate. A statistic can be accurate while its surrounding sentence implies the wrong cause or period.
+
+- A2 readers should encounter one idea at a time. Use familiar verbs, including the perfect tense where natural. Explain unfamiliar quantities concretely. Prefer a repeated key noun to an ambiguous pronoun.
+- B1 readers should understand what a comparison measures and what it leaves open. Introduce institutions by their verified role. Prefer direct verbs and consistent terminology.
+- B2 readers should be able to identify the surveyed group, the observation period and the limits of the results. Distinguish reported motivations from possible interpretations.
+- Preserve the unit, reference group, baseline, uncertainty and direction of change. Separate volume from monetary value, producer prices from retail prices and monthly averages from totals. Use evidence for each extra detail. Keep publication dates and observation periods distinct.
+- Choose five useful words in context. Include verbs and phrases when natural. At higher levels, prefer topic-specific senses to generic time and number words. Do not invent a sentence merely to include a word.
+
+### Style diagnostics
+
+The desk applies simple German text checks. Mean sentence length targets are at most 10, 14 and 18 words for A2, B1 and B2. Prefer one percentage per A2 sentence and at most two at higher levels. These are editorial preferences. Sentence splitting is approximate. Checks also look for ambiguous terminology, unexplained institutions, weak estimate labels and overly general vocabulary. The experimental model reviewer receives these hints alongside the actual generated vocabulary.
+
+The style indicator starts at 100 and subtracts ten per triggered hint, with a floor of zero. Hard validation errors suppress it. It measures only the listed checks. It cannot certify facts, grammar, CEFR level or publication readiness. An editor decides whether a hint applies. The scoring system has no publication authority.
+
+### Feedback cycle
+
+Keep original drafts and review notes private. Derive a general rule from a recurring problem, write a regression test with fictional material, then change the prompt or diagnostic. Compare a new edition with the same IDs and levels. Read both versions and the vocabulary aloud before deciding whether the change helped. Capture false positives and exceptions in the next review. Never copy free-form notes into prompts or public tests.

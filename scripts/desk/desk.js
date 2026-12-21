@@ -22,7 +22,7 @@ function link(text, url) {
 	a.target = "_blank";
 	a.rel = "noopener noreferrer";
 }
-function start({ articles, source, demo }) {
+function start({ articles, source, demo, releases = null }) {
 	const current = () => articles[index];
 	const dirty = () =>
 		body.value !== current().text || note.value !== current().note;
@@ -31,7 +31,7 @@ function start({ articles, source, demo }) {
 		"de-DE",
 		{ dateStyle: "long", timeZone: "UTC" },
 	);
-	$("#source").hidden = !source;
+	$("#source").hidden = !source && releases === null;
 	$("#compare").hidden = !current().previous;
 	if (current().previous) {
 		tab = "compare";
@@ -90,6 +90,32 @@ function start({ articles, source, demo }) {
 			return;
 		}
 		if (name === "source") {
+			if (releases !== null) {
+				add(panel, "h2", "Destatis · Letzte 24 Stunden");
+				add(
+					panel,
+					"p",
+					"Pressemitteilungen des Statistischen Bundesamtes. Inhalt und Rechte einzeln prüfen.",
+				);
+				if (!releases.length)
+					add(panel, "p", "Keine neuen Meldungen beim Abruf.");
+				for (const release of releases) {
+					link(release.title, release.url);
+					add(
+						panel,
+						"small",
+						`${new Date(release.publishedAt).toLocaleString("de-DE", {
+							timeZone: "Europe/Berlin",
+						})} · Berlin`,
+					);
+				}
+				link(
+					"Nutzungsbedingungen",
+					"https://www.destatis.de/DE/Service/Impressum/copyright-allgemein.html",
+				);
+			}
+			if (!source) return;
+
 			add(panel, "h2", "Eurostat · Deutschland");
 			add(
 				panel,

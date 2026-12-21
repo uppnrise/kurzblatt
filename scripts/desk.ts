@@ -2,6 +2,7 @@ import { existsSync } from "node:fs";
 import { loadContent } from "../src/lib/content.ts";
 import { server } from "./desk/server.ts";
 import { desk } from "./desk/store.ts";
+import { headlines } from "./news/destatis.ts";
 import { research } from "./news/eurostat.ts";
 
 if (process.env.KURZBLATT_RELEASE === "1" || process.env.CI)
@@ -25,7 +26,13 @@ const source = process.argv.includes("--eurostat")
 			return null;
 		})
 	: null;
+const releases = process.argv.includes("--destatis")
+	? await headlines().catch(() => {
+			console.warn("Destatis konnte nicht geprüft werden.");
+			return null;
+		})
+	: null;
 const port = compare ? 4343 : 4341;
-server(workspace, source, demo).listen(port, "127.0.0.1", () =>
+server(workspace, source, demo, releases).listen(port, "127.0.0.1", () =>
 	console.log(`http://127.0.0.1:${port}/`),
 );

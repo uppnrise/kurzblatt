@@ -162,6 +162,10 @@ export async function boundedJson(response: Response, limit: number) {
 		!response.headers.get("content-type")?.includes("application/json")
 	)
 		throw new Error("Modellanfrage");
+	return JSON.parse(await boundedText(response, limit));
+}
+export async function boundedText(response: Response, limit: number) {
+	if (!response.ok || !response.body) throw Error("Antwort fehlt");
 	const reader = response.body.getReader();
 	const chunks: Uint8Array[] = [];
 	let size = 0;
@@ -175,5 +179,5 @@ export async function boundedJson(response: Response, limit: number) {
 		}
 		chunks.push(item.value);
 	}
-	return JSON.parse(Buffer.concat(chunks).toString());
+	return Buffer.concat(chunks).toString();
 }

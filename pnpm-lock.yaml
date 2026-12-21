@@ -23,6 +23,9 @@ importers:
       astro:
         specifier: 7.5.2
         version: 7.5.2(@types/node@24.19.5)(jiti@2.7.0)(yaml@2.9.1)
+      sax:
+        specifier: 1.6.1
+        version: 1.6.1
       tailwindcss:
         specifier: 4.3.5
         version: 4.3.5

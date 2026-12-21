@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { createServer } from "node:http";
+import type { headlines } from "../news/destatis.ts";
 import type { packet } from "../news/eurostat.ts";
 import type { desk } from "./store.ts";
 
@@ -27,6 +28,7 @@ export function server(
 	db: ReturnType<typeof desk>,
 	source: ReturnType<typeof packet> | null,
 	demo = true,
+	releases: Awaited<ReturnType<typeof headlines>> | null = null,
 ) {
 	return createServer(async (req, res) => {
 		const host = `127.0.0.1:${req.socket.localPort}`;
@@ -69,7 +71,7 @@ export function server(
 					return;
 				}
 				if (req.url === "/data")
-					return send(200, { articles: db.list(), source, demo });
+					return send(200, { articles: db.list(), source, demo, releases });
 			}
 			if (req.method === "POST" && req.url === "/save") {
 				if (

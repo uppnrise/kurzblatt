@@ -96,14 +96,16 @@ import { server } from "../scripts/desk/server.ts";
 
 test("loopback editor blocks cross-site saves and private file reads", async () => {
 	const path = mkdtempSync(join(tmpdir(), "local-"));
-	const app = server(desk(path, [a]), null);
+	const app = server(desk(path, [a]), null, true, []);
 	try {
 		await new Promise<void>((resolve) => app.listen(0, "127.0.0.1", resolve));
 		const addr = app.address();
 		if (!addr || typeof addr === "string") throw Error();
 		const url = `http://127.0.0.1:${addr.port}`;
 		expect((await fetch(`${url}/.env.local`)).status).toBe(404);
-		const [item] = (await (await fetch(`${url}/data`)).json()).articles;
+		const payload = await (await fetch(`${url}/data`)).json();
+		expect(payload.releases).toEqual([]);
+		const [item] = payload.articles;
 		const send = (origin: string) =>
 			fetch(`${url}/save`, {
 				method: "POST",

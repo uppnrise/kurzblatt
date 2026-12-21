@@ -19,7 +19,7 @@ Open [the local reader](http://127.0.0.1:4321/kurzblatt/) on the port shown by A
 
 ## Review stories
 
-Run `pnpm desk` to open a local review session at [127.0.0.1:4341](http://127.0.0.1:4341/). Edit the latest draft, check facts and vocabulary, save private notes and download checked Markdown. Use `pnpm desk --eurostat` to add an optional read-only research tab. See the [editorial instructions](docs/publication.md#local-editorial-desk) for scope and limits.
+Run `pnpm desk` to open a local review session at [127.0.0.1:4341](http://127.0.0.1:4341/). Edit the latest draft, check facts and vocabulary, save private notes and download checked Markdown. Use `pnpm desk --destatis --eurostat` for optional research with German press headlines and Eurostat data. See the [editorial instructions](docs/publication.md#local-editorial-desk) for scope and limits.
 
 With two private draft trees, run `pnpm desk --compare` to [compare revisions](docs/publication.md#comparing-revised-drafts), review previous notes and inspect German style hints. Original decisions remain separate. The score is a writing aid. All publication decisions remain manual.
 

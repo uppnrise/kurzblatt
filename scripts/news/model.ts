@@ -11,7 +11,7 @@ type Fact = { statement: string; certainty: string };
 function figures(text: string) {
 	return (
 		text.match(
-			/\d+(?:[.,:]\d+)*(?:\s*(?:Prozentpunkte?|Prozent|Kilometer|Meter|Uhr|Euro|Millionen|Milliarden|km|kg|%|€))?/gu,
+			/\d+(?:[.,:]\d+)*(?:\s*(?:Prozentpunkte?|Prozent|Kilometer|Meter|Uhr|Euro|Million(?:en)?|Milliarde(?:n)?|Billion(?:en)?|km|kg|%|€))?/gu,
 		) ?? []
 	);
 }

@@ -10,9 +10,12 @@ export { problems };
 
 type Story = Pick<Article, "level" | "id" | "facts" | "factIds">;
 type RequiredWord = { surface: string; occurrence: number };
+export const promptVersion = 6;
+const clarity =
+	"Erkläre zentrale Fachbegriffe gleich im Text, auch wenn sie im Wortschatz stehen. Zeige abstrakte Beziehungen an einem konkreten belegten Beispiel. Nenne bei Anteilen jeweils das Ganze. Trenne Einkommensarten und Empfänger. Erkläre Restanteile nur mit Beleg. Erkläre Prozentpunkte als Abstand zwischen zwei Prozentwerten und Billionen in Milliarden. Nutze nur geprüfte Rechnungen aus den Fakten. Lass entbehrliche, unerklärte Details weg.";
 const style = {
-	A2: "Kurze Hauptsätze, bekannte Verben, eine Information pro Satz. Nutze vertraute Verben, das Perfekt oder geläufige Formen wie war. Erkläre neue Begriffe konkret. Pro Satz höchstens eine Prozentangabe.",
-	B1: "Verbinde zusammengehörige Aussagen mit einfachen Nebensätzen. Erkläre Fachwörter. Bevorzuge direkte Verben. Erkläre, was die Zahlen messen und was offen bleibt.",
+	A2: "Kurze Hauptsätze, bekannte Verben, eine Information pro Satz. Nutze vertraute Verben, das Perfekt oder geläufige Formen wie war. Erkläre neue Begriffe konkret. Nenne bei Veranstaltungen die einzelnen Zeiten, Grenzen pro Person und den Anmeldeweg, soweit belegt. Vermeide Ketten von Verboten und Konstruktionen wie „Wer möchte, kann“. Pro Satz höchstens eine Prozentangabe.",
+	B1: "Verbinde zusammengehörige Aussagen mit einfachen Nebensätzen. Erkläre Fachwörter. Formuliere Vergleiche direkt ohne „Vergleicht man“. Erkläre bei unterschiedlichen Rangfolgen die Messgrößen. Erkläre, was die Zahlen messen und was offen bleibt.",
 	B2: "Nutze abwechslungsreiche Satzformen. Erkläre belegte Zusammenhänge und Einschränkungen präzise. Nenne die untersuchte Gruppe und unterscheide genannte Gründe von Vermutungen.",
 };
 function evidence(a: Story) {
@@ -27,11 +30,12 @@ export function draftPrompt(
 ) {
 	const [min, max] = wordLimits[a.level];
 	return JSON.stringify({
-		version: 5,
+		version: promptVersion,
 		task: "draft",
 		id: a.id,
 		level: a.level,
 		style: style[a.level],
+		clarity,
 		format: `Schreibe eine deutsche Meldung ohne Titel mit etwa ${(min + max) / 2} Wörtern (mindestens ${min}, höchstens ${max}). Gib nur den Artikel in zwei oder drei Absätzen aus. Beginne mit der konkreten Nachricht. Jeder Satz liefert eine neue Information. Behalte Namen, Zeitangaben, Zahlen, Einheiten, Verneinungen und Ausnahmen bei. Pläne bleiben offen, Schätzungen bleiben ungefähr. Keine erfundenen Gründe, Folgen, Wertungen, Werbung, Floskeln oder Schlussbilanz. Verwende klare, gleichbleibende Begriffe. Reichen die Fakten nicht aus, gib einen leeren Text zurück.`,
 		statistics:
 			"Nenne Bezugsgruppe, Einheit und Vergleichszeitraum. Trenne Wert und Menge, Durchschnitt und Summe sowie Schätzung und Ergebnis. Stelle Institutionen kurz vor, wenn ihre Funktion belegt ist. Verwende pro Begriff eine Bezeichnung. Verteile Zahlen auf kurze Sätze.",
@@ -143,7 +147,7 @@ export async function trial(
 						level: a.level,
 						text,
 						format:
-							"Wähle fünf verschiedene nützliche Lernwörter aus dem Text, keine Eigennamen. Wähle zum Niveau passende Schlüsselbegriffe, Verben und Wendungen. Vermeide auf B1 und B2 allgemeine Wörter wie Jahr oder Prozent, wenn lehrreichere Wörter vorkommen. Gib für jedes Wort die exakte Wortform aus dem Text (surface), eine einfache deutsche Erklärung der Bedeutung im Satz (definition) und zwei verschiedene vollständige deutsche Beispielsätze (examples) an. Verwende das Wort in beiden Beispielen, einmal im passenden Themenbereich, einmal im Alltag. Keine neuen Aussagen über die Meldung. JSON mit entries.",
+							"Wähle fünf verschiedene nützliche Lernwörter aus dem Text, keine Eigennamen. Bevorzuge schwierige Schlüsselbegriffe und wiederverwendbare Verben und Wendungen. Erkläre Fachwörter ohne weitere unklare Fachwörter. Vermeide auf B1 und B2 allgemeine Wörter wie Jahr oder Prozent, wenn lehrreichere Wörter vorkommen. Gib für jedes Wort die exakte Wortform aus dem Text (surface), eine einfache deutsche Erklärung der Bedeutung im Satz (definition) und zwei verschiedene vollständige deutsche Beispielsätze (examples) an. Verwende das Wort in beiden Beispielen, einmal im passenden Themenbereich, einmal im Alltag. Keine neuen Aussagen über die Meldung. JSON mit entries.",
 					}),
 				);
 		const entries = glossary(notes, text);
@@ -154,11 +158,12 @@ export async function trial(
 				hinweise: styleChecks(text, a, entries).tips,
 				level: a.level,
 				style: style[a.level],
+				clarity,
 				facts: evidence(a),
 				text,
 				entries,
 				format:
-					"Prüfe unabhängig jeden Satz gegen die Fakten. Fehlen Kernangaben oder ändern sich Datum, Ort, Gültigkeit von Terminen, Bedingungen oder Gewissheit? Jede unbelegte Behauptung ergibt facts=false. Prüfe Bezugsgruppe, Vergleichszeitraum und Schätzungen. Prüfe einheitliche Begriffe, Grammatik, Wiederholungen und Sprachniveau (level), deutsche Erklärungen und beide Beispiele je Wort im richtigen Sinn (vocabulary). Gib für jedes Problem die betroffene Stelle mit Grund auf Deutsch in issues an, sonst eine leere Liste. Bewerte streng.",
+					"Prüfe unabhängig jeden Satz gegen die Fakten. Fehlen Kernangaben oder ändern sich Datum, Ort, Gültigkeit von Terminen, Bedingungen oder Gewissheit? Jede unbelegte Behauptung ergibt facts=false. Prüfe Bezugsgruppe, Vergleichszeitraum und Schätzungen. Prüfe Zeitfolge, Mengenregeln und Anmeldeweg. Melde fehlende Begriffserklärungen im Text, unklare Bezugswechsel und leere Erklärungen in issues. Prüfe einheitliche Begriffe, Grammatik, Wiederholungen und Sprachniveau (level), deutsche Erklärungen und beide Beispiele je Wort im richtigen Sinn (vocabulary). Gib für jedes Problem die betroffene Stelle mit Grund auf Deutsch in issues an, sonst eine leere Liste. Bewerte streng.",
 			}),
 		);
 		return {

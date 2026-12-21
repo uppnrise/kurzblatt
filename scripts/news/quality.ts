@@ -59,6 +59,24 @@ export function styleChecks(
 		: 0;
 	const limit = { A2: 10, B1: 14, B2: 18 }[a.level];
 	const tips: string[] = [];
+	if (
+		/\bProzentpunkt/iu.test(text) &&
+		!/(?:Abstand|Unterschied|Differenz) zwischen (?:zwei |den )?(?:Prozentwerten|Anteilen|Prozentsätzen)|Prozent minus|Prozent voneinander ab/iu.test(
+			text,
+		)
+	)
+		tips.push(
+			"Prozentpunkte im Text erklären, etwa als Abstand zwischen zwei Prozentwerten.",
+		);
+	if (
+		/\bBillion(?:en)?\b/u.test(text) &&
+		!/(?:tausend|1\.?000) Milliarden|zwölf Nullen/iu.test(text)
+	)
+		tips.push("Größenordnung erklären. Eine Billion sind tausend Milliarden.");
+	if (a.level === "A2" && /wer möchte, kann/iu.test(text))
+		tips.push("Einen einfachen Hauptsatz verwenden.");
+	if (a.level === "B1" && /(?:^|[.!?]\s+)Vergleicht man [^.!?]+,/u.test(text))
+		tips.push("Die Werte direkt vergleichen oder mit „wenn“ beginnen.");
 	if (average > limit)
 		tips.push(
 			`Sätze kürzen. Richtwert für ${a.level} sind im Mittel höchstens ${limit} Wörter.`,

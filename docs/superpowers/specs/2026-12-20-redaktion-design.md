@@ -73,9 +73,9 @@ In the local experiment, select five exact surface forms after drafting or reuse
 
 A fresh request to the same model compares the article and notes with the evidence. Each of facts, level and vocabulary must pass with an empty issue list to reach manual review. A second request shares model biases. Check names, scope, numbers, negations, pending decisions and example claims independently. Neither outcome grants permission to publish. The scheduled path still requires reviewed terms up front.
 
-## Editorial quality v2
+## Editorial quality v3
 
-Prompt version 5 implements the following editorial rules. Use them for drafts, manual edits and reviews. Keep the evidence and editorial judgment separate. A statistic can be accurate while its surrounding sentence implies the wrong cause or period.
+Prompt version 6 implements the following editorial rules. Use them for drafts, manual edits and reviews. Keep the evidence and editorial judgment separate. A statistic can be accurate while its surrounding sentence implies the wrong cause or period.
 
 - A2 readers should encounter one idea at a time. Use familiar verbs, including the perfect tense where natural. Explain unfamiliar quantities concretely. Prefer a repeated key noun to an ambiguous pronoun.
 - B1 readers should understand what a comparison measures and what it leaves open. Introduce institutions by their verified role. Prefer direct verbs and consistent terminology.
@@ -83,9 +83,16 @@ Prompt version 5 implements the following editorial rules. Use them for drafts, 
 - Preserve the unit, reference group, baseline, uncertainty and direction of change. Separate volume from monetary value, producer prices from retail prices and monthly averages from totals. Use evidence for each extra detail. Keep publication dates and observation periods distinct.
 - Choose five useful words in context. Include verbs and phrases when natural. At higher levels, prefer topic-specific senses to generic time and number words. Do not invent a sentence merely to include a word.
 
+### Comprehension across levels
+
+- Explain the concept needed to understand the headline in the article itself. Use the five glossary slots for difficult terms and expressions learners can reuse. Give two natural examples for each sense. A reader should understand the story without opening a definition.
+- For events, name the item, who each limit applies to, when each phase starts and how to register if the source says so. Preserve the difference between a request and a requirement.
+- Identify the whole behind each percentage. Explain percentage points as the difference between two percentage values. State changes in the basis of comparison explicitly. Never combine overlapping classifications. Document derived figures with their inputs and rounding in the evidence before drafting. Do not assign an unexplained remainder to an invented category.
+- Make large units concrete in German. Illustrate an abstract distinction with a supported example. For apparently conflicting rankings, compare like units or omit the secondary ranking. Keep causes separate from arithmetic.
+
 ### Style diagnostics
 
-The desk applies simple German text checks. Mean sentence length targets are at most 10, 14 and 18 words for A2, B1 and B2. Prefer one percentage per A2 sentence and at most two at higher levels. These are editorial preferences. Sentence splitting is approximate. Checks also look for ambiguous terminology, unexplained institutions, weak estimate labels and overly general vocabulary. The experimental model reviewer receives these hints alongside the actual generated vocabulary.
+The desk applies simple German text checks. Mean sentence length targets are at most 10, 14 and 18 words for A2, B1 and B2. Prefer one percentage per A2 sentence and at most two at higher levels. These are editorial preferences. Sentence splitting is approximate. Checks also look for ambiguous terminology, unexplained institutions, weak estimate labels and overly general vocabulary. Hints also flag potentially unexplained percentage points and large number scales, plus selected indirect sentence openings at A2 and B1. These patterns may miss equivalent explanations. The experimental model reviewer receives these hints alongside the actual generated vocabulary.
 
 The style indicator starts at 100 and subtracts ten per triggered hint, with a floor of zero. Hard validation errors suppress it. It measures only the listed checks. It cannot certify facts, grammar, CEFR level or publication readiness. An editor decides whether a hint applies. The scoring system has no publication authority.
 

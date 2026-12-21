@@ -17,7 +17,7 @@ import {
 	loadContent,
 	sourceSchema,
 } from "../src/lib/content.ts";
-import { draftPrompt, problems } from "./news/editorial.ts";
+import { draftPrompt, problems, promptVersion } from "./news/editorial.ts";
 import { type Feed, readFeed } from "./news/feed.ts";
 import { fresh, type Provider, parseDraft, workers } from "./news/model.ts";
 import { allowed, berlinDate, generate, plan, select } from "./news/rules.ts";
@@ -289,7 +289,7 @@ async function run() {
 		date,
 		mode,
 		model,
-		version: 5,
+		version: promptVersion,
 		calls,
 		remaining,
 		reserved: cost * calls,

@@ -6,7 +6,7 @@ import { loadContent } from "../src/lib/content.ts";
 const a = loadContent("tests/fixtures/demo")[0].articles[0];
 test("editorial rules preserve baselines, agency and level without leaking review notes", () => {
 	const p = draftPrompt({ ...a, ...{ note: "privat" } });
-	expect(JSON.parse(p).version).toBe(5);
+	expect(JSON.parse(p).version).toBe(6);
 	expect(p).toContain("Vergleichszeitraum");
 	expect(p).toContain("Perfekt");
 	expect(p).not.toContain("privat");
@@ -80,4 +80,50 @@ test("review receives vocabulary guidance for the generated terms, never the pri
 	});
 	expect(requests).toEqual(["draft", "words", "review"]);
 	expect(result.status).toBe("held");
+});
+
+import { parseDraft } from "../scripts/news/model.ts";
+
+test("keep German orders of magnitude distinct", () => {
+	const facts = [{ statement: "4 Billionen Euro", certainty: "confirmed" }];
+	const parse = (text: string) => parseDraft(JSON.stringify({ text }), facts);
+	expect(parse("4 Billionen Euro")).toBeTruthy();
+	expect(parse("4")).toBeNull();
+	expect(
+		parseDraft(JSON.stringify({ text: "1 Billion Euro" }), [
+			{ statement: "1 Milliarde Euro", certainty: "confirmed" },
+		]),
+	).toBeNull();
+	expect(
+		parseDraft(JSON.stringify({ text: "4 Billionen Euro" }), [
+			{ statement: "4", certainty: "confirmed" },
+		]),
+	).toBeNull();
+});
+test("explain scale and point changes in the article even with glossary support", () => {
+	const b = { ...a, level: "B1" as const };
+	const tips = quality(
+		"Der Anteil stieg um 3 Prozentpunkte. Der Wert beträgt 2 Billionen Euro.",
+		b,
+	).tips.join();
+	expect(tips).toContain("Prozentpunkte");
+	expect(tips).toContain("Billion");
+	expect(
+		quality(
+			"Prozentpunkte messen den Abstand zwischen zwei Prozentwerten. Eine Billion sind tausend Milliarden.",
+			b,
+		).tips,
+	).toEqual([]);
+});
+test("avoid implicit conditions for early learners", () => {
+	expect(quality("Wer möchte, kann mitmachen.", a).tips.join()).toContain(
+		"Hauptsatz",
+	);
+	expect(
+		quality("Vergleicht man die Preise, fällt etwas auf.", {
+			...a,
+			level: "B1",
+		}).tips.join(),
+	).toContain("direkt");
+	expect(quality("Alle können mitmachen.", a).tips).toEqual([]);
 });

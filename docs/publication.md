@@ -95,3 +95,16 @@ Save a working copy to refresh **Stilprüfung**. See the [editorial rules](super
 ### Optional Destatis discovery
 
 Run `pnpm desk --destatis --eurostat` for both sources or omit either flag. The local **Recherche** tab displays a startup snapshot. Destatis headlines link to the original German press releases from the previous 24 hours. Check the original before drafting. A failed request disables that source for the session. Respect the feed's one-hour refresh interval. [Source scope and attribution](superpowers/specs/2026-12-20-quellen-design.md#destatis-discovery-pilot) must be verified for each item.
+
+### Daily draft review
+
+Keep a separate private content tree under `.review/daily/` with sources, editions, news and vocabulary. The newest edition must have `publishedAt: null` for the daily desk. The following commands run in separate terminals.
+
+```sh
+pnpm desk --daily
+KURZBLATT_REVIEW=1 KURZBLATT_DAILY=1 pnpm dev --host 127.0.0.1 --port 4345 --ignore-lock
+```
+
+Open the [daily desk](http://127.0.0.1:4344/) to compare sources and save notes. The [daily reader](http://127.0.0.1:4345/kurzblatt/) displays the Markdown files. Desk edits stay in `.review/daily/desk/` until an editor explicitly replaces the local draft with an exported revision. Keep the matching vocabulary, then restart the preview and review again. The earlier desk and comparison desk use independent workspaces.
+
+Use a plain YYYY-MM-DD source date when the publisher gives no time. The desk marks the time as unknown. Do not invent a midnight timestamp. Only the private reader and desk accept these records. Resolve the timestamp, rights and attribution separately before using a source in production. A checked draft does not publish an edition.

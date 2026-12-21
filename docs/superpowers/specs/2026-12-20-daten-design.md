@@ -74,3 +74,9 @@ Every key starts with `kurzblatt:v1:`. Never read or delete other data on the sa
 | offline | Version and date of the last complete package, recoverable from cache | Offline status unknown |
 
 Reset corrupted settings individually. If storage is blocked, use session memory and show “Änderungen bleiben nur bis zum Schließen erhalten.” Never silently remove saved words when storage is full. For data migrations, read and validate first, write to new keys and then read back. Release old data only after successful migration. Test article schema changes against historical examples.
+
+## Local date precision and preview isolation
+
+The preview-only source schema accepts an ISO calendar date in addition to the normal UTC timestamp. Preserve the observed precision in local exports. Reject impossible dates. Keep the stricter UTC schema for all live inputs, including queue headers and feeds. Edition approval remains a separate nullable timestamp in preview.
+
+The current working edition lives in a separate private tree. Read draft Markdown directly from the selected tree during preview. Two local readers sharing a checkout must never obtain drafts from a common Astro content cache. CI and release contexts reject review mode.

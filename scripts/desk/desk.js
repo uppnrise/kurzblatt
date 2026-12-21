@@ -168,6 +168,13 @@ function start({ articles, source, demo, releases = null }) {
 		}
 		for (const s of a.sources) {
 			add(panel, "p", s.attribution);
+			add(
+				panel,
+				"small",
+				s.publishedAt.length === 10
+					? `Quelle vom ${s.publishedAt} · Uhrzeit unbekannt`
+					: `Quelle vom ${new Date(s.publishedAt).toLocaleString("de-DE", { timeZone: "Europe/Berlin" })} · Berlin`,
+			);
 			add(panel, "p", s.changes);
 			link("Originalquelle", s.url);
 			link("Nutzungsbedingungen", s.licenseUrl);

@@ -153,6 +153,15 @@ export const articleSchema = z.strictObject({
 			),
 		),
 });
+const previewArticleSchema = articleSchema.extend({
+	sources: z
+		.array(
+			articleSchema.shape.sources.element.extend({
+				publishedAt: z.union([utc, date]),
+			}),
+		)
+		.min(1),
+});
 const editionSchema = z.strictObject({
 	...version,
 	date,
@@ -368,7 +377,7 @@ export function loadContent(
 	for (const { file, path, data: d, body } of files(
 		root,
 		"news",
-		articleSchema,
+		preview ? previewArticleSchema : articleSchema,
 	)) {
 		check(
 			path === dated(d.date, d.id) && d.id === `${d.date}-${d.slug}`,

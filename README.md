@@ -23,6 +23,8 @@ Run `pnpm desk` to open a local review session at [127.0.0.1:4341](http://127.0.
 
 With two private draft trees, run `pnpm desk --compare` to [compare revisions](docs/publication.md#comparing-revised-drafts), review previous notes and inspect German style hints. Original decisions remain separate. The score is a writing aid. All publication decisions remain manual.
 
+For a new private edition, see [daily draft review](docs/publication.md#daily-draft-review). Use `pnpm desk --daily` to review the latest unpublished edition under `.review/daily/` independently of earlier exercises.
+
 ## Verify the app
 
 | Command | Purpose |

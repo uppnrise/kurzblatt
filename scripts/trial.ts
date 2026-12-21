@@ -7,6 +7,7 @@ import {
 	writeFileSync,
 } from "node:fs";
 import { loadContent } from "../src/lib/content.ts";
+import { comprehension } from "./news/comprehension.ts";
 import { allocation, type Scenario, trial } from "./news/editorial.ts";
 import { workers } from "./news/model.ts";
 
@@ -30,10 +31,10 @@ const models = {
 const [, , size, mode] = process.argv;
 if (
 	(size !== "large" && size !== "small") ||
-	!["empty", "reuse", "repair"].includes(mode) ||
+	!["empty", "reuse", "repair", "comprehension"].includes(mode) ||
 	process.env.CI
 )
-	throw Error("trial large|small empty|reuse|repair");
+	throw Error("trial large|small empty|reuse|repair|comprehension");
 const model = models[size];
 const day = process.env.TRIAL_UTC || "";
 const remaining = process.env.TRIAL_REMAINING || "";
@@ -65,12 +66,21 @@ const file = `${dir}/${run}-${size}-${mode}.jsonl`;
 const record = (event: object) =>
 	appendFileSync(file, `${JSON.stringify(event)}\n`, { mode: 0o600 });
 const initial = spent;
-const stories = loadContent("tests/fixtures/demo")[0].articles;
+const stories =
+	mode === "comprehension"
+		? comprehension
+		: loadContent("tests/fixtures/demo")[0].articles;
 for (const [index, a] of stories.entries()) {
-	if (!details[a.slug]) throw Error("Testdaten");
-	a.facts[0].statement += ` ${details[a.slug]}`;
+	if (mode !== "comprehension") {
+		if (!details[a.slug]) throw Error("Testdaten");
+		a.facts[0].statement += ` ${details[a.slug]}`;
+	}
 	const scenario =
-		mode === "repair" && index > 0 ? "empty" : (mode as Scenario);
+		mode === "comprehension"
+			? "empty"
+			: mode === "repair" && index > 0
+				? "empty"
+				: (mode as Scenario);
 	const result = await trial(a, scenario, async (prompt) => {
 		const { task } = JSON.parse(prompt);
 		const reserve = 450;

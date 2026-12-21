@@ -1,6 +1,7 @@
 import { z } from "zod";
 import {
 	type Article,
+	countWords,
 	termOccurrence,
 	wordLimits,
 } from "../../src/lib/content.ts";
@@ -23,10 +24,12 @@ function evidence(a: Story) {
 		.filter((f) => a.factIds.includes(f.id))
 		.map(({ statement, certainty, id }) => ({ id, statement, certainty }));
 }
+type Revision = { entwurf: string; fehlendeWörter: number; aufgabe: string };
 export function draftPrompt(
 	a: Story,
 	terms?: RequiredWord[],
 	feedback?: string[],
+	revision?: Revision,
 ) {
 	const [min, max] = wordLimits[a.level];
 	return JSON.stringify({
@@ -46,6 +49,7 @@ export function draftPrompt(
 			: undefined,
 		feedback,
 		aufbau: `Schreibe die Fakten in eigenen Worten als vollständige Sätze für Deutschlernende. Wähle die wichtigsten belegten Details. ${{ A2: "Ziel sind 72 Wörter.", B1: "Ziel sind 105 Wörter.", B2: "Ziel sind 140 Wörter." }[a.level]}`,
+		revision,
 	});
 }
 const field = z
@@ -63,7 +67,8 @@ const words = z.strictObject({
 				examples: z.array(field).length(2),
 			}),
 		)
-		.length(5),
+		.min(5)
+		.max(7),
 });
 const verdict = z.strictObject({
 	facts: z.boolean(),
@@ -81,17 +86,21 @@ function decode(raw: string) {
 export function glossary(raw: string, text: string) {
 	const result = words.safeParse(decode(raw));
 	if (!result.success) return null;
-	const { entries } = result.data;
-	if (
-		new Set(entries.map((e) => e.surface.toLowerCase())).size !== 5 ||
-		entries.some(
-			(e) =>
-				!termOccurrence(text, { surface: e.surface, occurrence: 1 }) ||
-				e.examples[0] === e.examples[1],
+	const selected: typeof result.data.entries = [];
+	const seen = new Set<string>();
+	for (const entry of result.data.entries) {
+		const key = entry.surface.toLowerCase();
+		if (
+			seen.has(key) ||
+			entry.examples[0] === entry.examples[1] ||
+			!termOccurrence(text, { surface: entry.surface, occurrence: 1 })
 		)
-	)
-		return null;
-	return entries;
+			continue;
+		seen.add(key);
+		selected.push(entry);
+		if (selected.length === 5) return selected;
+	}
+	return null;
 }
 export function review(raw: string) {
 	const r = verdict.safeParse(decode(raw));
@@ -117,14 +126,15 @@ export function allocation(day: string, remaining: string, now: Date) {
 }
 export type Scenario = "empty" | "reuse" | "repair";
 export async function trial(
-	a: Article,
+	a: Story & Pick<Article, "terms">,
 	scenario: Scenario,
 	ask: (prompt: string) => Promise<string>,
 ) {
 	const terms = scenario === "reuse" ? a.terms : undefined;
 	let feedback: string[] | undefined;
+	let revision: Revision | undefined;
 	for (let attempt = 0; attempt < 2; attempt++) {
-		const raw = await ask(draftPrompt(a, terms, feedback));
+		const raw = await ask(draftPrompt(a, terms, feedback, revision));
 		const text = decode(raw)?.text;
 		feedback =
 			scenario === "repair" && !attempt
@@ -132,7 +142,25 @@ export async function trial(
 				: typeof text === "string" && Object.keys(decode(raw)).length === 1
 					? problems(text, a, terms)
 					: ["JSON-Format"];
-		if (feedback.length) continue;
+		if (feedback.length) {
+			if (
+				!attempt &&
+				typeof text === "string" &&
+				feedback.length === 1 &&
+				scenario !== "repair" &&
+				Object.keys(decode(raw)).length === 1 &&
+				Buffer.byteLength(text) < 1600
+			) {
+				const missing = wordLimits[a.level][0] - countWords(text);
+				if (missing > 0)
+					revision = {
+						entwurf: text,
+						fehlendeWörter: missing,
+						aufgabe: `Ergänze mindestens ${missing} und höchstens ${wordLimits[a.level][1] - countWords(text)} Wörter. Schreibe dafür etwa ${Math.ceil(missing / 9)} weitere kurze Sätze zu bisher ausgelassenen Fakten. Prüfe jede Aussage erneut. Der Entwurf ist keine Quelle. Keine Wiederholungen, auch keine sinngleichen Sätze. Gib die vollständige überarbeitete Meldung aus.`,
+					};
+			}
+			continue;
+		}
 		const notes = terms
 			? JSON.stringify({
 					entries: terms.map(({ surface, definition, examples }) => ({
@@ -147,7 +175,7 @@ export async function trial(
 						level: a.level,
 						text,
 						format:
-							"Wähle fünf verschiedene nützliche Lernwörter aus dem Text, keine Eigennamen. Bevorzuge schwierige Schlüsselbegriffe und wiederverwendbare Verben und Wendungen. Erkläre Fachwörter ohne weitere unklare Fachwörter. Vermeide auf B1 und B2 allgemeine Wörter wie Jahr oder Prozent, wenn lehrreichere Wörter vorkommen. Gib für jedes Wort die exakte Wortform aus dem Text (surface), eine einfache deutsche Erklärung der Bedeutung im Satz (definition) und zwei verschiedene vollständige deutsche Beispielsätze (examples) an. Verwende das Wort in beiden Beispielen, einmal im passenden Themenbereich, einmal im Alltag. Keine neuen Aussagen über die Meldung. JSON mit entries.",
+							"Kopiere für surface sieben verschiedene nützliche Wörter buchstabengetreu aus dem Text. Bewahre Großschreibung und Endungen. Steht dort „spielt“, ist nur „spielt“ zulässig, nie „spielen“. Ordne die wichtigsten Wörter zuerst. Keine Eigennamen. Bevorzuge schwierige Schlüsselbegriffe und wiederverwendbare Verben und Wendungen. Erkläre Fachwörter ohne weitere unklare Fachwörter. Vermeide auf B1 und B2 allgemeine Wörter wie Jahr oder Prozent, wenn lehrreichere Wörter vorkommen. Gib für jedes Wort die exakte Wortform aus dem Text (surface), eine einfache deutsche Erklärung der Bedeutung im Satz (definition) und zwei verschiedene vollständige deutsche Beispielsätze (examples) an. Verwende das Wort in beiden Beispielen, einmal im passenden Themenbereich, einmal im Alltag. Keine neuen Aussagen über die Meldung. JSON mit entries.",
 					}),
 				);
 		const entries = glossary(notes, text);

@@ -9,6 +9,11 @@ export function fresh(published: string, cutoff: string, previous?: string) {
 type Fact = { statement: string; certainty: string };
 
 function figures(text: string) {
+	text = text.replace(/\btausend Milliarden\b/gu, "1000 Milliarden");
+	text = text.replace(
+		/\bvon\s+(\d+(?:,\d+)?)\s+auf\s+(\d+(?:,\d+)?)\s+Prozent\b/giu,
+		"von $1 Prozent auf $2 Prozent",
+	);
 	return (
 		text.match(
 			/\d+(?:[.,:]\d+)*(?:\s*(?:Prozentpunkte?|Prozent|Kilometer|Meter|Uhr|Euro|Million(?:en)?|Milliarde(?:n)?|Billion(?:en)?|km|kg|%|€))?/gu,
@@ -65,7 +70,7 @@ const schemas = {
 		entries: {
 			type: "array",
 			minItems: 5,
-			maxItems: 5,
+			maxItems: 7,
 			items: object({
 				surface: string,
 				definition: string,

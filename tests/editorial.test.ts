@@ -133,7 +133,7 @@ test("plain article text is wrapped locally without JSON constraints", async () 
 		text: a.text,
 	});
 });
-test("request exactly five notes and two examples from the provider", async () => {
+test("request five to seven candidates and two examples from the provider", async () => {
 	const model = workers(
 		"a".repeat(32),
 		"mock",
@@ -142,6 +142,7 @@ test("request exactly five notes and two examples from the provider", async () =
 			const list = JSON.parse(String(opts?.body)).response_format.json_schema
 				.properties.entries;
 			expect(list.minItems).toBe(5);
+			expect(list.maxItems).toBe(7);
 			expect(list.items.properties.examples.maxItems).toBe(2);
 			return Response.json({
 				success: true,
@@ -208,4 +209,14 @@ test("reject non-decimal quota formats", () => {
 	expect(() =>
 		allocation("2026-12-20", "1e4", new Date("2026-12-20")),
 	).toThrow();
+});
+
+test("select exactly five attested words from up to seven candidates without guessing inflections", () => {
+	const wrong = { ...entries[0], surface: "Flugzeug" };
+	const candidates = [wrong, entries[0], ...entries];
+	const select = (entries: unknown[]) =>
+		glossary(JSON.stringify({ entries }), a.text);
+	expect(select(candidates)).toEqual(entries);
+	expect(select(candidates.slice(0, 6))).toBeNull();
+	expect(select([...candidates, wrong])).toBeNull();
 });

@@ -23,3 +23,24 @@ The four measured runs used 1,763.34 Neurons. Three preliminary runs used 850.89
 - Requiring exact dictionary forms ahead of time caused unnecessary failures. Prefer selecting useful words after drafting and checking their senses manually. The smaller model once invented a time difference between Berlin and Munich in an example. Check examples as carefully as the article.
 - The previous validator mistook a colon before a list of routes for a link. Local replay now accepts that punctuation. The replay does not add a review or change any measured result.
 - Repeat on new authorized packets and require reliable full editions, verified dictionary forms and manual editorial sign-off before considering automation.
+
+## Comprehension trial, 21 December 2026
+
+We tested Llama 3.3 70B FP8 fast with the version 6 draft instructions and one optional rewrite. All inputs were fictional. The original packets give a comparison with the earlier experiment. The new packets cover an observatory visit, plant distribution, a school survey, library loans and payments. They test conditions, changes in rules at a specific time, percentage points, two comparison periods and overlapping classifications. Each row is a separate run. A single run cannot establish a reliable pass rate.
+
+| Scenario | Draft calls | Word calls | Reviews | Neurons | Manual / 5 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Original packets | 8 | 2 | 0 | 512.58 | 0 |
+| Comprehension packets | 10 | 0 | 0 | 451.21 | 0 |
+| Include short draft and missing word count on retry | 10 | 2 | 2 | 718.77 | 2 |
+| Bound the expansion and handle equivalent German numeric expressions | 9 | 5 | 1 | 898.04 | 0 |
+| Request seven word candidates and retain five exact matches | 10 | 5 | 5 | 1236.47 | 4 |
+
+The five runs consumed 3,817.06 Neurons in 69 calls, rounded after summing the usage records. The last run took 101.5 seconds of request time and used 17,282 input tokens and 3,787 output tokens. Every story needed a second draft. Earlier runs skipped some stages, which lowered their cost. No live sources or private review notes went to the provider.
+
+### Findings
+
+- The original length feedback omitted the draft. Including the short text helped recover missing details. One response repeated a registration deadline and another changed a comparison of book counts into a comparison of shelf counts. The same-model reviewer passed both.
+- Two valid forms triggered numerical holds. The checker now reads a shared percentage unit in a range and recognizes the German word for one thousand before billions. These checks cannot verify which period a value describes.
+- In the fourth run four vocabulary sets failed the exact-match check. A derivative or infinitive can have a different surface form. The last run offered up to seven candidates in teaching order. All five stories supplied five usable matches, with definitions and two examples still subject to editorial review.
+- The final reviewer held the plant story, which added a purpose for the small pots. It cleared the payments story despite a definition that left out single-person households. The rent example also failed to name the two overlapping categories clearly. Require a human to check definitions, exceptions, and the denominator for each percentage. Retain manual publication.

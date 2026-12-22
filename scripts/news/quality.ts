@@ -4,6 +4,7 @@ import {
 	termOccurrence,
 	wordLimits,
 } from "../../src/lib/content.ts";
+import { fidelity } from "../../src/lib/fidelity.ts";
 import { parseDraft } from "./model.ts";
 
 type Story = Pick<Article, "level" | "facts" | "factIds">;
@@ -12,7 +13,7 @@ export function problems(
 	a: Story,
 	terms: Pick<Article["terms"][number], "surface" | "occurrence">[] = [],
 ) {
-	const errors: string[] = [];
+	const errors = fidelity(text, a);
 	if (
 		!parseDraft(
 			JSON.stringify({ text }),
@@ -110,27 +111,20 @@ export function styleChecks(
 		? Math.round((countWords(text) * 10) / parts.length) / 10
 		: 0;
 	const limit = { A2: 10, B1: 14, B2: 18 }[a.level];
-	const tips: string[] = [];
-	if (
-		/\b(?:am|bis(?: zum)?)\s+(?:Montag|Dienstag|Mittwoch|Donnerstag|Freitag|Samstag|Sonntag)\b(?!,?\s+(?:(?:dem|den)\s+)?\d{1,2}\.)/iu.test(
-			text,
-		)
-	)
-		tips.push(
-			"Datum für Termin oder Frist in der Quelle prüfen. Kein Datum aus dem Wochentag ableiten.",
-		);
+	const language: string[] = [];
+	const teaching: string[] = [];
 	if (
 		/\n/u.test(text.trim()) &&
 		!/\n\s*\n/u.test(text.trim()) &&
 		text.trim().split(/\n/u).length >= 3
 	)
-		tips.push("Zusammengehörige Sätze zu Absätzen bündeln.");
+		language.push("Zusammengehörige Sätze zu Absätzen bündeln.");
 	if (/(?<![\d.,])\d{5,}\b|\b1000 Milliarden\b/u.test(text))
-		tips.push(
+		language.push(
 			"Tausender mit Punkten gliedern. Jahreszahlen unverändert lassen.",
 		);
 	if (/auf sich vereint|ohne feste Grenze/iu.test(text))
-		tips.push("Anteile und Grenzen direkt benennen. Was gilt für wen?");
+		language.push("Anteile und Grenzen direkt benennen. Was gilt für wen?");
 
 	if (
 		/\bProzentpunkt/iu.test(text) &&
@@ -138,20 +132,22 @@ export function styleChecks(
 			text,
 		)
 	)
-		tips.push(
+		teaching.push(
 			"Prozentpunkte im Text erklären, etwa als Abstand zwischen zwei Prozentwerten.",
 		);
 	if (
 		/\bBillion(?:en)?\b/u.test(text) &&
 		!/(?:tausend|1\.?000) Milliarden|zwölf Nullen/iu.test(text)
 	)
-		tips.push("Größenordnung erklären. Eine Billion sind tausend Milliarden.");
+		teaching.push(
+			"Größenordnung erklären. Eine Billion entspricht 1.000 Milliarden.",
+		);
 	if (a.level === "A2" && /wer möchte, kann/iu.test(text))
-		tips.push("Einen einfachen Hauptsatz verwenden.");
+		language.push("Einen einfachen Hauptsatz verwenden.");
 	if (a.level === "B1" && /(?:^|[.!?]\s+)Vergleicht man [^.!?]+,/u.test(text))
-		tips.push("Die Werte direkt vergleichen oder mit „wenn“ beginnen.");
+		language.push("Die Werte direkt vergleichen oder mit „wenn“ beginnen.");
 	if (average > limit)
-		tips.push(
+		language.push(
 			`Sätze kürzen. Richtwert für ${a.level} sind im Mittel höchstens ${limit} Wörter.`,
 		);
 	if (
@@ -161,56 +157,88 @@ export function styleChecks(
 					0) > (a.level === "A2" ? 1 : 2),
 		)
 	)
-		tips.push("Prozentangaben auf mehrere Sätze verteilen.");
+		language.push("Prozentangaben auf mehrere Sätze verteilen.");
 	if (
 		/Eurostat/u.test(text) &&
 		!/Statistikamt|statistische[srn]? Amt/iu.test(text)
 	)
-		tips.push("Eurostat beim ersten Mal als Statistikamt der EU vorstellen.");
+		teaching.push(
+			"Eurostat beim ersten Mal als Statistikamt der EU vorstellen.",
+		);
 	if (
 		a.facts.some(
 			(f) => a.factIds.includes(f.id) && f.certainty === "estimated",
 		) &&
 		!/Schätzung|schätzt|geschätzt/iu.test(text)
 	)
-		tips.push(
+		language.push(
 			"Schätzung ausdrücklich kennzeichnen. Eine gerundete Zahl allein reicht nicht.",
 		);
 	if (/mögliche Motive/iu.test(text))
-		tips.push("Motive prüfen. Wurden die Gründe tatsächlich genannt?");
+		language.push("Motive prüfen. Wurden die Gründe tatsächlich genannt?");
 	if (/Aufgaben/u.test(text) && /Tätigkeiten/u.test(text))
-		tips.push(
+		language.push(
 			"Aufgaben und Tätigkeiten prüfen. Für dieselbe Sache einen Begriff wählen.",
 		);
 	if (/Zuwachs/u.test(text) && /Wachstum/u.test(text))
-		tips.push(
+		language.push(
 			"Zuwachs und Wachstum einheitlich verwenden oder den Unterschied erklären.",
 		);
 	if (a.level === "A2" && /ab Hof|Betriebe|\bsank\b/u.test(text))
-		tips.push(
+		language.push(
 			"Einfacher formulieren. Wer bekommt das Geld? Passt das Perfekt?",
 		);
 	if (a.level === "B1" && /lässt sich|\bbezog\b|Einfuhren/u.test(text))
-		tips.push("Direkte Verben prüfen, etwa „kann man“ oder „importierte“.");
+		language.push("Direkte Verben prüfen, etwa „kann man“ oder „importierte“.");
 	if (
 		a.level !== "A2" &&
 		terms.filter((t) =>
 			/^(Jahr|Monat|Prozent|Arbeit|Grund|Firmen|Ausland)$/iu.test(t.surface),
 		).length >= 3
 	)
-		tips.push(
+		teaching.push(
 			"Lernwörter stärker am Thema ausrichten. Ein Verb oder eine Wendung ergänzen.",
 		);
-	return { sentences: parts.length, average, tips };
+	return { sentences: parts.length, average, language, teaching };
+}
+export function checks(text: string, a: Story, terms: Word[]) {
+	const style = styleChecks(text, a, terms);
+	const vocabulary = vocabularyChecks(a.level, terms);
+	const { language } = style;
+	const source = fidelity(text, a);
+	if (text.includes("?"))
+		language.push(
+			"Rhetorische Frage prüfen. Die Aussage möglichst direkt formulieren.",
+		);
+	const contrasts = (value: string) =>
+		value.match(
+			/\b(?:aber|jedoch|hingegen|dagegen|während|trotzdem|dennoch)\b/giu,
+		)?.length ?? 0;
+	const expected = a.facts
+		.filter((f) => a.factIds.includes(f.id) && f.core)
+		.reduce((n, f) => n + contrasts(f.statement), 0);
+	if (contrasts(text) < expected)
+		language.push("Gegensatz im Beleg prüfen. Passt „aber“ oder „hingegen“?");
+	const teaching = [...style.teaching, ...vocabulary.tips];
+	if (/eine Billion sind/iu.test(text))
+		teaching.push(
+			"Als Lernformulierung bietet sich „Eine Billion entspricht …“ an.",
+		);
+	return {
+		...style,
+		source,
+		tips: [...source, ...language, ...style.teaching],
+		language,
+		teaching,
+		vocabulary: vocabulary.tips,
+		errors: vocabulary.errors,
+	};
 }
 export function quality(text: string, a: Article) {
-	const { sentences, average, tips } = styleChecks(text, a, a.terms);
+	const report = checks(text, a, a.terms);
 	const warnings = problems(text, a, a.terms);
 	return {
-		sentences,
-		average,
-		tips,
-		vocabulary: vocabularyChecks(a.level, a.terms).tips,
-		score: warnings.length ? null : Math.max(0, 100 - 10 * tips.length),
+		...report,
+		score: warnings.length ? null : Math.max(0, 100 - 10 * report.tips.length),
 	};
 }

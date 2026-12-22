@@ -63,7 +63,7 @@ node --env-file=.env.local scripts/trial.ts large repair
 node --env-file=.env.local scripts/trial.ts large comprehension
 ```
 
-These commands make real requests. The two sizes select Llama 3.3 70B FP8 fast and Llama 3.1 8B Instruct. Both sizes support the same scenarios. The comprehension case uses a separate fictional edition about event conditions, personal limits, percentage points, changing baselines and overlapping classifications. It generates vocabulary after the prose. The other cases share the original five packets. The empty case generates new vocabulary. Reuse requires the existing word forms. Repair discards the first article response as a simulated format failure and permits a single rewrite. A failed stage can prevent later calls, so compare counts alongside costs.
+These commands make real requests. The two sizes select Llama 3.3 70B FP8 fast and Llama 3.1 8B Instruct. Both sizes support the same scenarios. The comprehension case uses a separate fictional edition about event conditions, personal limits, percentage points, changing baselines and overlapping classifications. It generates vocabulary after the prose. Two comprehension packets intentionally lack calendar dates. V8 holds these before the first provider call. The other scenarios use the original five packets. The empty case generates new vocabulary. Reuse requires the existing word forms. Repair discards the first article response as a simulated format failure and permits a single rewrite. A failed stage can prevent later calls, so compare counts alongside costs.
 
 The runner limits prompts to 6,500 bytes and outputs to 900 tokens. For the two selected models, 450 Neurons per call allows for 9,000 input tokens including wrappers and schema at 26,668 Neurons per million and 900 output tokens at 204,805 per million, rounded up. Recheck this assumption before changing prompts or rates. The daily ledger reserves the ceiling before sending and settles measured usage afterward. It refuses to spend over 80% of the starting balance. Errors leave a lock. Verify no active process and reconcile the dashboard with outstanding reservations before removing a stale lock. Retain the ledger throughout the day. This local guard cannot see usage in other checkouts or applications.
 
@@ -91,7 +91,7 @@ Keep the original review tree under `.review/`. Prepare a second complete local 
 
 **Vergleich** shows the earlier saved text, vocabulary and private notes beside the editable revision. On narrow screens the comparison follows the editor. The original is a snapshot from startup. Restart to pick up changes to the first review. New decisions and notes stay in `.review/v2/desk/`. A checked original does not approve the revision. Downloads contain only the current article and its metadata. Keep its matching dictionary files with it when preparing a separate edition.
 
-Save a working copy to refresh **Hinweise**. Check **Text** and **Wortschatz** separately. See the [editorial rules](superpowers/specs/2026-12-20-redaktion-design.md#editorial-quality-v4) for the limits of these checks.
+Save a working copy to refresh **Quelle**, **Sprache** and **Didaktik**. Check **Belege** for required phrases. Resolve missing event dates in the source record before trying to approve the draft. Changing a source creates a new review version. See the [editorial rules](superpowers/specs/2026-12-20-redaktion-design.md#editorial-quality-v8) for the limits of these checks.
 
 ### Optional Destatis discovery
 

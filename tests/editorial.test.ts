@@ -59,9 +59,9 @@ test("review must explicitly pass each dimension", () => {
 	expect(
 		review(
 			JSON.stringify({
-				facts: true,
-				level: true,
-				vocabulary: true,
+				source: true,
+				language: true,
+				teaching: true,
 				issues: ["Termin falsch"],
 			}),
 		),
@@ -88,9 +88,9 @@ test("correction is bounded and critic can hold structurally valid copy", async 
 				: task === "words"
 					? { entries }
 					: {
-							facts: false,
-							level: true,
-							vocabulary: true,
+							source: false,
+							language: true,
+							teaching: true,
 							issues: ["Widerspruch"],
 						},
 		);
@@ -106,7 +106,7 @@ test("reuse still checks exact matches and sends a fresh review", async () => {
 		return JSON.stringify(
 			task === "draft"
 				? { text: a.text }
-				: { facts: true, level: true, vocabulary: true, issues: [] },
+				: { source: true, language: true, teaching: true, issues: [] },
 		);
 	});
 	expect(tasks).toEqual(["draft", "review"]);

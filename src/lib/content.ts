@@ -2,6 +2,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { parse } from "yaml";
 import { z } from "zod";
+import { fidelity } from "./fidelity.ts";
 
 export const levels = ["A2", "B1", "B2"] as const;
 export type Level = (typeof levels)[number];
@@ -96,7 +97,18 @@ const termSchema = z.strictObject({
 	surface: s,
 	occurrence: z.number().int().positive(),
 });
+const phrase = s.max(100).regex(/[\p{L}\p{N}]/u);
 const fact = z.strictObject({
+	constraints: z
+		.array(
+			z.strictObject({
+				subject: phrase.optional(),
+				anyOf: z.array(phrase).min(1).max(5),
+			}),
+		)
+		.min(1)
+		.max(8)
+		.optional(),
 	id: key,
 	sourceId: key,
 	locator: s,
@@ -419,6 +431,10 @@ export function loadContent(
 			`${level}.factIds`,
 			"Kernaussage fehlt oder Aussage unbekannt.",
 		);
+		if (!preview) {
+			const issues = fidelity(text, d);
+			check(!issues.length, file, "facts", issues.join(" "));
+		}
 		const spans = terms
 			.map((t, i) => {
 				const field = `${level}.terms[${i}]`;

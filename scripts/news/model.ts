@@ -83,9 +83,9 @@ const schemas = {
 		},
 	}),
 	review: object({
-		facts: boolean,
-		level: boolean,
-		vocabulary: boolean,
+		source: boolean,
+		language: boolean,
+		teaching: boolean,
 		issues: list,
 	}),
 };

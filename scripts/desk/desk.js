@@ -41,13 +41,20 @@ function start({ articles, source, demo, releases = null }) {
 		$("main").classList.add("revision");
 	}
 	function counts(q) {
-		return `Hinweise · Text ${q.tips.length} · Wortschatz ${q.vocabulary?.length ?? "–"}`;
+		if (!q.source)
+			return `Hinweise · Text ${q.tips.length} · Wortschatz ${q.vocabulary?.length ?? "–"}`;
+		return `Quelle ${q.source.length} · Sprache ${q.language.length} · Didaktik ${q.teaching.length}`;
 	}
 	function advice(box, q) {
-		for (const tip of q.tips) add(box, "p", tip);
-		if (q.vocabulary?.length) {
-			add(box, "h2", "Wortschatz");
-			for (const tip of q.vocabulary) add(box, "p", tip);
+		for (const [name, list] of [
+			["Quellentreue", q.source],
+			["Sprachqualität", q.language ?? q.tips],
+			["Didaktische Qualität", q.teaching ?? q.vocabulary],
+		]) {
+			if (!list) continue;
+			add(box, "h2", name);
+			if (!list.length) add(box, "small", "Keine automatischen Hinweise");
+			for (const tip of list) add(box, "p", tip);
 		}
 	}
 	function showQuality() {
@@ -56,7 +63,7 @@ function start({ articles, source, demo, releases = null }) {
 		const changed = body.value !== a.text;
 		$("#quality summary").textContent = changed
 			? "Stilprüfung nach dem Speichern"
-			: q.score === null
+			: q.score === null && !q.source
 				? "Stilprüfung blockiert"
 				: counts(q);
 		const box = $("#advice");
@@ -82,7 +89,7 @@ function start({ articles, source, demo, releases = null }) {
 		const a = current();
 		if (name === "compare" && a.previous) {
 			const old = a.previous;
-			add(panel, "h2", `Erste Fassung · ${old.title}`);
+			add(panel, "h2", `Vorherige Fassung · ${old.title}`);
 			add(panel, "p", old.text).className = "original";
 			add(panel, "small", counts(old.quality));
 			advice(panel, old.quality);
@@ -172,6 +179,13 @@ function start({ articles, source, demo, releases = null }) {
 					certainty[f.certainty],
 			);
 			add(panel, "p", f.statement);
+			for (const rule of f.constraints ?? []) {
+				add(
+					panel,
+					"small",
+					`${rule.subject ? `Im selben Satz wie „${rule.subject}“` : "Erforderliche Aussage"} · ${rule.anyOf.join(" / ")}`,
+				);
+			}
 			add(panel, "small", f.locator);
 		}
 		for (const s of a.sources) {

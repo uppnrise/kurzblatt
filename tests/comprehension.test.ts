@@ -43,9 +43,25 @@ test("unsupported units never reach vocabulary or review", async () => {
 	expect(tasks).toEqual(["draft", "draft"]);
 });
 
+test("hold undated core events before spending any trial budget", async () => {
+	const result = await trial(comprehension[0], "empty", async () => {
+		throw Error("unexpected model call");
+	});
+	expect(result.status).toBe("held");
+	expect(result.feedback?.join()).toContain("Datum");
+});
+const dated = {
+	...comprehension[0],
+	facts: comprehension[0].facts.map((f) => ({
+		...f,
+		statement: f.statement
+			.replace("Am Freitag", "Am Freitag, dem 8. Mai")
+			.replace("bis Donnerstag", "bis Donnerstag, den 7. Mai"),
+	})),
+};
 test("one length repair includes the previous draft and the measured gap", async () => {
 	const prompts: Record<string, string>[] = [];
-	await trial(comprehension[0], "empty", async (prompt) => {
+	await trial(dated, "empty", async (prompt) => {
 		prompts.push(JSON.parse(prompt));
 		return JSON.stringify({ text: "Die Sternwarte öffnet." });
 	});
@@ -70,7 +86,7 @@ test("shared percentage unit applies to both ends of a German range only", () =>
 
 test("no revision context for an invalid figure", async () => {
 	const prompts: Record<string, string>[] = [];
-	await trial(comprehension[0], "empty", async (prompt) => {
+	await trial(dated, "empty", async (prompt) => {
 		prompts.push(JSON.parse(prompt));
 		return JSON.stringify({ text: "Die Sternwarte öffnet um 23 Uhr." });
 	});

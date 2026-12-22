@@ -5,13 +5,16 @@ import {
 	termOccurrence,
 	wordLimits,
 } from "../../src/lib/content.ts";
-import { problems, styleChecks, vocabularyChecks } from "./quality.ts";
+import { evidenceIssues } from "../../src/lib/fidelity.ts";
+import { checks, problems } from "./quality.ts";
 
 export { problems };
 
 type Story = Pick<Article, "level" | "id" | "facts" | "factIds">;
 type RequiredWord = { surface: string; occurrence: number };
-export const promptVersion = 7;
+export const promptVersion = 8;
+const fidelityRules =
+	"Erhalte alle Kernaussagen (core), Einschränkungen und wichtige Unsicherheiten. Übertrage Angaben zu einer Teilgruppe oder Zeitspanne nie auf das Ganze. Nenne bei Umfragen die Befragten. Erkläre, warum sich überlappende Anteile nicht addieren lassen, wenn belegt. Für jede Regel in constraints verwende eine Formulierung aus anyOf. Nenne subject, falls vorhanden, jeweils im selben Satz mit der Einschränkung.";
 const clarity =
 	"Erkläre zentrale Fachbegriffe gleich im Text, auch wenn sie im Wortschatz stehen. Zeige abstrakte Beziehungen an einem konkreten belegten Beispiel. Nenne bei Anteilen jeweils das Ganze. Trenne Einkommensarten und Empfänger. Erkläre Restanteile nur mit Beleg. Erkläre Prozentpunkte als Abstand zwischen zwei Prozentwerten und Billionen in Milliarden. Nutze nur geprüfte Rechnungen aus den Fakten. Lass entbehrliche, unerklärte Details weg.";
 const style = {
@@ -22,7 +25,13 @@ const style = {
 function evidence(a: Story) {
 	return a.facts
 		.filter((f) => a.factIds.includes(f.id))
-		.map(({ statement, certainty, id }) => ({ id, statement, certainty }));
+		.map(({ statement, certainty, id, core, constraints }) => ({
+			id,
+			statement,
+			certainty,
+			core,
+			constraints,
+		}));
 }
 type Revision = { entwurf: string; fehlendeWörter: number; aufgabe: string };
 export function draftPrompt(
@@ -38,10 +47,11 @@ export function draftPrompt(
 		id: a.id,
 		level: a.level,
 		style: style[a.level],
+		quellentreue: fidelityRules,
 		clarity,
 		format: `Schreibe eine deutsche Meldung ohne Titel mit etwa ${(min + max) / 2} Wörtern (mindestens ${min}, höchstens ${max}). Gib nur den Artikel in zwei oder drei Absätzen aus. Trenne Absätze durch eine Leerzeile. Bündele zusammengehörige Sätze. Beginne mit der konkreten Nachricht. Übernimm belegte Termine und Fristen mit Datum. Leite kein Datum aus einem Wochentag ab. Jeder Satz liefert eine neue Information. Behalte Namen, Zeitangaben, Zahlen, Einheiten, Verneinungen und Ausnahmen bei. Pläne bleiben offen, Schätzungen bleiben ungefähr. Keine erfundenen Gründe, Folgen, Wertungen, Werbung, Floskeln oder Schlussbilanz. Verwende klare, gleichbleibende Begriffe. Reichen die Fakten nicht aus, gib einen leeren Text zurück.`,
 		statistics:
-			"Nenne Bezugsgruppe, Einheit und Vergleichszeitraum. Trenne Wert und Menge, Durchschnitt und Summe sowie Schätzung und Ergebnis. Stelle Institutionen kurz vor, wenn ihre Funktion belegt ist. Verwende pro Begriff eine Bezeichnung. Verteile Zahlen auf kurze Sätze. Nutze Tausenderpunkte bei Mengen, lasse Jahreszahlen unverändert. Nenne Anteile direkt. Vermeide „auf sich vereint“ und künstliche Gegensatzpaare. Erkläre eine Größenordnung einmal.",
+			"Nenne Bezugsgruppe, Einheit und Vergleichszeitraum. Trenne Wert und Menge, Durchschnitt und Summe sowie Schätzung und Ergebnis. Stelle Institutionen kurz vor, wenn ihre Funktion belegt ist. Verwende pro Begriff eine Bezeichnung. Verteile Zahlen auf kurze Sätze. Nutze Tausenderpunkte bei Mengen, lasse Jahreszahlen unverändert. Nenne Anteile direkt. Vermeide „auf sich vereint“ und künstliche Gegensatzpaare. Mache belegte Gegensätze mit passenden Bindewörtern deutlich. Vermeide rhetorische Fragen. Erkläre eine Größenordnung einmal, etwa mit „entspricht“.",
 		facts: evidence(a),
 		terms: terms?.map(({ surface, occurrence }) => ({ surface, occurrence })),
 		words: terms
@@ -71,9 +81,9 @@ const words = z.strictObject({
 		.max(7),
 });
 const verdict = z.strictObject({
-	facts: z.boolean(),
-	level: z.boolean(),
-	vocabulary: z.boolean(),
+	source: z.boolean(),
+	language: z.boolean(),
+	teaching: z.boolean(),
 	issues: z.array(field),
 });
 function decode(raw: string) {
@@ -106,9 +116,9 @@ export function review(raw: string) {
 	const r = verdict.safeParse(decode(raw));
 	return (
 		r.success &&
-		r.data.facts &&
-		r.data.level &&
-		r.data.vocabulary &&
+		r.data.source &&
+		r.data.language &&
+		r.data.teaching &&
 		!r.data.issues.length
 	);
 }
@@ -130,6 +140,8 @@ export async function trial(
 	scenario: Scenario,
 	ask: (prompt: string) => Promise<string>,
 ) {
+	const blocked = evidenceIssues(a);
+	if (blocked.length) return { status: "held", feedback: blocked };
 	const terms = scenario === "reuse" ? a.terms : undefined;
 	let feedback: string[] | undefined;
 	let revision: Revision | undefined;
@@ -180,28 +192,33 @@ export async function trial(
 				);
 		const entries = glossary(notes, text);
 		if (!entries) return { status: "held", feedback: ["Wortschatz"] };
-		const vocabulary = vocabularyChecks(a.level, entries);
+		const report = checks(text, a, entries);
 		const check = await ask(
 			JSON.stringify({
 				task: "review",
-				wortschatz: vocabulary.tips,
-				hinweise: styleChecks(text, a, entries).tips,
+				didaktik: report.teaching,
+				sprache: report.language,
 				level: a.level,
 				style: style[a.level],
+				quellentreue: fidelityRules,
 				clarity,
 				facts: evidence(a),
 				text,
 				entries,
 				format:
-					"Prüfe unabhängig jeden Satz gegen die Fakten. Fehlen Kernangaben oder ändern sich Datum, Ort, Gültigkeit von Terminen, Bedingungen oder Gewissheit? Jede unbelegte Behauptung ergibt facts=false. Prüfe Bezugsgruppe, Vergleichszeitraum und Schätzungen. Prüfe Zeitfolge, Mengenregeln und Anmeldeweg. Melde fehlende Datumsangaben bei einzelnen Terminen. Prüfe auch erfundene Zwecke und ausgelassene Ausnahmen. Prüfe jedes Wort auf rein deutsche, einfache Erklärungen und beide Beispiele auf unbelegte Behauptungen, natürliche Wortwahl und korrekte Verbformen. Melde fehlende Begriffserklärungen im Text, unklare Bezugswechsel und leere Erklärungen in issues. Prüfe einheitliche Begriffe, Grammatik, Wiederholungen und Sprachniveau (level), deutsche Erklärungen und beide Beispiele je Wort im richtigen Sinn (vocabulary). Gib für jedes Problem die betroffene Stelle mit Grund auf Deutsch in issues an, sonst eine leere Liste. Bewerte streng.",
+					"Bewerte drei Bereiche getrennt. source (Quellentreue): Vergleiche jeden Satz mit den ausgewählten Belegen. Fehlen Kernaussagen, Vergleichsgruppen, Bedingungen, Daten, Fristen, Ausnahmen oder Grenzen der Aussage? Prüfe jede Zahl samt Bezugsgröße. Erfundenes oder Verallgemeinerungen ergeben false. language (Sprachqualität): Prüfe Grammatik, Satzbau, natürliche Übergänge, Wiederholungen und Niveau. teaching (didaktische Qualität): Sind Schlüsselbegriffe, Überschneidungen und Vergleiche verständlich? Prüfe pro Wort Bedeutung und beide Beispiele auf einfaches Deutsch, richtige Verbformen und unbelegte Behauptungen. Nenne in issues für jeden Fehler Bereich, Textstelle und Grund auf Deutsch. Sonst leere Liste.",
 			}),
 		);
 		return {
-			status: review(check) && !vocabulary.errors.length ? "manual" : "held",
+			status: review(check) && !report.errors.length ? "manual" : "held",
 			text,
 			entries,
 			review: decode(check),
-			vocabulary: vocabulary.tips,
+			diagnostics: {
+				source: report.source,
+				language: report.language,
+				teaching: report.teaching,
+			},
 		};
 	}
 	return { status: "held", feedback };

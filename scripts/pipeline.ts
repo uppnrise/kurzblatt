@@ -17,6 +17,7 @@ import {
 	loadContent,
 	sourceSchema,
 } from "../src/lib/content.ts";
+import { evidenceIssues } from "../src/lib/fidelity.ts";
 import { draftPrompt, problems, promptVersion } from "./news/editorial.ts";
 import { type Feed, readFeed } from "./news/feed.ts";
 import { fresh, type Provider, parseDraft, workers } from "./news/model.ts";
@@ -165,7 +166,7 @@ async function run() {
 				)
 			);
 		});
-		if (!ok) continue;
+		if (!ok || evidenceIssues(article).length) continue;
 		for (const s of article.sources) urls.add(s.url);
 		queue.push(article);
 	}

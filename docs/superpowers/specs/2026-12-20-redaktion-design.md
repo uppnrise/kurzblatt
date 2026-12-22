@@ -71,11 +71,11 @@ The writer returns German prose. The client wraps the body locally so line break
 
 In the local experiment, ask for seven candidates in order of teaching value. Accept a response containing five to seven structurally valid candidates. Select the first five distinct surface forms found verbatim in the article with two different example sentences. Hold the draft if fewer than five qualify. Never infer a different inflection. In the reuse scenario, keep the five existing references. Require a German definition and two distinct examples per entry. Check meaning, spelling, forms, grammar and reading level manually before adding a sense to the dictionary. Trial notes omit morphology and cannot be imported as published senses.
 
-A fresh request to the same model compares the article and notes with the evidence. Each of facts, level and vocabulary must pass with an empty issue list to reach manual review. A second request shares model biases. Check names, scope, numbers, negations, pending decisions and example claims independently. Neither outcome grants permission to publish. The scheduled path still requires reviewed terms up front.
+A fresh request to the same model compares the article and notes with the evidence. Each of source fidelity, language and teaching quality must pass with an empty issue list to reach manual review. A second request shares model biases. Check names, scope, numbers, negations, pending decisions and example claims independently. Neither outcome grants permission to publish. The scheduled path still requires reviewed terms up front.
 
-## Editorial quality v4
+## Editorial quality v8
 
-Prompt version 7 implements the following editorial rules. Use them for drafts, manual edits and reviews. Keep the evidence and editorial judgment separate. A statistic can be accurate while its surrounding sentence implies the wrong cause or period.
+Prompt version 8 implements the following editorial rules. Use them for drafts, manual edits and reviews. Keep the evidence and editorial judgment separate. A statistic can be accurate while its surrounding sentence implies the wrong cause or period.
 
 - A2 readers should encounter one idea at a time. Use familiar verbs, including the perfect tense where natural. Explain unfamiliar quantities concretely. Prefer a repeated key noun to an ambiguous pronoun.
 - B1 readers should understand what a comparison measures and what it leaves open. Introduce institutions by their verified role. Prefer direct verbs and consistent terminology.
@@ -90,11 +90,19 @@ Prompt version 7 implements the following editorial rules. Use them for drafts, 
 - Identify the whole behind each percentage. Explain percentage points as the difference between two percentage values. State changes in the basis of comparison explicitly. Never combine overlapping classifications. Document derived figures with their inputs and rounding in the evidence before drafting. Do not assign an unexplained remainder to an invented category.
 - Make large units concrete in German. Illustrate an abstract distinction with a supported example. For apparently conflicting rankings, compare like units or omit the secondary ranking. Keep causes separate from arithmetic.
 
+### Three review dimensions
+
+- **Quellentreue** checks the selected evidence. Pass the core flag and editor-defined constraints to the writer and critic. Keep subgroup limits, time windows, survey populations and required caveats in the text. A detected undated weekday in a selected core statement stops the trial before model use and excludes the item from the generation queue. The desk accepts an open draft but blocks approval and export. Production content loading repeats the evidence checks.
+- **Sprachqualität** covers sentence structure, level, natural transitions and terminology. A question mark prompts an editor to check for unnecessary rhetorical questions. Fewer contrast markers than in the core statements prompt a check for lost comparisons. The count cannot identify the exact relationship. Both signals remain advisory.
+- **Didaktische Qualität** covers explanations, examples, sense and learner value. Prefer direct wording such as “Eine Billion entspricht 1.000 Milliarden.” Other grammatically valid constructions can prompt a suggestion without blocking approval.
+
+The experimental critic must return three booleans named `source`, `language`, `teaching` and an `issues` list. An omitted or false dimension, any issue or a malformed response holds the story. The deterministic checks also apply when the model is unavailable. Human review still covers paraphrases, negation, evidence completeness and claims whose wording passes a literal check. No automatic check grants publication permission.
+
 ### Style diagnostics
 
 The desk applies simple German text checks. Mean sentence length targets are at most 10, 14 and 18 words for A2, B1 and B2. Prefer one percentage per A2 sentence and at most two at higher levels. These are editorial preferences. Sentence splitting is approximate. Checks also look for ambiguous terminology, unexplained institutions, weak estimate labels and overly general vocabulary. Hints also flag potentially unexplained percentage points and large number scales, plus selected indirect sentence openings at A2 and B1. These patterns may miss equivalent explanations. The experimental model reviewer receives these hints alongside the actual generated vocabulary.
 
-The desk presents separate counts for prose and vocabulary. The previous internal score remains available to older clients. Zero hints provides no assurance of accuracy or readiness. Inspect dates, grammar, facts and examples before publication.
+The desk presents separate counts for source fidelity, language and teaching quality. The previous internal score remains available to older clients. Zero hints provides no assurance of accuracy or readiness. Inspect dates, grammar, facts and examples before publication.
 
 - Use two or three coherent paragraphs. For one-off events and registration deadlines, verify the date with the source. Never infer a date from a weekday and the edition date. Weekday hints recognize common German forms and may miss other phrasing.
 - Use German thousands separators for quantities and keep calendar years ungrouped. Compare grouped quantities against evidence after normalizing separators. Preserve decimal commas and units.

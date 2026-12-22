@@ -32,7 +32,7 @@ All files use UTF-8, unique keys and an integer schemaVersion starting at 1. Unk
 | eventKey | Stable identifier for detecting repeat events, independent of headline and source. |
 | generatedAt, aiGenerated | UTC timestamp ending in Z and a boolean. Always true for AI-generated content, even after corrections. |
 | sources | At least one source record with sourceId, url, publishedAt, accessedAt, attribution, licenseUrl, changes. Only explicitly allowed HTTPS destinations. |
-| facts | Short facts written in original wording with id, sourceId, locator, statement, core and certainty. At least one core fact. No copied articles. |
+| facts | Short facts written in original wording with id, sourceId, locator, statement, core and certainty. Optional constraints preserve key qualifiers. At least one core fact. No copied articles. |
 | level | Exactly one of A2, B1 or B2. |
 | factIds, terms | Top-level arrays. Reference every core fact and annotate five to eight expressions in the single text. |
 | revisions | Chronological list of timestamps and reasons for corrections to this story. Initially empty. |
@@ -80,3 +80,16 @@ Reset corrupted settings individually. If storage is blocked, use session memory
 The preview-only source schema accepts an ISO calendar date in addition to the normal UTC timestamp. Preserve the observed precision in local exports. Reject impossible dates. Keep the stricter UTC schema for all live inputs, including queue headers and feeds. Edition approval remains a separate nullable timestamp in preview.
 
 The current working edition lives in a separate private tree. Read draft Markdown directly from the selected tree during preview. Two local readers sharing a checkout must never obtain drafts from a common Astro content cache. CI and release contexts reject review mode.
+
+## Optional evidence constraints
+
+Editors can add one to eight constraints per fact. Every selected constraint must match in the article body. Each `anyOf` contains one to five approved phrases of up to 100 characters. With a `subject`, that subject must appear and **every** sentence containing it must include at least one approved phrase. Without a subject, one matching sentence is sufficient.
+
+```yaml
+constraints:
+  - subject: "40 Prozent"
+    anyOf: ["der befragten Gäste", "der Befragten"]
+  - anyOf: ["keine Gründe", "Gründe sind unbekannt"]
+```
+
+Phrase matching ignores case and normalizes whitespace and common punctuation. It does not infer a synonym, a different inflection or the meaning of a negation. Use verified wording and include suitable alternatives. Update the source record if an editor verifies another wording. Review the new version before export. Existing records without constraints remain valid.

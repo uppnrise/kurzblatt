@@ -6,7 +6,7 @@ import { loadContent } from "../src/lib/content.ts";
 const a = loadContent("tests/fixtures/demo")[0].articles[0];
 test("editorial rules preserve baselines, agency and level without leaking review notes", () => {
 	const p = draftPrompt({ ...a, ...{ note: "privat" } });
-	expect(JSON.parse(p).version).toBe(7);
+	expect(JSON.parse(p).version).toBe(8);
 	expect(p).toContain("Vergleichszeitraum");
 	expect(p).toContain("Perfekt");
 	expect(p).not.toContain("privat");
@@ -70,11 +70,11 @@ test("review receives vocabulary guidance for the generated terms, never the pri
 		requests.push(p.task);
 		if (p.task === "draft") return JSON.stringify({ text });
 		if (p.task === "words") return JSON.stringify({ entries });
-		expect(p.hinweise.join()).toContain("Lernwörter");
+		expect(p.didaktik.join()).toContain("Lernwörter");
 		return JSON.stringify({
-			facts: false,
-			level: true,
-			vocabulary: false,
+			source: false,
+			language: true,
+			teaching: false,
 			issues: ["Unbelegt"],
 		});
 	});
@@ -188,11 +188,11 @@ test("critic sees separate vocabulary warnings and cannot clear a broken passive
 		const p = JSON.parse(prompt);
 		if (p.task === "draft") return JSON.stringify({ text: a.text });
 		if (p.task === "words") return JSON.stringify({ entries });
-		expect(p.wortschatz.join()).toContain("Partizip");
+		expect(p.didaktik.join()).toContain("Partizip");
 		return JSON.stringify({
-			facts: true,
-			level: true,
-			vocabulary: true,
+			source: true,
+			language: true,
+			teaching: true,
 			issues: [],
 		});
 	});
@@ -231,7 +231,7 @@ test("hold obvious English definitions despite a positive model review", async (
 				? { text: a.text }
 				: p.task === "words"
 					? { entries }
-					: { facts: true, level: true, vocabulary: true, issues: [] },
+					: { source: true, language: true, teaching: true, issues: [] },
 		);
 	});
 	expect(result.status).toBe("held");

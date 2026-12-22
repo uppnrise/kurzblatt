@@ -37,7 +37,7 @@ function start({ articles, source, demo, releases = null }) {
 		tab = "compare";
 		$("#edition").textContent = demo
 			? "Fiktive Ausgabe · Überarbeitung"
-			: "Überarbeitung · V2";
+			: "Überarbeitung";
 		$("main").classList.add("revision");
 	}
 	function counts(q) {
@@ -61,11 +61,36 @@ function start({ articles, source, demo, releases = null }) {
 		const a = current();
 		const q = a.quality;
 		const changed = body.value !== a.text;
+		const status = $("#checks");
+		status.replaceChildren();
+		const result = changed
+			? "Prüfung nach dem Speichern"
+			: a.warnings.length || q.automatic === "blocked"
+				? "Automatische Prüfung blockiert"
+				: q.automatic === "passed"
+					? "Automatische Prüfungen bestanden"
+					: "Automatische Hinweise prüfen";
+		for (const [text, ok] of [
+			[result, !changed && q.automatic === "passed"],
+			[
+				!dirty() && a.status === "checked"
+					? "Redaktionell geprüft"
+					: !dirty() && a.status === "rejected"
+						? "Redaktionell zurückgestellt"
+						: "Redaktionelle Prüfung ausstehend",
+				!dirty() && a.status === "checked",
+			],
+			[
+				a.rightsApproved
+					? "Quellenrechte freigegeben"
+					: "Veröffentlichungsrechte ungeklärt",
+				a.rightsApproved,
+			],
+		])
+			add(status, "small", text).className = ok ? "ok" : "pending";
 		$("#quality summary").textContent = changed
-			? "Stilprüfung nach dem Speichern"
-			: q.score === null && !q.source
-				? "Stilprüfung blockiert"
-				: counts(q);
+			? "Details nach dem Speichern"
+			: counts(q);
 		const box = $("#advice");
 		box.replaceChildren();
 		if (changed) return;
@@ -186,6 +211,12 @@ function start({ articles, source, demo, releases = null }) {
 					`${rule.subject ? `Im selben Satz wie „${rule.subject}“` : "Erforderliche Aussage"} · ${rule.anyOf.join(" / ")}`,
 				);
 			}
+			for (const [label, values] of [
+				["Überschrift", f.headlineAnyOf],
+				["Amtliche Namen", f.officialNames],
+				["Lernwörter", f.learningWords],
+			])
+				if (values) add(panel, "small", `${label} · ${values.join(" / ")}`);
 			add(panel, "small", f.locator);
 		}
 		for (const s of a.sources) {
@@ -222,7 +253,7 @@ function start({ articles, source, demo, releases = null }) {
 			...(body.value === a.text ? a.warnings : blockers),
 			...(blockers.length
 				? [
-						"Bitte zuerst den Quellenbeleg ergänzen. Änderungen am Text allein reichen nicht.",
+						"Bitte zuerst Belege, Titel oder Lernwörter korrigieren. Änderungen am Text allein reichen nicht.",
 					]
 				: []),
 		].join(" · ");
@@ -252,6 +283,14 @@ function start({ articles, source, demo, releases = null }) {
 			};
 		});
 		const a = current();
+		const contact = $("#contact");
+		contact.replaceChildren();
+		for (const f of a.facts)
+			if (f.contact && a.factIds.includes(f.id)) {
+				add(contact, "b", `Kontakt · ${f.contact.recipient}`);
+				add(contact, "div", f.contact.email);
+				add(contact, "small", f.contact.notice);
+			}
 		$("h1").textContent = a.title;
 		$("#level").textContent = a.level;
 		body.value = a.text;

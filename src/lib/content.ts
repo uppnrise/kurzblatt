@@ -2,7 +2,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { parse } from "yaml";
 import { z } from "zod";
-import { fidelity } from "./fidelity.ts";
+import { fidelity, wordIssues } from "./fidelity.ts";
 
 export const levels = ["A2", "B1", "B2"] as const;
 export type Level = (typeof levels)[number];
@@ -98,7 +98,14 @@ const termSchema = z.strictObject({
 	occurrence: z.number().int().positive(),
 });
 const phrase = s.max(100).regex(/[\p{L}\p{N}]/u);
+const phrases = z.array(phrase).min(1).max(8).optional();
 const fact = z.strictObject({
+	headlineAnyOf: phrases,
+	officialNames: phrases,
+	learningWords: phrases,
+	contact: z
+		.strictObject({ recipient: phrase, email: z.email(), notice: s.max(350) })
+		.optional(),
 	constraints: z
 		.array(
 			z.strictObject({
@@ -321,10 +328,7 @@ function files<T extends z.ZodType>(root: string, folder: string, schema: T) {
 function dated(date: string, id: string) {
 	return `${date.slice(0, 7).replace("-", "/")}/${id}.md`;
 }
-export function loadContent(
-	root = "content",
-	{ preview = false } = {},
-): Edition[] {
+export function loadSources(root: string) {
 	const sources = new Map<string, Source>();
 	for (const { file, path, data: d, body } of files(
 		root,
@@ -339,6 +343,13 @@ export function loadContent(
 		);
 		sources.set(d.sourceId, d);
 	}
+	return sources;
+}
+export function loadContent(
+	root = "content",
+	{ preview = false } = {},
+): Edition[] {
+	const sources = loadSources(root);
 	const meanings = new Map<string, Map<string, Meaning>>();
 	for (const { file, path, data: d, body } of files(
 		root,
@@ -432,7 +443,7 @@ export function loadContent(
 			"Kernaussage fehlt oder Aussage unbekannt.",
 		);
 		if (!preview) {
-			const issues = fidelity(text, d);
+			const issues = [...fidelity(text, d), ...wordIssues(d, terms)];
 			check(!issues.length, file, "facts", issues.join(" "));
 		}
 		const spans = terms

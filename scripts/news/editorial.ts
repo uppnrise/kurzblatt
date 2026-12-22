@@ -5,18 +5,19 @@ import {
 	termOccurrence,
 	wordLimits,
 } from "../../src/lib/content.ts";
-import { evidenceIssues } from "../../src/lib/fidelity.ts";
+import { evidenceIssues, learningWords } from "../../src/lib/fidelity.ts";
 import { checks, problems } from "./quality.ts";
 
 export { problems };
 
-type Story = Pick<Article, "level" | "id" | "facts" | "factIds">;
+type Story = Pick<Article, "level" | "id" | "facts" | "factIds"> &
+	Partial<Pick<Article, "title">>;
 type RequiredWord = { surface: string; occurrence: number };
-export const promptVersion = 8.1;
+export const promptVersion = 9;
 const fidelityRules =
-	"Erhalte alle Kernaussagen (core), Einschränkungen und wichtige Unsicherheiten. Übertrage Angaben zu einer Teilgruppe oder Zeitspanne nie auf das Ganze. Nenne bei Umfragen die Befragten. Erkläre, warum sich überlappende Anteile nicht addieren lassen, wenn belegt. Für jede Regel in constraints verwende eine Formulierung aus anyOf. Nenne subject, falls vorhanden, jeweils im selben Satz mit der Einschränkung.";
+	"Nenne Hochrechnungen ausdrücklich und erkläre ihre Grundlage. Übernimm officialNames wortgetreu. Ordne Besuchszeiten dem Datum im selben Satz zu. Nenne Zweck und Einschränkungen von Aufrufen. Kontaktdaten stehen separat. Erhalte alle Kernaussagen (core), Einschränkungen und wichtige Unsicherheiten. Übertrage Angaben zu einer Teilgruppe oder Zeitspanne nie auf das Ganze. Nenne bei Umfragen die Befragten. Erkläre, warum sich überlappende Anteile nicht addieren lassen, wenn belegt. Für jede Regel in constraints verwende eine Formulierung aus anyOf. Nenne subject, falls vorhanden, jeweils im selben Satz mit der Einschränkung.";
 const clarity =
-	"Erkläre zentrale Fachbegriffe gleich im Text, auch wenn sie im Wortschatz stehen. Zeige abstrakte Beziehungen an einem konkreten belegten Beispiel. Nenne bei Anteilen jeweils das Ganze. Trenne Einkommensarten und Empfänger. Erkläre Restanteile nur mit Beleg. Erkläre Prozentpunkte als Abstand zwischen zwei Prozentwerten und Billionen in Milliarden. Nutze nur geprüfte Rechnungen aus den Fakten. Lass entbehrliche, unerklärte Details weg.";
+	"Verwende die vorgegebenen learningWords wörtlich. Erkläre zentrale Fachbegriffe gleich im Text, auch wenn sie im Wortschatz stehen. Zeige abstrakte Beziehungen an einem konkreten belegten Beispiel. Nenne bei Anteilen jeweils das Ganze. Trenne Einkommensarten und Empfänger. Erkläre Restanteile nur mit Beleg. Erkläre Prozentpunkte als Abstand zwischen zwei Prozentwerten und Billionen in Milliarden. Nutze nur geprüfte Rechnungen aus den Fakten. Lass entbehrliche, unerklärte Details weg.";
 const style = {
 	A2: "Kurze Hauptsätze, bekannte Verben, eine Information pro Satz. Nutze vertraute Verben, das Perfekt oder geläufige Formen wie war. Erkläre neue Begriffe konkret. Nenne bei Veranstaltungen die einzelnen Zeiten, Grenzen pro Person und den Anmeldeweg, soweit belegt. Vermeide Ketten von Verboten und Konstruktionen wie „Wer möchte, kann“. Pro Satz höchstens eine Prozentangabe.",
 	B1: "Verbinde zusammengehörige Aussagen mit einfachen Nebensätzen. Erkläre Fachwörter. Formuliere Vergleiche direkt ohne „Vergleicht man“. Erkläre bei unterschiedlichen Rangfolgen die Messgrößen. Erkläre, was die Zahlen messen und was offen bleibt.",
@@ -25,13 +26,27 @@ const style = {
 function evidence(a: Story) {
 	return a.facts
 		.filter((f) => a.factIds.includes(f.id))
-		.map(({ statement, certainty, id, core, constraints }) => ({
-			id,
-			statement,
-			certainty,
-			core,
-			constraints,
-		}));
+		.map(
+			({
+				statement,
+				certainty,
+				id,
+				core,
+				constraints,
+				officialNames,
+				learningWords,
+				contact,
+			}) => ({
+				officialNames,
+				learningWords,
+				kontaktVorhanden: !!contact,
+				id,
+				statement,
+				certainty,
+				core,
+				constraints,
+			}),
+		);
 }
 type Revision = { entwurf: string; fehlendeWörter: number; aufgabe: string };
 export function draftPrompt(
@@ -93,12 +108,16 @@ function decode(raw: string) {
 		return null;
 	}
 }
-export function glossary(raw: string, text: string) {
+export function glossary(raw: string, text: string, required: string[] = []) {
 	const result = words.safeParse(decode(raw));
 	if (!result.success) return null;
 	const selected: typeof result.data.entries = [];
 	const seen = new Set<string>();
-	for (const entry of result.data.entries) {
+	for (const entry of result.data.entries.sort(
+		(a, b) =>
+			Number(required.includes(b.surface)) -
+			Number(required.includes(a.surface)),
+	)) {
 		const key = entry.surface.toLowerCase();
 		if (
 			seen.has(key) ||
@@ -141,6 +160,8 @@ export async function trial(
 	ask: (prompt: string) => Promise<string>,
 ) {
 	const blocked = evidenceIssues(a);
+	if (learningWords(a).length > 5)
+		blocked.push("Höchstens fünf Pflichtwörter im Modellversuch.");
 	if (blocked.length) return { status: "held", feedback: blocked };
 	const terms = scenario === "reuse" ? a.terms : undefined;
 	let feedback: string[] | undefined;
@@ -184,18 +205,20 @@ export async function trial(
 			: await ask(
 					JSON.stringify({
 						task: "words",
+						pflicht: learningWords(a),
 						level: a.level,
 						text,
 						format:
-							"Kopiere für surface sieben verschiedene nützliche Wörter buchstabengetreu aus dem Text. Bewahre Großschreibung und Endungen. Steht dort „spielt“, ist nur „spielt“ zulässig, nie „spielen“. Ordne die wichtigsten Wörter zuerst. Keine Eigennamen. Bevorzuge schwierige Schlüsselbegriffe und wiederverwendbare Verben und Wendungen. Erkläre Fachwörter ohne weitere unklare Fachwörter. Vermeide auf B1 und B2 allgemeine Wörter wie Jahr oder Prozent, wenn lehrreichere Wörter vorkommen. Gib für jedes Wort die exakte Wortform aus dem Text (surface), eine einfache deutsche Erklärung der Bedeutung im Satz (definition) und zwei verschiedene vollständige deutsche Beispielsätze (examples) an. Verwende das Wort in beiden Beispielen, einmal im passenden Themenbereich, einmal im Alltag. Nur Deutsch. Die Erklärung soll leichter sein als das Lernwort. Auf A2 genügen kurze Sätze mit vertrauten Wörtern. Nutze natürliche Alltagssituationen ohne Statistiken, erfundene Tatsachen oder Zahlen. Prüfe Passiv und Partizip. Keine neuen Aussagen über die Meldung. JSON mit entries.",
+							"Kopiere für surface sieben verschiedene nützliche Wörter buchstabengetreu aus dem Text. Bewahre Großschreibung und Endungen. Steht dort „spielt“, ist nur „spielt“ zulässig, nie „spielen“. Beginne mit allen Wörtern aus pflicht, zentralen Titelbegriffen, Maßeinheiten und Fachwörtern. Beachte Singular und Plural der Wortform. Keine Eigennamen. Bevorzuge schwierige Schlüsselbegriffe und wiederverwendbare Verben und Wendungen. Erkläre Fachwörter ohne weitere unklare Fachwörter. Vermeide auf B1 und B2 allgemeine Wörter wie Jahr oder Prozent, wenn lehrreichere Wörter vorkommen. Gib für jedes Wort die exakte Wortform aus dem Text (surface), eine einfache deutsche Erklärung der Bedeutung im Satz (definition) und zwei verschiedene vollständige deutsche Beispielsätze (examples) an. Verwende das Wort in beiden Beispielen, einmal im passenden Themenbereich, einmal im Alltag. Nur Deutsch. Die Erklärung soll leichter sein als das Lernwort. Auf A2 genügen kurze Sätze mit vertrauten Wörtern. Nutze natürliche Alltagssituationen ohne Statistiken, erfundene Tatsachen oder Zahlen. Prüfe Passiv und Partizip. Keine neuen Aussagen über die Meldung. JSON mit entries.",
 					}),
 				);
-		const entries = glossary(notes, text);
+		const entries = glossary(notes, text, learningWords(a));
 		if (!entries) return { status: "held", feedback: ["Wortschatz"] };
 		const report = checks(text, a, entries);
 		const check = await ask(
 			JSON.stringify({
 				task: "review",
+				title: a.title,
 				didaktik: report.teaching,
 				sprache: report.language,
 				level: a.level,
@@ -206,7 +229,7 @@ export async function trial(
 				text,
 				entries,
 				format:
-					"Bewerte drei Bereiche getrennt. source (Quellentreue): Vergleiche jeden Satz mit den ausgewählten Belegen. Fehlen Kernaussagen, Vergleichsgruppen, Bedingungen, Daten, Fristen, Ausnahmen oder Grenzen der Aussage? Bleiben beide Seiten jedes Vergleichs und die jeweilige Messgröße eindeutig? Prüfe jede Zahl samt Bezugsgröße. Erfundenes oder Verallgemeinerungen ergeben false. language (Sprachqualität): Prüfe Grammatik, Satzbau, natürliche Übergänge, Wiederholungen und Niveau. teaching (didaktische Qualität): Sind Schlüsselbegriffe, Überschneidungen und Vergleiche verständlich? Prüfe pro Wort Bedeutung und beide Beispiele auf einfaches Deutsch, richtige Verbformen und unbelegte Behauptungen. Nenne in issues für jeden Fehler Bereich, Textstelle und Grund auf Deutsch. Sonst leere Liste.",
+					"Bewerte drei Bereiche getrennt. source (Quellentreue): Übertreibt die Überschrift eine geringe Änderung? Sind Schätzgrundlage, amtliche Namen, Handlungsanweisungen und der Zweck der Meldung klar? Vergleiche jeden Satz mit den ausgewählten Belegen. Fehlen Kernaussagen, Vergleichsgruppen, Bedingungen, Daten, Fristen, Ausnahmen oder Grenzen der Aussage? Bleiben beide Seiten jedes Vergleichs und die jeweilige Messgröße eindeutig? Prüfe jede Zahl samt Bezugsgröße. Erfundenes oder Verallgemeinerungen ergeben false. language (Sprachqualität): Prüfe Grammatik, Satzbau, natürliche Übergänge, Wiederholungen und Niveau. teaching (didaktische Qualität): Sind Schlüsselbegriffe, Überschneidungen und Vergleiche verständlich? Prüfe pro Wort Bedeutung und beide Beispiele auf einfaches Deutsch, richtige Verbformen und unbelegte Behauptungen. Nenne in issues für jeden Fehler Bereich, Textstelle und Grund auf Deutsch. Sonst leere Liste.",
 			}),
 		);
 		return {

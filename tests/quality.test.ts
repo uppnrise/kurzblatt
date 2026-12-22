@@ -6,7 +6,7 @@ import { loadContent } from "../src/lib/content.ts";
 const a = loadContent("tests/fixtures/demo")[0].articles[0];
 test("editorial rules preserve baselines, agency and level without leaking review notes", () => {
 	const p = draftPrompt({ ...a, ...{ note: "privat" } });
-	expect(JSON.parse(p).version).toBe(8.1);
+	expect(JSON.parse(p).version).toBe(9);
 	expect(p).toContain("Vergleichszeitraum");
 	expect(p).toContain("Perfekt");
 	expect(p).not.toContain("privat");
@@ -31,7 +31,7 @@ test("advice distinguishes uncertainty and terminology from hard stops", () => {
 	expect(problems("Bei anderen Produkten war es anders.", a)).toContain(
 		"Floskel",
 	);
-	expect(quality("Kurz.", a).score).toBeNull();
+	expect(quality("Kurz.", a).automatic).toBe("blocked");
 });
 test("identify generic vocabulary at B2 and missing explicit estimates", () => {
 	expect(

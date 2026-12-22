@@ -78,3 +78,9 @@ it("each preview reads its own private tree, inaccessible to CI and release", ()
 	expect(() => reviewRoot({ ...env, CI: "true" })).toThrow();
 	expect(() => reviewRoot({ ...env, KURZBLATT_RELEASE: "1" })).toThrow();
 });
+it("limits V9 reading to a dated private edition", () => {
+	const env = { KURZBLATT_REVIEW: "1", KURZBLATT_V9: "2026-12-22" };
+	expect(reviewRoot(env)).toBe(".review/issues/2026-12-22/v9");
+	expect(() => reviewRoot({ ...env, KURZBLATT_V9: "../" })).toThrow();
+	expect(() => reviewRoot({ ...env, CI: "true" })).toThrow();
+});

@@ -58,3 +58,7 @@ The [MVP design](docs/superpowers/specs/2026-12-20-kurzblatt-design.md) covers d
 ## License
 
 The [MIT license](LICENSE) covers the software. News articles, editions, source material and vocabulary entries, including fictional fixtures, are excluded. Check each item's attribution and license before reuse. Third-party dependencies and fonts retain their respective licenses.
+
+### V9 editorial review
+
+[Compare a dated revision](docs/publication.md#v9-review) with `pnpm desk --daily=YYYY-MM-DD --compare`. The desk shows automatic checks, human review and source permissions separately. Editors can require specific learning words, official names and headline wording. Verified public contact details appear outside the reading passage.

@@ -1,5 +1,5 @@
 import { existsSync } from "node:fs";
-import { loadContent } from "../src/lib/content.ts";
+import { loadContent, loadSources } from "../src/lib/content.ts";
 import { dailyDate } from "./desk/options.ts";
 import { server } from "./desk/server.ts";
 import { desk } from "./desk/store.ts";
@@ -12,7 +12,8 @@ const date = dailyDate(process.argv.slice(2));
 const daily = !!date || process.argv.includes("--daily");
 if (
 	daily &&
-	(process.argv.includes("--demo") || process.argv.includes("--compare"))
+	(process.argv.includes("--demo") ||
+		(!date && process.argv.includes("--compare")))
 )
 	throw Error("Nur eine Ausgabe wählen.");
 const root = date
@@ -35,13 +36,28 @@ if (
 	throw Error("Entwurf fehlt.");
 const compare = process.argv.includes("--compare");
 if (compare && demo) throw Error("Lokale Probeausgabe fehlt.");
-const workspace = compare
+const revisedRoot = date ? `${root}/v9` : ".review/v2";
+const revised = compare
+	? loadContent(revisedRoot, { preview: true })[0]
+	: undefined;
+if (
+	compare &&
+	(!revised || revised.date !== edition.date || revised.publishedAt)
+)
+	throw Error("Überarbeitung fehlt oder gehört zu einer anderen Ausgabe.");
+const workspace = revised
 	? desk(
-			".review/v2/desk",
-			loadContent(".review/v2", { preview: true })[0].articles,
-			desk(".review/desk", edition.articles).list(),
+			`${revisedRoot}/desk`,
+			revised.articles,
+			desk(`${root}/desk`, edition.articles).list(),
+			loadSources(revisedRoot),
 		)
-	: desk(`${root}/desk`, edition.articles);
+	: desk(
+			`${root}/desk`,
+			edition.articles,
+			undefined,
+			demo ? undefined : loadSources(root),
+		);
 const source = process.argv.includes("--eurostat")
 	? await research().catch(() => {
 			console.warn("Eurostat konnte nicht geprüft werden.");
@@ -54,7 +70,8 @@ const releases = process.argv.includes("--destatis")
 			return null;
 		})
 	: null;
-const port = date ? 4351 : daily ? 4344 : compare ? 4343 : 4341;
+const port =
+	date && compare ? 4353 : date ? 4351 : daily ? 4344 : compare ? 4343 : 4341;
 server(workspace, source, demo, releases).listen(port, "127.0.0.1", () =>
 	console.log(`http://127.0.0.1:${port}/`),
 );

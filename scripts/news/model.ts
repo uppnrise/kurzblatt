@@ -49,7 +49,9 @@ export function parseDraft(raw: string, facts: Fact[]): string | null {
 			return null;
 		if (
 			facts.some((f) => f.certainty === "estimated") &&
-			!/\b(rund|etwa|circa|ungefähr|geschätzt)\b/iu.test(text)
+			!/\b(rund|etwa|circa|ungefähr|geschätzt|Hochrechnung|Schätzung)\b/iu.test(
+				text,
+			)
 		)
 			return null;
 		return text;

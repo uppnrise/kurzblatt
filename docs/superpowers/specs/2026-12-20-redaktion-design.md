@@ -102,7 +102,7 @@ The experimental critic must return three booleans named `source`, `language`, `
 
 The desk applies simple German text checks. Mean sentence length targets are at most 10, 14 and 18 words for A2, B1 and B2. Prefer one percentage per A2 sentence and at most two at higher levels. These are editorial preferences. Sentence splitting is approximate. Checks also look for ambiguous terminology, unexplained institutions, weak estimate labels and overly general vocabulary. Hints also flag potentially unexplained percentage points and large number scales, plus selected indirect sentence openings at A2 and B1. These patterns may miss equivalent explanations. The experimental model reviewer receives these hints alongside the actual generated vocabulary.
 
-The desk presents separate counts for source fidelity, language and teaching quality. The previous internal score remains available to older clients. Zero hints provides no assurance of accuracy or readiness. Inspect dates, grammar, facts and examples before publication.
+The desk presents separate counts for source fidelity, language and teaching quality. Zero hints provide no assurance of accuracy or readiness. Inspect dates, grammar, facts and examples before publication.
 
 - Use two or three coherent paragraphs. For one-off events and registration deadlines, verify the date with the source. Never infer a date from a weekday and the edition date. Weekday hints recognize common German forms and may miss other phrasing.
 - Use German thousands separators for quantities and keep calendar years ungrouped. Compare grouped quantities against evidence after normalizing separators. Preserve decimal commas and units.
@@ -120,3 +120,13 @@ Preserve both groups, the measure and the direction of each comparison. Test a r
 Missing core evidence blocks approval even during unsaved edits. Keep the warning visible and allow notes. Correct the source record before reviewing a new revision. Never infer a one-off event or deadline from the edition date. Keep separately dated fictional cases for the positive path.
 
 A date-selected private desk must load the requested unpublished edition or stop. Notes and decisions stay with their own edition and revision.
+
+### V9 evidence and learning review
+
+Replace the numeric score with independent automatic, editorial and source-rights states. A successful check means the configured tests found no issues. It cannot certify meaning, rights or reading level. A checked draft with unresolved rights remains local. A new revision starts open and preserves its baseline.
+
+Selected facts can specify exact official names, acceptable headline phrases, required vocabulary surfaces and a structured contact. The editor checks the magnitude of change, statistical method, intended audience, purpose, names and headline against the release. Use same-sentence constraints to link a date to guest hours or a number to a qualification. Preserve explicit extrapolation language for core evidence. Verify the unit, method and reporting population.
+
+Prefer central terms, recurring units and topic-specific vocabulary. Match singular and plural to the highlighted word. Explain the headline concept in context. The desk supports five to eight terms. Model trials select five and prioritize required words. Missing mandatory terms hold the story.
+
+Display the recipient, address and scope outside the body. Never infer contact details or a release number from the URL. Flag Berlin page identifiers used as press release numbers. Never send the structured contact block or desk notes to the writing model.

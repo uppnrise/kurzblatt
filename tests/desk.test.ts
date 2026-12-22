@@ -148,7 +148,8 @@ test("comparison isolates prior notes and approval from an independently editabl
 		expect(item.previous?.text).toBe(before.text);
 		expect(item.note).toBe("");
 		expect(item.status).toBe("open");
-		expect(item.quality.score).toBeGreaterThan(0);
+		expect(item.quality.automatic).not.toBe("blocked");
+		expect(item.rightsApproved).toBe(false);
 		const updated = revised.save({
 			id: item.id,
 			version: item.version,

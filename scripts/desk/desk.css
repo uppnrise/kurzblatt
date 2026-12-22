@@ -333,3 +333,29 @@ summary {
 #advice small {
 	display: block;
 }
+#checks {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px 16px;
+	margin-top: 12px;
+}
+#checks small {
+	font-size: 13px;
+	font-weight: 600;
+}
+#checks .ok {
+	color: var(--green);
+}
+#checks .pending {
+	color: #85500f;
+}
+#checks small::before {
+	content: "● ";
+	font-size: 11px;
+}
+#contact:not(:empty) {
+	margin-block: 12px;
+	border-left: 3px solid var(--green);
+	padding-left: 12px;
+	overflow-wrap: anywhere;
+}

@@ -115,3 +115,9 @@ Use a plain YYYY-MM-DD source date when the publisher gives no time. The desk ma
 Prepare a separate private content tree under `.review/issues/YYYY-MM-DD/` with sources, news, vocabulary and editions. Run `pnpm desk --daily=YYYY-MM-DD --destatis` with that date and open http://127.0.0.1:4351/. The optional Destatis panel shows current headlines, which can differ from an older edition. Check the original links stored with each article. Keep unapproved material local and track unknown publication times as dates only. The desk never imports a headline as an approved fact.
 
 A persistent source warning still allows notes. Correct missing evidence in the private source facts and reload the desk after restarting it. A changed record starts a separate review. Check both sides of comparisons even if no warning appears.
+
+### V9 review
+
+Keep the original tree under `.review/issues/YYYY-MM-DD/`. Store a revised copy of its four content directories in the `v9/` subdirectory. Preserve IDs and levels. Leave the revision unpublished. Run `pnpm desk --daily=YYYY-MM-DD --compare` on port 4353. For a reader preview run `KURZBLATT_REVIEW=1 KURZBLATT_V9=YYYY-MM-DD pnpm dev --host 127.0.0.1 --port 4354`. The reader uses Markdown, so unsaved edits and local desk decisions stay private.
+
+For each selected fact, optionally supply `headlineAnyOf` (acceptable phrases), `learningWords` (exact surfaces), `officialNames` (literal strings) and `contact` (recipient, email, notice). Verify the address and limits of the invitation. Keep contacts outside the statement. Use `constraints` for explanations and dates that must stay with specific claims. Editors must supply these rules. An automatic pass cannot establish completeness. The rights indicator reflects recorded permissions and dates. It grants no permissions and never publishes a draft.

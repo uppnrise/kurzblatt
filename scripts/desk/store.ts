@@ -9,11 +9,12 @@ import {
 import { join } from "node:path";
 import { stringify } from "yaml";
 import { z } from "zod";
+import type { Source } from "../../src/lib/content.ts";
 import { type Article, countWords, wordLimits } from "../../src/lib/content.ts";
-import { evidenceIssues } from "../../src/lib/fidelity.ts";
+import { evidenceIssues, wordIssues } from "../../src/lib/fidelity.ts";
 import { problems } from "../news/editorial.ts";
-
-import { quality } from "../news/quality.ts";
+import { quality, vocabularyChecks } from "../news/quality.ts";
+import { allowed, berlinDate } from "../news/rules.ts";
 
 const edit = z.strictObject({
 	id: z.string(),
@@ -29,7 +30,12 @@ type Prior = Pick<Article, "id" | "level" | "text" | "title" | "terms"> & {
 	note: string;
 	quality: ReturnType<typeof quality>;
 };
-export function desk(dir: string, articles: Article[], baseline?: Prior[]) {
+export function desk(
+	dir: string,
+	articles: Article[],
+	baseline?: Prior[],
+	sources?: Map<string, Source>,
+) {
 	const prior = new Map(baseline?.map((item) => [item.id, item]));
 	if (
 		baseline &&
@@ -41,6 +47,13 @@ export function desk(dir: string, articles: Article[], baseline?: Prior[]) {
 	mkdirSync(dir, { recursive: true });
 	function file(a: Article) {
 		return join(dir, `${hash(a)}.json`);
+	}
+	function immutableIssues(a: Article) {
+		return [
+			...evidenceIssues(a),
+			...wordIssues(a, a.terms),
+			...vocabularyChecks(a.level, a.terms).errors,
+		];
 	}
 	function read(a: Article) {
 		const path = file(a);
@@ -54,8 +67,21 @@ export function desk(dir: string, articles: Article[], baseline?: Prior[]) {
 			quality: quality(change.text, a),
 			limits: wordLimits[a.level],
 			count: countWords(change.text),
-			sourceBlockers: evidenceIssues(a),
-			warnings: problems(change.text, a, a.terms),
+			rightsApproved:
+				a.sources.length > 0 &&
+				a.sources.every((s) => {
+					const source = sources?.get(s.sourceId);
+					return (
+						!!source && allowed(source, s.url, [s.url], berlinDate(new Date()))
+					);
+				}),
+			sourceBlockers: immutableIssues(a),
+			warnings: [
+				...new Set([
+					...problems(change.text, a, a.terms),
+					...immutableIssues(a),
+				]),
+			],
 		};
 	}
 	function save(input: unknown) {
@@ -63,7 +89,10 @@ export function desk(dir: string, articles: Article[], baseline?: Prior[]) {
 		const a = articles.find((item) => item.id === change.id);
 		if (!a || change.version !== read(a).version)
 			throw Error("Bitte neu laden. Der Entwurf hat sich geändert.");
-		if (change.status === "checked" && problems(change.text, a, a.terms).length)
+		if (
+			change.status === "checked" &&
+			(immutableIssues(a).length || problems(change.text, a, a.terms).length)
+		)
 			throw Error("Bitte zuerst alle Hinweise prüfen.");
 		const path = file(a);
 		writeFileSync(

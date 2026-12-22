@@ -4,14 +4,14 @@ import {
 	termOccurrence,
 	wordLimits,
 } from "../../src/lib/content.ts";
-import { fidelity } from "../../src/lib/fidelity.ts";
+import { fidelity, wordIssues } from "../../src/lib/fidelity.ts";
 import { parseDraft } from "./model.ts";
 
 type Story = Pick<Article, "level" | "facts" | "factIds">;
 export function problems(
 	text: string,
 	a: Story,
-	terms: Pick<Article["terms"][number], "surface" | "occurrence">[] = [],
+	terms?: Pick<Article["terms"][number], "surface" | "occurrence">[],
 ) {
 	const errors = fidelity(text, a);
 	if (
@@ -37,7 +37,8 @@ export function problems(
 		)
 	)
 		errors.push("Floskel");
-	for (const t of terms)
+	if (terms) errors.push(...wordIssues(a, terms));
+	for (const t of terms ?? [])
 		if (!termOccurrence(text, t)) errors.push(`Wort fehlt: ${t.surface}`);
 	return errors;
 }
@@ -169,7 +170,7 @@ export function styleChecks(
 		a.facts.some(
 			(f) => a.factIds.includes(f.id) && f.certainty === "estimated",
 		) &&
-		!/Schätzung|schätzt|geschätzt/iu.test(text)
+		!/Schätzung|schätzt|geschätzt|Hochrechnung/iu.test(text)
 	)
 		language.push(
 			"Schätzung ausdrücklich kennzeichnen. Eine gerundete Zahl allein reicht nicht.",
@@ -219,7 +220,8 @@ export function checks(text: string, a: Story, terms: Word[]) {
 		.reduce((n, f) => n + contrasts(f.statement), 0);
 	if (contrasts(text) < expected)
 		language.push("Gegensatz im Beleg prüfen. Passt „aber“ oder „hingegen“?");
-	const teaching = [...style.teaching, ...vocabulary.tips];
+	const missing = wordIssues(a, terms);
+	const teaching = [...style.teaching, ...vocabulary.tips, ...missing];
 	if (/eine Billion sind/iu.test(text))
 		teaching.push(
 			"Als Lernformulierung bietet sich „Eine Billion entspricht …“ an.",
@@ -231,7 +233,7 @@ export function checks(text: string, a: Story, terms: Word[]) {
 		language,
 		teaching,
 		vocabulary: vocabulary.tips,
-		errors: vocabulary.errors,
+		errors: [...vocabulary.errors, ...missing],
 	};
 }
 export function quality(text: string, a: Article) {
@@ -239,6 +241,11 @@ export function quality(text: string, a: Article) {
 	const warnings = problems(text, a, a.terms);
 	return {
 		...report,
-		score: warnings.length ? null : Math.max(0, 100 - 10 * report.tips.length),
+		automatic:
+			warnings.length || report.errors.length
+				? "blocked"
+				: report.tips.length || report.teaching.length
+					? "hints"
+					: "passed",
 	};
 }

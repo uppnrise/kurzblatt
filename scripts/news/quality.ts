@@ -41,6 +41,58 @@ export function problems(
 	return errors;
 }
 
+type Word = Pick<
+	Article["terms"][number],
+	"surface" | "definition" | "examples"
+>;
+export function vocabularyChecks(level: Story["level"], entries: Word[]) {
+	const tips: string[] = [];
+	const errors: string[] = [];
+	for (const { surface, definition, examples } of entries) {
+		const all = [definition, ...examples];
+		if (
+			all.some((s) =>
+				/\b(?:situations|something|someone|which|where|happens|things|people|means)\b/iu.test(
+					s,
+				),
+			)
+		) {
+			const message = `${surface} · Sprache prüfen. Nur Deutsch verwenden.`;
+			tips.push(message);
+			errors.push(message);
+		}
+		if (
+			level === "A2" &&
+			(countWords(definition) > 14 ||
+				/\p{L}{16,}|Niederschlag|Wassertröpfchen|ersucht|optisches Instrument/iu.test(
+					definition,
+				))
+		)
+			tips.push(`${surface} · Für A2 mit vertrauten Wörtern erklären.`);
+		for (const [i, sentence] of examples.entries()) {
+			const label = `${surface} · Beispiel ${i + 1}`;
+			if (
+				/\b(?:muss|müssen|soll|sollen|kann|können|darf|dürfen)\b[^.!?]*?\p{L}+ieren\s+werden\b/iu.test(
+					sentence,
+				)
+			) {
+				const message = `${label} · Passiv prüfen. Vor „werden“ steht hier ein Partizip.`;
+				tips.push(message);
+				errors.push(message);
+			}
+			if (/\d/u.test(sentence))
+				tips.push(`${label} · Zahlen belegen oder ein Alltagsbeispiel wählen.`);
+			else if (
+				/\b(?:in Deutschland|in der EU|laut (?:einer |der )?Studie|die Statistik zeigt, dass)\b/iu.test(
+					sentence,
+				)
+			)
+				tips.push(`${label} · Tatsachenbehauptung prüfen.`);
+		}
+	}
+	return { tips, errors };
+}
+
 export function styleChecks(
 	text: string,
 	a: Story,
@@ -59,6 +111,27 @@ export function styleChecks(
 		: 0;
 	const limit = { A2: 10, B1: 14, B2: 18 }[a.level];
 	const tips: string[] = [];
+	if (
+		/\b(?:am|bis(?: zum)?)\s+(?:Montag|Dienstag|Mittwoch|Donnerstag|Freitag|Samstag|Sonntag)\b(?!,?\s+(?:(?:dem|den)\s+)?\d{1,2}\.)/iu.test(
+			text,
+		)
+	)
+		tips.push(
+			"Datum für Termin oder Frist in der Quelle prüfen. Kein Datum aus dem Wochentag ableiten.",
+		);
+	if (
+		/\n/u.test(text.trim()) &&
+		!/\n\s*\n/u.test(text.trim()) &&
+		text.trim().split(/\n/u).length >= 3
+	)
+		tips.push("Zusammengehörige Sätze zu Absätzen bündeln.");
+	if (/(?<![\d.,])\d{5,}\b|\b1000 Milliarden\b/u.test(text))
+		tips.push(
+			"Tausender mit Punkten gliedern. Jahreszahlen unverändert lassen.",
+		);
+	if (/auf sich vereint|ohne feste Grenze/iu.test(text))
+		tips.push("Anteile und Grenzen direkt benennen. Was gilt für wen?");
+
 	if (
 		/\bProzentpunkt/iu.test(text) &&
 		!/(?:Abstand|Unterschied|Differenz) zwischen (?:zwei |den )?(?:Prozentwerten|Anteilen|Prozentsätzen)|Prozent minus|Prozent voneinander ab/iu.test(
@@ -137,6 +210,7 @@ export function quality(text: string, a: Article) {
 		sentences,
 		average,
 		tips,
+		vocabulary: vocabularyChecks(a.level, a.terms).tips,
 		score: warnings.length ? null : Math.max(0, 100 - 10 * tips.length),
 	};
 }

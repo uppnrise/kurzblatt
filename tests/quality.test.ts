@@ -6,7 +6,7 @@ import { loadContent } from "../src/lib/content.ts";
 const a = loadContent("tests/fixtures/demo")[0].articles[0];
 test("editorial rules preserve baselines, agency and level without leaking review notes", () => {
 	const p = draftPrompt({ ...a, ...{ note: "privat" } });
-	expect(JSON.parse(p).version).toBe(6);
+	expect(JSON.parse(p).version).toBe(7);
 	expect(p).toContain("Vergleichszeitraum");
 	expect(p).toContain("Perfekt");
 	expect(p).not.toContain("privat");
@@ -126,4 +126,113 @@ test("avoid implicit conditions for early learners", () => {
 		}).tips.join(),
 	).toContain("direkt");
 	expect(quality("Alle können mitmachen.", a).tips).toEqual([]);
+});
+
+test("flag an undated event and fragmented prose, allow dated and recurring events", () => {
+	const tips = (s: string) => quality(s, a).tips.join();
+	expect(
+		tips("Am Mittwoch öffnet die Werkstatt.\nDer Kurs beginnt.\nAlle sind da."),
+	).toMatch(/Datum.*Absätze/);
+	expect(tips("Am Mittwoch, dem 5. Mai, öffnet die Werkstatt.")).not.toContain(
+		"Datum",
+	);
+	expect(tips("Jeden Mittwoch öffnet die Werkstatt.")).not.toContain("Datum");
+	expect(tips("Am 5. Mai ist das Fest. Bis Montag anmelden.")).toContain(
+		"Datum",
+	);
+	expect(tips("Im Jahr 2026 waren es 20000 Bücher.")).toContain("Tausender");
+	expect(tips("Im Jahr 2026 waren es 20.000 Bücher.")).not.toContain(
+		"Tausender",
+	);
+	expect(tips("Die Gruppen haben alles auf sich vereint.")).toContain("direkt");
+});
+test("separate glossary warnings from prose and catch unsupported claims and grammar risks", () => {
+	const terms = [
+		{
+			...a.terms[0],
+			definition:
+				"Situations, in denen eine außergewöhnliche Niederschlagswahrscheinlichkeit vorliegt.",
+			examples: [
+				"Die Pakete müssen sortieren werden.",
+				"In Deutschland kostet Brot 5 Euro.",
+			],
+		},
+	];
+	const q = quality(a.text, { ...a, terms });
+	expect(q.tips).toEqual(quality(a.text, a).tips);
+	expect(q.vocabulary.join()).toMatch(/Deutsch.*A2.*Partizip.*Zahlen/);
+	expect(
+		quality(a.text, {
+			...a,
+			terms: [
+				{
+					...terms[0],
+					definition: "Wasser fällt vom Himmel.",
+					examples: ["Wir bleiben zu Hause.", "Die Straße ist nass."],
+				},
+			],
+		}).vocabulary,
+	).toEqual([]);
+});
+test("critic sees separate vocabulary warnings and cannot clear a broken passive", async () => {
+	const entries = a.terms.map(({ surface, definition, examples }) => ({
+		surface,
+		definition,
+		examples,
+	}));
+	entries[0].examples = [
+		"Die Autos müssen reparieren werden.",
+		"Ich repariere mein Rad.",
+	];
+	const result = await trial(a, "empty", async (prompt) => {
+		const p = JSON.parse(prompt);
+		if (p.task === "draft") return JSON.stringify({ text: a.text });
+		if (p.task === "words") return JSON.stringify({ entries });
+		expect(p.wortschatz.join()).toContain("Partizip");
+		return JSON.stringify({
+			facts: true,
+			level: true,
+			vocabulary: true,
+			issues: [],
+		});
+	});
+	expect(result.status).toBe("held");
+});
+test("accept German grouping only for the same quantity and unit", () => {
+	const check = (text: string) =>
+		parseDraft(JSON.stringify({ text }), [
+			{
+				statement: "21300 Euro und tausend Milliarden",
+				certainty: "confirmed",
+			},
+		]);
+	expect(check("21.300 Euro und 1.000 Milliarden.")).toBeTruthy();
+	for (const wrong of [
+		"21.30 Euro",
+		"21,300 Euro",
+		"21.301 Euro",
+		"21.300 Prozent",
+		"21.300.000 Euro",
+	])
+		expect(check(wrong)).toBeNull();
+});
+
+test("hold obvious English definitions despite a positive model review", async () => {
+	const entries = a.terms.map(({ surface, definition, examples }) => ({
+		surface,
+		definition,
+		examples,
+	}));
+	entries[0].definition = "Situations, in denen sich Wege kreuzen.";
+	const result = await trial(a, "empty", async (prompt) => {
+		const p = JSON.parse(prompt);
+		return JSON.stringify(
+			p.task === "draft"
+				? { text: a.text }
+				: p.task === "words"
+					? { entries }
+					: { facts: true, level: true, vocabulary: true, issues: [] },
+		);
+	});
+	expect(result.status).toBe("held");
 });

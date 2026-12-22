@@ -35,8 +35,20 @@ function start({ articles, source, demo, releases = null }) {
 	$("#compare").hidden = !current().previous;
 	if (current().previous) {
 		tab = "compare";
-		$("#edition").textContent = "Überarbeitung · V2";
+		$("#edition").textContent = demo
+			? "Fiktive Ausgabe · Überarbeitung"
+			: "Überarbeitung · V2";
 		$("main").classList.add("revision");
+	}
+	function counts(q) {
+		return `Hinweise · Text ${q.tips.length} · Wortschatz ${q.vocabulary?.length ?? "–"}`;
+	}
+	function advice(box, q) {
+		for (const tip of q.tips) add(box, "p", tip);
+		if (q.vocabulary?.length) {
+			add(box, "h2", "Wortschatz");
+			for (const tip of q.vocabulary) add(box, "p", tip);
+		}
 	}
 	function showQuality() {
 		const a = current();
@@ -46,7 +58,7 @@ function start({ articles, source, demo, releases = null }) {
 			? "Stilprüfung nach dem Speichern"
 			: q.score === null
 				? "Stilprüfung blockiert"
-				: `Stilprüfung · ${q.score}/100 · ${q.tips.length} Hinweise`;
+				: counts(q);
 		const box = $("#advice");
 		box.replaceChildren();
 		if (changed) return;
@@ -55,11 +67,11 @@ function start({ articles, source, demo, releases = null }) {
 			"p",
 			`${q.sentences} Sätze · Ø ${q.average.toLocaleString("de-DE")} Wörter pro Satz`,
 		);
-		for (const tip of q.tips) add(box, "p", tip);
+		advice(box, q);
 		add(
 			box,
 			"small",
-			"Je Hinweis 10 Punkte Abzug. Fakten, Grammatik und Sprachniveau bitte selbst prüfen.",
+			"Automatische Hinweise sind unvollständig. Fakten, Grammatik und Sprachniveau selbst prüfen.",
 		);
 	}
 	function showTab(name) {
@@ -72,12 +84,8 @@ function start({ articles, source, demo, releases = null }) {
 			const old = a.previous;
 			add(panel, "h2", `Erste Fassung · ${old.title}`);
 			add(panel, "p", old.text).className = "original";
-			add(
-				panel,
-				"small",
-				`Stilprüfung · ${old.quality.score === null ? "blockiert" : `${old.quality.score}/100`}`,
-			);
-			for (const tip of old.quality.tips) add(panel, "p", tip);
+			add(panel, "small", counts(old.quality));
+			advice(panel, old.quality);
 			add(panel, "h2", "Lernwörter vorher");
 			add(panel, "p", old.terms.map((t) => t.surface).join(" · "));
 			add(panel, "h2", "Lernwörter jetzt");

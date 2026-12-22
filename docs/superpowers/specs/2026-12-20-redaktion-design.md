@@ -73,9 +73,9 @@ In the local experiment, ask for seven candidates in order of teaching value. Ac
 
 A fresh request to the same model compares the article and notes with the evidence. Each of facts, level and vocabulary must pass with an empty issue list to reach manual review. A second request shares model biases. Check names, scope, numbers, negations, pending decisions and example claims independently. Neither outcome grants permission to publish. The scheduled path still requires reviewed terms up front.
 
-## Editorial quality v3
+## Editorial quality v4
 
-Prompt version 6 implements the following editorial rules. Use them for drafts, manual edits and reviews. Keep the evidence and editorial judgment separate. A statistic can be accurate while its surrounding sentence implies the wrong cause or period.
+Prompt version 7 implements the following editorial rules. Use them for drafts, manual edits and reviews. Keep the evidence and editorial judgment separate. A statistic can be accurate while its surrounding sentence implies the wrong cause or period.
 
 - A2 readers should encounter one idea at a time. Use familiar verbs, including the perfect tense where natural. Explain unfamiliar quantities concretely. Prefer a repeated key noun to an ambiguous pronoun.
 - B1 readers should understand what a comparison measures and what it leaves open. Introduce institutions by their verified role. Prefer direct verbs and consistent terminology.
@@ -94,7 +94,12 @@ Prompt version 6 implements the following editorial rules. Use them for drafts, 
 
 The desk applies simple German text checks. Mean sentence length targets are at most 10, 14 and 18 words for A2, B1 and B2. Prefer one percentage per A2 sentence and at most two at higher levels. These are editorial preferences. Sentence splitting is approximate. Checks also look for ambiguous terminology, unexplained institutions, weak estimate labels and overly general vocabulary. Hints also flag potentially unexplained percentage points and large number scales, plus selected indirect sentence openings at A2 and B1. These patterns may miss equivalent explanations. The experimental model reviewer receives these hints alongside the actual generated vocabulary.
 
-The style indicator starts at 100 and subtracts ten per triggered hint, with a floor of zero. Hard validation errors suppress it. It measures only the listed checks. It cannot certify facts, grammar, CEFR level or publication readiness. An editor decides whether a hint applies. The scoring system has no publication authority.
+The desk presents separate counts for prose and vocabulary. The previous internal score remains available to older clients. Zero hints provides no assurance of accuracy or readiness. Inspect dates, grammar, facts and examples before publication.
+
+- Use two or three coherent paragraphs. For one-off events and registration deadlines, verify the date with the source. Never infer a date from a weekday and the edition date. Weekday hints recognize common German forms and may miss other phrasing.
+- Use German thousands separators for quantities and keep calendar years ungrouped. Compare grouped quantities against evidence after normalizing separators. Preserve decimal commas and units.
+- Use plain German definitions that are easier than the word being taught. Prefer short everyday examples over unverified claims about a country or population. Check both examples for the intended sense and correct inflection.
+- The trial sends vocabulary warnings separately to the critic. A small list of English markers and a narrow passive construction with a modal and an infinitive ending in *-ieren* trigger a hold even if the critic passes the entry. Names and unusual syntax may need human review. Numbers in examples, potentially unsupported claims and difficult A2 definitions trigger advisory hints. These patterns cannot check all translations, factual claims or grammar. They do not alter existing desk decisions.
 
 ### Feedback cycle
 

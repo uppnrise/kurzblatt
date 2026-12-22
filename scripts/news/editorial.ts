@@ -5,13 +5,13 @@ import {
 	termOccurrence,
 	wordLimits,
 } from "../../src/lib/content.ts";
-import { problems, styleChecks } from "./quality.ts";
+import { problems, styleChecks, vocabularyChecks } from "./quality.ts";
 
 export { problems };
 
 type Story = Pick<Article, "level" | "id" | "facts" | "factIds">;
 type RequiredWord = { surface: string; occurrence: number };
-export const promptVersion = 6;
+export const promptVersion = 7;
 const clarity =
 	"Erkläre zentrale Fachbegriffe gleich im Text, auch wenn sie im Wortschatz stehen. Zeige abstrakte Beziehungen an einem konkreten belegten Beispiel. Nenne bei Anteilen jeweils das Ganze. Trenne Einkommensarten und Empfänger. Erkläre Restanteile nur mit Beleg. Erkläre Prozentpunkte als Abstand zwischen zwei Prozentwerten und Billionen in Milliarden. Nutze nur geprüfte Rechnungen aus den Fakten. Lass entbehrliche, unerklärte Details weg.";
 const style = {
@@ -39,9 +39,9 @@ export function draftPrompt(
 		level: a.level,
 		style: style[a.level],
 		clarity,
-		format: `Schreibe eine deutsche Meldung ohne Titel mit etwa ${(min + max) / 2} Wörtern (mindestens ${min}, höchstens ${max}). Gib nur den Artikel in zwei oder drei Absätzen aus. Beginne mit der konkreten Nachricht. Jeder Satz liefert eine neue Information. Behalte Namen, Zeitangaben, Zahlen, Einheiten, Verneinungen und Ausnahmen bei. Pläne bleiben offen, Schätzungen bleiben ungefähr. Keine erfundenen Gründe, Folgen, Wertungen, Werbung, Floskeln oder Schlussbilanz. Verwende klare, gleichbleibende Begriffe. Reichen die Fakten nicht aus, gib einen leeren Text zurück.`,
+		format: `Schreibe eine deutsche Meldung ohne Titel mit etwa ${(min + max) / 2} Wörtern (mindestens ${min}, höchstens ${max}). Gib nur den Artikel in zwei oder drei Absätzen aus. Trenne Absätze durch eine Leerzeile. Bündele zusammengehörige Sätze. Beginne mit der konkreten Nachricht. Übernimm belegte Termine und Fristen mit Datum. Leite kein Datum aus einem Wochentag ab. Jeder Satz liefert eine neue Information. Behalte Namen, Zeitangaben, Zahlen, Einheiten, Verneinungen und Ausnahmen bei. Pläne bleiben offen, Schätzungen bleiben ungefähr. Keine erfundenen Gründe, Folgen, Wertungen, Werbung, Floskeln oder Schlussbilanz. Verwende klare, gleichbleibende Begriffe. Reichen die Fakten nicht aus, gib einen leeren Text zurück.`,
 		statistics:
-			"Nenne Bezugsgruppe, Einheit und Vergleichszeitraum. Trenne Wert und Menge, Durchschnitt und Summe sowie Schätzung und Ergebnis. Stelle Institutionen kurz vor, wenn ihre Funktion belegt ist. Verwende pro Begriff eine Bezeichnung. Verteile Zahlen auf kurze Sätze.",
+			"Nenne Bezugsgruppe, Einheit und Vergleichszeitraum. Trenne Wert und Menge, Durchschnitt und Summe sowie Schätzung und Ergebnis. Stelle Institutionen kurz vor, wenn ihre Funktion belegt ist. Verwende pro Begriff eine Bezeichnung. Verteile Zahlen auf kurze Sätze. Nutze Tausenderpunkte bei Mengen, lasse Jahreszahlen unverändert. Nenne Anteile direkt. Vermeide „auf sich vereint“ und künstliche Gegensatzpaare. Erkläre eine Größenordnung einmal.",
 		facts: evidence(a),
 		terms: terms?.map(({ surface, occurrence }) => ({ surface, occurrence })),
 		words: terms
@@ -175,14 +175,16 @@ export async function trial(
 						level: a.level,
 						text,
 						format:
-							"Kopiere für surface sieben verschiedene nützliche Wörter buchstabengetreu aus dem Text. Bewahre Großschreibung und Endungen. Steht dort „spielt“, ist nur „spielt“ zulässig, nie „spielen“. Ordne die wichtigsten Wörter zuerst. Keine Eigennamen. Bevorzuge schwierige Schlüsselbegriffe und wiederverwendbare Verben und Wendungen. Erkläre Fachwörter ohne weitere unklare Fachwörter. Vermeide auf B1 und B2 allgemeine Wörter wie Jahr oder Prozent, wenn lehrreichere Wörter vorkommen. Gib für jedes Wort die exakte Wortform aus dem Text (surface), eine einfache deutsche Erklärung der Bedeutung im Satz (definition) und zwei verschiedene vollständige deutsche Beispielsätze (examples) an. Verwende das Wort in beiden Beispielen, einmal im passenden Themenbereich, einmal im Alltag. Keine neuen Aussagen über die Meldung. JSON mit entries.",
+							"Kopiere für surface sieben verschiedene nützliche Wörter buchstabengetreu aus dem Text. Bewahre Großschreibung und Endungen. Steht dort „spielt“, ist nur „spielt“ zulässig, nie „spielen“. Ordne die wichtigsten Wörter zuerst. Keine Eigennamen. Bevorzuge schwierige Schlüsselbegriffe und wiederverwendbare Verben und Wendungen. Erkläre Fachwörter ohne weitere unklare Fachwörter. Vermeide auf B1 und B2 allgemeine Wörter wie Jahr oder Prozent, wenn lehrreichere Wörter vorkommen. Gib für jedes Wort die exakte Wortform aus dem Text (surface), eine einfache deutsche Erklärung der Bedeutung im Satz (definition) und zwei verschiedene vollständige deutsche Beispielsätze (examples) an. Verwende das Wort in beiden Beispielen, einmal im passenden Themenbereich, einmal im Alltag. Nur Deutsch. Die Erklärung soll leichter sein als das Lernwort. Auf A2 genügen kurze Sätze mit vertrauten Wörtern. Nutze natürliche Alltagssituationen ohne Statistiken, erfundene Tatsachen oder Zahlen. Prüfe Passiv und Partizip. Keine neuen Aussagen über die Meldung. JSON mit entries.",
 					}),
 				);
 		const entries = glossary(notes, text);
 		if (!entries) return { status: "held", feedback: ["Wortschatz"] };
+		const vocabulary = vocabularyChecks(a.level, entries);
 		const check = await ask(
 			JSON.stringify({
 				task: "review",
+				wortschatz: vocabulary.tips,
 				hinweise: styleChecks(text, a, entries).tips,
 				level: a.level,
 				style: style[a.level],
@@ -191,14 +193,15 @@ export async function trial(
 				text,
 				entries,
 				format:
-					"Prüfe unabhängig jeden Satz gegen die Fakten. Fehlen Kernangaben oder ändern sich Datum, Ort, Gültigkeit von Terminen, Bedingungen oder Gewissheit? Jede unbelegte Behauptung ergibt facts=false. Prüfe Bezugsgruppe, Vergleichszeitraum und Schätzungen. Prüfe Zeitfolge, Mengenregeln und Anmeldeweg. Melde fehlende Begriffserklärungen im Text, unklare Bezugswechsel und leere Erklärungen in issues. Prüfe einheitliche Begriffe, Grammatik, Wiederholungen und Sprachniveau (level), deutsche Erklärungen und beide Beispiele je Wort im richtigen Sinn (vocabulary). Gib für jedes Problem die betroffene Stelle mit Grund auf Deutsch in issues an, sonst eine leere Liste. Bewerte streng.",
+					"Prüfe unabhängig jeden Satz gegen die Fakten. Fehlen Kernangaben oder ändern sich Datum, Ort, Gültigkeit von Terminen, Bedingungen oder Gewissheit? Jede unbelegte Behauptung ergibt facts=false. Prüfe Bezugsgruppe, Vergleichszeitraum und Schätzungen. Prüfe Zeitfolge, Mengenregeln und Anmeldeweg. Melde fehlende Datumsangaben bei einzelnen Terminen. Prüfe auch erfundene Zwecke und ausgelassene Ausnahmen. Prüfe jedes Wort auf rein deutsche, einfache Erklärungen und beide Beispiele auf unbelegte Behauptungen, natürliche Wortwahl und korrekte Verbformen. Melde fehlende Begriffserklärungen im Text, unklare Bezugswechsel und leere Erklärungen in issues. Prüfe einheitliche Begriffe, Grammatik, Wiederholungen und Sprachniveau (level), deutsche Erklärungen und beide Beispiele je Wort im richtigen Sinn (vocabulary). Gib für jedes Problem die betroffene Stelle mit Grund auf Deutsch in issues an, sonst eine leere Liste. Bewerte streng.",
 			}),
 		);
 		return {
-			status: review(check) ? "manual" : "held",
+			status: review(check) && !vocabulary.errors.length ? "manual" : "held",
 			text,
 			entries,
 			review: decode(check),
+			vocabulary: vocabulary.tips,
 		};
 	}
 	return { status: "held", feedback };

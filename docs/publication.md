@@ -91,7 +91,7 @@ Keep the original review tree under `.review/`. Prepare a second complete local 
 
 **Vergleich** shows the earlier saved text, vocabulary and private notes beside the editable revision. On narrow screens the comparison follows the editor. The original is a snapshot from startup. Restart to pick up changes to the first review. New decisions and notes stay in `.review/v2/desk/`. A checked original does not approve the revision. Downloads contain only the current article and its metadata. Keep its matching dictionary files with it when preparing a separate edition.
 
-Save a working copy to refresh **Stilprüfung**. See the [editorial rules](superpowers/specs/2026-12-20-redaktion-design.md#editorial-quality-v2) for the limits of this indicator.
+Save a working copy to refresh **Hinweise**. Check **Text** and **Wortschatz** separately. See the [editorial rules](superpowers/specs/2026-12-20-redaktion-design.md#editorial-quality-v4) for the limits of these checks.
 
 ### Optional Destatis discovery
 

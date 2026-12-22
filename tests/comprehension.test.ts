@@ -102,3 +102,15 @@ test("equivalent German scale spelling preserves the unit", () => {
 	expect(check("1000 Millionen Euro")).toBe(true);
 	expect(check("1000 Euro")).toBe(true);
 });
+
+import { datedEvents } from "../scripts/news/comprehension.ts";
+import { evidenceIssues } from "../src/lib/fidelity.ts";
+
+test("dated fixtures leave both undated originals blocked", () => {
+	expect(datedEvents).toHaveLength(2);
+	for (const [i, story] of datedEvents.entries()) {
+		expect(evidenceIssues(story)).toEqual([]);
+		expect(story.facts[0].statement).toContain("2027");
+		expect(evidenceIssues(comprehension[i]).join()).toContain("Datum");
+	}
+});

@@ -12,7 +12,7 @@ export { problems };
 
 type Story = Pick<Article, "level" | "id" | "facts" | "factIds">;
 type RequiredWord = { surface: string; occurrence: number };
-export const promptVersion = 8;
+export const promptVersion = 8.1;
 const fidelityRules =
 	"Erhalte alle Kernaussagen (core), Einschränkungen und wichtige Unsicherheiten. Übertrage Angaben zu einer Teilgruppe oder Zeitspanne nie auf das Ganze. Nenne bei Umfragen die Befragten. Erkläre, warum sich überlappende Anteile nicht addieren lassen, wenn belegt. Für jede Regel in constraints verwende eine Formulierung aus anyOf. Nenne subject, falls vorhanden, jeweils im selben Satz mit der Einschränkung.";
 const clarity =
@@ -51,7 +51,7 @@ export function draftPrompt(
 		clarity,
 		format: `Schreibe eine deutsche Meldung ohne Titel mit etwa ${(min + max) / 2} Wörtern (mindestens ${min}, höchstens ${max}). Gib nur den Artikel in zwei oder drei Absätzen aus. Trenne Absätze durch eine Leerzeile. Bündele zusammengehörige Sätze. Beginne mit der konkreten Nachricht. Übernimm belegte Termine und Fristen mit Datum. Leite kein Datum aus einem Wochentag ab. Jeder Satz liefert eine neue Information. Behalte Namen, Zeitangaben, Zahlen, Einheiten, Verneinungen und Ausnahmen bei. Pläne bleiben offen, Schätzungen bleiben ungefähr. Keine erfundenen Gründe, Folgen, Wertungen, Werbung, Floskeln oder Schlussbilanz. Verwende klare, gleichbleibende Begriffe. Reichen die Fakten nicht aus, gib einen leeren Text zurück.`,
 		statistics:
-			"Nenne Bezugsgruppe, Einheit und Vergleichszeitraum. Trenne Wert und Menge, Durchschnitt und Summe sowie Schätzung und Ergebnis. Stelle Institutionen kurz vor, wenn ihre Funktion belegt ist. Verwende pro Begriff eine Bezeichnung. Verteile Zahlen auf kurze Sätze. Nutze Tausenderpunkte bei Mengen, lasse Jahreszahlen unverändert. Nenne Anteile direkt. Vermeide „auf sich vereint“ und künstliche Gegensatzpaare. Mache belegte Gegensätze mit passenden Bindewörtern deutlich. Vermeide rhetorische Fragen. Erkläre eine Größenordnung einmal, etwa mit „entspricht“.",
+			"Nenne bei Vergleichen beide Gruppen und mache deutlich, in welchem Punkt sie sich unterscheiden. Nenne Bezugsgruppe, Einheit und Vergleichszeitraum. Trenne Wert und Menge, Durchschnitt und Summe sowie Schätzung und Ergebnis. Stelle Institutionen kurz vor, wenn ihre Funktion belegt ist. Verwende pro Begriff eine Bezeichnung. Verteile Zahlen auf kurze Sätze. Nutze Tausenderpunkte bei Mengen, lasse Jahreszahlen unverändert. Nenne Anteile direkt. Vermeide „auf sich vereint“ und künstliche Gegensatzpaare. Mache belegte Gegensätze mit passenden Bindewörtern deutlich. Vermeide rhetorische Fragen. Erkläre eine Größenordnung einmal, etwa mit „entspricht“.",
 		facts: evidence(a),
 		terms: terms?.map(({ surface, occurrence }) => ({ surface, occurrence })),
 		words: terms
@@ -206,7 +206,7 @@ export async function trial(
 				text,
 				entries,
 				format:
-					"Bewerte drei Bereiche getrennt. source (Quellentreue): Vergleiche jeden Satz mit den ausgewählten Belegen. Fehlen Kernaussagen, Vergleichsgruppen, Bedingungen, Daten, Fristen, Ausnahmen oder Grenzen der Aussage? Prüfe jede Zahl samt Bezugsgröße. Erfundenes oder Verallgemeinerungen ergeben false. language (Sprachqualität): Prüfe Grammatik, Satzbau, natürliche Übergänge, Wiederholungen und Niveau. teaching (didaktische Qualität): Sind Schlüsselbegriffe, Überschneidungen und Vergleiche verständlich? Prüfe pro Wort Bedeutung und beide Beispiele auf einfaches Deutsch, richtige Verbformen und unbelegte Behauptungen. Nenne in issues für jeden Fehler Bereich, Textstelle und Grund auf Deutsch. Sonst leere Liste.",
+					"Bewerte drei Bereiche getrennt. source (Quellentreue): Vergleiche jeden Satz mit den ausgewählten Belegen. Fehlen Kernaussagen, Vergleichsgruppen, Bedingungen, Daten, Fristen, Ausnahmen oder Grenzen der Aussage? Bleiben beide Seiten jedes Vergleichs und die jeweilige Messgröße eindeutig? Prüfe jede Zahl samt Bezugsgröße. Erfundenes oder Verallgemeinerungen ergeben false. language (Sprachqualität): Prüfe Grammatik, Satzbau, natürliche Übergänge, Wiederholungen und Niveau. teaching (didaktische Qualität): Sind Schlüsselbegriffe, Überschneidungen und Vergleiche verständlich? Prüfe pro Wort Bedeutung und beide Beispiele auf einfaches Deutsch, richtige Verbformen und unbelegte Behauptungen. Nenne in issues für jeden Fehler Bereich, Textstelle und Grund auf Deutsch. Sonst leere Liste.",
 			}),
 		);
 		return {

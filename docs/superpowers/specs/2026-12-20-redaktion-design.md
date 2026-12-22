@@ -112,3 +112,11 @@ The desk presents separate counts for source fidelity, language and teaching qua
 ### Feedback cycle
 
 Keep original drafts and review notes private. Derive a general rule from a recurring problem, write a regression test with fictional material, then change the prompt or diagnostic. Compare a new edition with the same IDs and levels. Read both versions and the vocabulary aloud before deciding whether the change helped. Capture false positives and exceptions in the next review. Never copy free-form notes into prompts or public tests.
+
+### V8.1 comparison and evidence review
+
+Preserve both groups, the measure and the direction of each comparison. Test a reversed ranking where the branch with more stock has fewer loans. A contrast marker alone cannot establish the reference group. Editors can require literal wording for a specific comparison. Other comparisons still need human review.
+
+Missing core evidence blocks approval even during unsaved edits. Keep the warning visible and allow notes. Correct the source record before reviewing a new revision. Never infer a one-off event or deadline from the edition date. Keep separately dated fictional cases for the positive path.
+
+A date-selected private desk must load the requested unpublished edition or stop. Notes and decisions stay with their own edition and revision.

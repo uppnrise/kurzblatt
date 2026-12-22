@@ -10,6 +10,7 @@ import { join } from "node:path";
 import { stringify } from "yaml";
 import { z } from "zod";
 import { type Article, countWords, wordLimits } from "../../src/lib/content.ts";
+import { evidenceIssues } from "../../src/lib/fidelity.ts";
 import { problems } from "../news/editorial.ts";
 
 import { quality } from "../news/quality.ts";
@@ -53,6 +54,7 @@ export function desk(dir: string, articles: Article[], baseline?: Prior[]) {
 			quality: quality(change.text, a),
 			limits: wordLimits[a.level],
 			count: countWords(change.text),
+			sourceBlockers: evidenceIssues(a),
 			warnings: problems(change.text, a, a.terms),
 		};
 	}

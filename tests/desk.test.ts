@@ -165,3 +165,16 @@ test("comparison isolates prior notes and approval from an independently editabl
 		rmSync(path, { recursive: true, force: true });
 	}
 });
+
+import { dailyDate } from "../scripts/desk/options.ts";
+
+test("dated desks isolate editions and reject invalid or ambiguous paths", () => {
+	expect(dailyDate(["--daily=2026-12-22", "--destatis"])).toBe("2026-12-22");
+	expect(dailyDate(["--daily"])).toBeUndefined();
+	for (const args of [
+		["--daily=../x"],
+		["--daily=2026-02-29"],
+		["--daily", "--daily=2026-12-22"],
+	])
+		expect(() => dailyDate(args)).toThrow();
+});

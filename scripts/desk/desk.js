@@ -209,15 +209,23 @@ function start({ articles, source, demo, releases = null }) {
 		$("#export").hidden =
 			dirty() || a.status !== "checked" || a.warnings.length > 0;
 		$("#export").href = `/export/${a.id}/${a.version}`;
-		$("#checked").disabled = !dirty() && a.warnings.length > 0;
+		const blockers = a.sourceBlockers ?? [];
+		$("#checked").disabled =
+			blockers.length > 0 || (!dirty() && a.warnings.length > 0);
 		const n =
 			body.value.match(
 				/[\p{L}\p{M}\d]+(?:[-‑][\p{L}\p{M}\d]+|(?<=\d)[.,]\d+)*/gu,
 			)?.length ?? 0;
 		$("#count").textContent = `${n} Wörter · Ziel ${a.limits.join("–")}`;
 		$("#message").textContent = dirty() ? "Ungespeichert" : "";
-		$("#warnings").textContent =
-			body.value === a.text ? a.warnings.join(" · ") : "";
+		$("#warnings").textContent = [
+			...(body.value === a.text ? a.warnings : blockers),
+			...(blockers.length
+				? [
+						"Bitte zuerst den Quellenbeleg ergänzen. Änderungen am Text allein reichen nicht.",
+					]
+				: []),
+		].join(" · ");
 		$("#state").textContent = dirty() ? "In Bearbeitung" : labels[a.status];
 	}
 	function render() {

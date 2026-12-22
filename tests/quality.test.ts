@@ -6,7 +6,7 @@ import { loadContent } from "../src/lib/content.ts";
 const a = loadContent("tests/fixtures/demo")[0].articles[0];
 test("editorial rules preserve baselines, agency and level without leaking review notes", () => {
 	const p = draftPrompt({ ...a, ...{ note: "privat" } });
-	expect(JSON.parse(p).version).toBe(8);
+	expect(JSON.parse(p).version).toBe(8.1);
 	expect(p).toContain("Vergleichszeitraum");
 	expect(p).toContain("Perfekt");
 	expect(p).not.toContain("privat");

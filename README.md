@@ -23,7 +23,7 @@ Run `pnpm desk` to open a local review session at [127.0.0.1:4341](http://127.0.
 
 With two private draft trees, run `pnpm desk --compare` to [compare revisions](docs/publication.md#comparing-revised-drafts), review previous notes and inspect German style hints. Original decisions remain separate. The desk separates source fidelity, language and teaching quality. Required evidence checks block approval and export. Check dates, claims and examples even when all counts are zero. All publication decisions remain manual.
 
-For a new private edition, see [daily draft review](docs/publication.md#daily-draft-review). Use `pnpm desk --daily` to review the latest unpublished edition under `.review/daily/` independently of earlier exercises.
+For a new private edition, see [daily draft review](docs/publication.md#daily-draft-review). Use `pnpm desk --daily` to review the latest unpublished edition under `.review/daily/` independently of earlier exercises. Use `pnpm desk --daily=YYYY-MM-DD` for an isolated review in `.review/issues/YYYY-MM-DD/` on port 4351.
 
 ## Verify the app
 

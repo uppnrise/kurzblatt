@@ -109,3 +109,9 @@ KURZBLATT_REVIEW=1 KURZBLATT_DAILY=1 pnpm dev --host 127.0.0.1 --port 4345 --ign
 Open the [daily desk](http://127.0.0.1:4344/) to compare sources and save notes. The [daily reader](http://127.0.0.1:4345/kurzblatt/) displays the Markdown files. Desk edits stay in `.review/daily/desk/` until an editor explicitly replaces the local draft with an exported revision. Keep the matching vocabulary, then restart the preview and review again. The earlier desk and comparison desk use independent workspaces.
 
 Use a plain YYYY-MM-DD source date when the publisher gives no time. The desk marks the time as unknown. Do not invent a midnight timestamp. Only the private reader and desk accept these records. Resolve the timestamp, rights and attribution separately before using a source in production. A checked draft does not publish an edition.
+
+### Isolated daily reviews
+
+Prepare a separate private content tree under `.review/issues/YYYY-MM-DD/` with sources, news, vocabulary and editions. Run `pnpm desk --daily=YYYY-MM-DD --destatis` with that date and open http://127.0.0.1:4351/. The optional Destatis panel shows current headlines, which can differ from an older edition. Check the original links stored with each article. Keep unapproved material local and track unknown publication times as dates only. The desk never imports a headline as an approved fact.
+
+A persistent source warning still allows notes. Correct missing evidence in the private source facts and reload the desk after restarting it. A changed record starts a separate review. Check both sides of comparisons even if no warning appears.

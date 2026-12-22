@@ -1,5 +1,6 @@
 import { existsSync } from "node:fs";
 import { loadContent } from "../src/lib/content.ts";
+import { dailyDate } from "./desk/options.ts";
 import { server } from "./desk/server.ts";
 import { desk } from "./desk/store.ts";
 import { headlines } from "./news/destatis.ts";
@@ -7,13 +8,18 @@ import { research } from "./news/eurostat.ts";
 
 if (process.env.KURZBLATT_RELEASE === "1" || process.env.CI)
 	throw Error("Nur lokal");
-const daily = process.argv.includes("--daily");
+const date = dailyDate(process.argv.slice(2));
+const daily = !!date || process.argv.includes("--daily");
 if (
 	daily &&
 	(process.argv.includes("--demo") || process.argv.includes("--compare"))
 )
 	throw Error("Nur eine Ausgabe wählen.");
-const root = daily ? ".review/daily" : ".review";
+const root = date
+	? `.review/issues/${date}`
+	: daily
+		? ".review/daily"
+		: ".review";
 if (daily && !existsSync(`${root}/editions`)) throw Error("Entwurf fehlt.");
 const demo =
 	!daily &&
@@ -21,7 +27,12 @@ const demo =
 const [edition] = loadContent(demo ? "tests/fixtures/demo" : root, {
 	preview: !demo,
 });
-if (!edition || (daily && edition.publishedAt)) throw Error("Entwurf fehlt.");
+if (
+	!edition ||
+	(date && edition.date !== date) ||
+	(daily && edition.publishedAt)
+)
+	throw Error("Entwurf fehlt.");
 const compare = process.argv.includes("--compare");
 if (compare && demo) throw Error("Lokale Probeausgabe fehlt.");
 const workspace = compare
@@ -43,7 +54,7 @@ const releases = process.argv.includes("--destatis")
 			return null;
 		})
 	: null;
-const port = daily ? 4344 : compare ? 4343 : 4341;
+const port = date ? 4351 : daily ? 4344 : compare ? 4343 : 4341;
 server(workspace, source, demo, releases).listen(port, "127.0.0.1", () =>
 	console.log(`http://127.0.0.1:${port}/`),
 );

@@ -58,7 +58,16 @@ export const comprehension = [
 		"ausleihe",
 		"B1",
 		"Die Stadtbücherei in Birkenort hat 2026 insgesamt 12000 Bücher ausgeliehen. Im Vorjahr waren es 15000 Bücher, im Durchschnitt der fünf Jahre davor 10000 Bücher. 2026 waren es also 20 Prozent weniger als 2025, aber 20 Prozent mehr als im Durchschnitt dieser fünf Jahre. Jede Ausleihe zählt einzeln. Ein Buch kann daher mehrmals in der Statistik erscheinen. Verlängerungen zählen nicht. Die Zweigstelle am Bahnhof hatte mehr Bücher im Regal als die im Süden. Im Süden wurden aber mehr Bücher ausgeliehen. Die Statistik nennt keine Gründe.",
-		[{ anyOf: ["keine Gründe", "keinen Grund", "Gründe sind unbekannt"] }],
+		[
+			{
+				subject: "mehr Bücher im Regal",
+				anyOf: [
+					"am Bahnhof hatte mehr Bücher im Regal als die Zweigstelle im Süden",
+					"am Bahnhof standen mehr Bücher im Regal als in der Zweigstelle im Süden",
+				],
+			},
+			{ anyOf: ["keine Gründe", "keinen Grund", "Gründe sind unbekannt"] },
+		],
 	),
 	packet(
 		"zahlungsverkehr",
@@ -75,3 +84,17 @@ export const comprehension = [
 		],
 	),
 ];
+
+// Independent fictional dates for the positive path. Never resolve a weekday
+// against the edition date or mutate the undated negative cases.
+export const datedEvents = comprehension.slice(0, 2).map((article) => ({
+	...article,
+	id: `${article.id}-dated`,
+	facts: article.facts.map((f) => ({
+		...f,
+		statement: f.statement
+			.replace("Am Freitag", "Am 8. Januar 2027")
+			.replace("bis Donnerstag", "bis 7. Januar 2027")
+			.replace("am Samstag", "am 8. Mai 2027"),
+	})),
+}));

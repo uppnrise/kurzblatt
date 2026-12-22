@@ -71,7 +71,7 @@ test("keep the survey population with the number and preserve caveats", () => {
 	).toBeGreaterThan(0);
 	expect(
 		fidelity(
-			"Für den Unterschied nennt die Statistik keine Gründe.",
+			"Die Zweigstelle am Bahnhof hatte mehr Bücher im Regal als die Zweigstelle im Süden. Für den Unterschied nennt die Statistik keine Gründe.",
 			comprehension[3],
 		),
 	).toEqual([]);
@@ -204,4 +204,37 @@ test("topic vocabulary and scale explanations belong to teaching, not grammar", 
 	expect(q.teaching.join()).toMatch(/Lernwörter/);
 	expect(q.teaching.join()).toMatch(/Größenordnung/);
 	expect(q.language.join()).not.toMatch(/Lernwörter|Größenordnung/);
+});
+test("keep both branches in the comparison even with a contrast marker", () => {
+	const text =
+		"Die Zweigstelle am Bahnhof hatte mehr Bücher im Regal. Im Süden wurden aber mehr Bücher ausgeliehen. Die Statistik nennt keine Gründe.";
+	expect(fidelity(text, comprehension[3]).join()).toContain(
+		"Zweigstelle im Süden",
+	);
+	expect(
+		fidelity(
+			text.replace("im Regal.", "im Regal als die Zweigstelle im Süden."),
+			comprehension[3],
+		),
+	).toEqual([]);
+});
+test("editing a date in copy cannot clear a source blocker", () => {
+	const dir = mkdtempSync(join(tmpdir(), "source-"));
+	try {
+		const db = desk(dir, [
+			{ ...a, facts: comprehension[0].facts, factIds: ["f1"] },
+		]);
+		const item = db.list()[0];
+		const saved = db.save({
+			id: item.id,
+			version: item.version,
+			text: "Am 8. Januar öffnet die Sternwarte.",
+			note: "Datum prüfen",
+			status: "open",
+		});
+		expect(saved.sourceBlockers.join()).toContain("Datum");
+		expect(saved.note).toBe("Datum prüfen");
+	} finally {
+		rmSync(dir, { recursive: true, force: true });
+	}
 });

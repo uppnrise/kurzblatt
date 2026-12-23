@@ -65,3 +65,19 @@ Two supervised runs used Llama 3.3 70B FP8 fast on the same five new fictional p
 All ten initial drafts were short. The experimental harvest retry also omitted voluntary participation and the repair story dropped the official program name. Early holds skipped later calls, so the lower cost cannot establish savings for a complete edition. Across both runs 28 requests used 1,828.22 Neurons. One run per variant cannot isolate the effect of any single change.
 
 Human inspection found a vocabulary example extending an ID requirement from collection to entering the office. Another definition described harvest time where the article measured the crop. Both passed model review. The experimental bread workshop repeated one example across two terms. A local teaching hint caught the duplicate even though the model accepted it. Keep approval manual. In the next experiment, supply distinct evidence items for conditions and exceptions and check their coverage before expanding short drafts.
+
+## Structured evidence, 23 December 2026
+
+We reused the five fictional field packets with Llama 3.3 70B FP8 fast. Each packet was already written in German prose close to its target length. We manually marked three or four groups of related statements and added checks for details such as phone registration, the earlier ferry route and excluded repairs. The inputs contain no publisher text. The tests verify that rejoining the groups restores the original evidence.
+
+| Variant | Draft calls | Glossaries | Reviews | First pass to manual | Additional after retry | Neurons |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| V9.1 field baseline | 10 | 3 | 3 | 0/5 | 3/5 | 1,109.20 |
+| V9.3 structured | 7 | 4 | 4 | 3/5 | 1/5 | 1,104.32 |
+| V9.4 guided | 6 | 4 | 4 | 4/5 | 0/5 | 933.57 |
+
+Each variant ran once. Both experiments used a shorter review prompt than the baseline and retained one optional retry. V9.3 showed the writer alternative ways to express conditions. The first workshop draft strung several alternatives together and then claimed the registration method was unknown. The ferry draft invented reasons. The harvest draft repeated the previous year's quantity in the projection. The reviewer missed those last two problems.
+
+V9.4 withheld the alternative phrases from the writer and asked for several short sentences per paragraph. Average A2 sentence lengths fell from 16.8 and 20.3 words to 6.6 and 8.0. The lost property and ferry drafts reproduced the full sequence of words in their evidence packets. The harvest text moved a time reference away from its original context. The first repairs draft dropped an exclusion. The retry restored it but repeated a sentence and was held.
+
+The two new runs used 2,037.89 Neurons across 29 calls. The manual counts measure eligibility for inspection only. No stories were approved. The additional period and wording hints were developed after observing these failures and do not change the recorded outcomes. Keep V9.1 as the default. Test short factual notes without ready-made sentences on unseen events before drawing conclusions about independent writing.

@@ -144,3 +144,11 @@ Display the recipient, address and scope outside the body. Never infer contact d
 - Evaluate the same five fictional packets before and after a prompt change. Record first-draft acceptance separately from eligibility for manual inspection after vocabulary and review. Count preflight holds in the denominator. Preserve the two undated cases in the older comprehension trial.
 - When generating a new glossary, check each required surface form in the draft before requesting vocabulary. Give the writer at most one retry. If a required form is missing from the selected entries, stop before model review.
 - Flag an example repeated across entries and A2 examples longer than twelve words. These are editorial hints. Inspect whether a definition matches the intended sense and whether a usage example changes a condition in the article. Passing the checks does not establish either.
+
+### Structured evidence experiment
+
+- Keep the original field scenario and the default writer intact. Test the experimental variants only on synthetic data. An editor selects the start of each block and assigns its certainty and required phrases. Rejoining the blocks must reproduce the input verbatim.
+- Keep a time or exception with its subject. Preserve the difference between confirmed trials and future proposals. Validate all required blocks before calling the writer and check anchor phrases before spending on vocabulary.
+- Compare first-pass eligibility, retry outcomes and actual usage. Inspect sentence length, distinct wording, unsupported causes, vocabulary senses and the scope of examples separately. Literal phrase checks can reject paraphrases and miss contradictory statements.
+- Show a source hint when the whole draft matches the selected evidence after ignoring punctuation, case and whitespace. This checks only full matches against the supplied facts.
+- For a quantity tied once to the previous year in the selected facts, flag repetition or loss of that time reference in the draft. The heuristic covers common German phrases and selected units. A human must resolve the comparison.

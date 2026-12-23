@@ -223,11 +223,61 @@ export function styleChecks(
 		);
 	return { sentences: parts.length, average, language, teaching };
 }
+// A repeated value may be valid. Ask the editor to verify its period.
+function previousYearHints(text: string, a: Story) {
+	const period = /\b(?:Vorjahr|(?:letzten|vergangenen) Jahr)\b/iu;
+	function measurements(value: string) {
+		const rows = new Map<string, boolean[]>();
+		for (const sentence of value.split(/[.!?]+(?:\s+|$)/u)) {
+			const amounts =
+				sentence.match(
+					/(?<![\d.,])\d+(?:[.,]\d+)*\s+(?:Tonnen|Hektar|Prozent|Euro|Kilometer|Meter)\b/gu,
+				) ?? [];
+			for (const amount of amounts) {
+				const key = amount.replace(/\s+/gu, " ");
+				const matches = rows.get(key) ?? [];
+				matches.push(period.test(sentence));
+				rows.set(key, matches);
+			}
+		}
+		return rows;
+	}
+	const source = measurements(
+		a.facts
+			.filter((f) => a.factIds.includes(f.id))
+			.map((f) => f.statement)
+			.join("\n"),
+	);
+	const tips: string[] = [];
+	for (const [amount, uses] of measurements(text)) {
+		const evidence = source.get(amount);
+		if (evidence?.length === 1 && evidence[0] && (uses.length > 1 || !uses[0]))
+			tips.push(
+				`Zeitbezug prüfen · ${amount} steht in der Quelle beim Vorjahr. Passt der Zeitraum an jeder Stelle?`,
+			);
+	}
+	return tips;
+}
 export function checks(text: string, a: Story, terms: Word[]) {
 	const style = styleChecks(text, a, terms);
 	const vocabulary = vocabularyChecks(a.level, terms);
 	const { language } = style;
-	const source = fidelity(text, a);
+	const source = [...fidelity(text, a), ...previousYearHints(text, a)];
+	const wording = (value: string) =>
+		value
+			.normalize("NFC")
+			.toLowerCase()
+			.match(/[\p{L}\p{N}]+/gu)
+			?.join(" ");
+	const packet = a.facts
+		.filter((f) => a.factIds.includes(f.id))
+		.map((f) => f.statement)
+		.join(" ");
+	const original = wording(packet);
+	if (original && original === wording(text))
+		source.push(
+			"Wortlaut entspricht vollständig den ausgewählten Belegen. Eigenständige Formulierung prüfen.",
+		);
 	if (text.includes("?"))
 		language.push(
 			"Rhetorische Frage prüfen. Die Aussage möglichst direkt formulieren.",

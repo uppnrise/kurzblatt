@@ -15,7 +15,7 @@ import { checks, problems } from "./quality.ts";
 export { problems };
 
 type Story = Pick<Article, "level" | "id" | "facts" | "factIds"> &
-	Partial<Pick<Article, "title">>;
+	Partial<Pick<Article, "title">> & { structured?: boolean; guided?: boolean };
 type RequiredWord = { surface: string; occurrence: number };
 export const promptVersion = 9.1;
 const fidelityRules =
@@ -60,6 +60,32 @@ export function draftPrompt(
 	revision?: Revision,
 ) {
 	const [min, max] = wordLimits[a.level];
+	if (a.structured) {
+		return JSON.stringify({
+			version: a.guided ? 9.4 : 9.3,
+			task: "draft",
+			id: a.id,
+			level: a.level,
+			style: style[a.level],
+			format: `Schreibe eine deutsche Meldung mit ${min} bis ${max} Wörtern. Gib nur den Text aus. Jeder Faktenblock ergibt einen Absatz. Gib alle Angaben jedes Blocks in eigenen Worten wieder. Beginne mit der Nachricht. Trenne Absätze durch eine Leerzeile. Keine Überschrift, Blocknummern oder Schlussbilanz.`,
+			facts: a.guided
+				? evidence(a).map(({ constraints: _, ...fact }) => fact)
+				: evidence(a),
+			aufgabe: a.guided
+				? "Schreibe pro Absatz mehrere kurze Sätze. Setze zwischen selbstständigen Aussagen einen Punkt. Ordne die Angaben für den Leser neu. Erhalte Termine, Zahlen, Einheiten, Einschränkungen, Beispiele und Ausnahmen. Nenne nur ausdrücklich belegte Unsicherheiten. Pläne bleiben Pläne, Hochrechnungen bleiben Schätzungen. Keine Vermutungen oder Ergänzungen. Verwende learningWords und officialNames wörtlich. Prüfe jede Angabe vor der Ausgabe."
+				: "Gehe Block für Block vor. Erhalte Termine, Zahlen, Einheiten, Einschränkungen, Beispiele und Ausnahmen. Nenne ausdrücklich, was noch offen ist. Pläne bleiben Pläne, Hochrechnungen bleiben Schätzungen. Keine Vermutungen oder Ergänzungen. Verknüpfe nur Aussagen, die zusammengehören. Verwende learningWords und officialNames wörtlich. Für jede Regel in constraints verwende eine Formulierung aus anyOf und nenne subject, falls vorhanden, im selben Satz. Prüfe vor der Ausgabe, ob jeder Block vollständig ist.",
+			terms: terms?.map(({ surface, occurrence }) => ({ surface, occurrence })),
+			feedback: a.guided
+				? feedback?.map((note) =>
+						note.replace(
+							/^(Beleg [^ ]+) · .*$/u,
+							"$1 vollständig und genau wiedergeben.",
+						),
+					)
+				: feedback,
+			revision,
+		});
+	}
 	return JSON.stringify({
 		version: promptVersion,
 		task: "draft",
@@ -235,7 +261,9 @@ export async function trial(
 				sprache: report.language,
 				level: a.level,
 				style: style[a.level],
-				quellentreue: fidelityRules,
+				quellentreue: a.structured
+					? "Prüfe alle Blöcke einschließlich Bedingungen, Ausnahmen und Beispielen. Prüfe jede Worterklärung im Satzkontext."
+					: fidelityRules,
 				clarity,
 				facts: evidence(a),
 				text,

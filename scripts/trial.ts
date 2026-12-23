@@ -15,6 +15,7 @@ import {
 } from "./news/comprehension.ts";
 import { allocation, type Scenario, trial } from "./news/editorial.ts";
 import { workers } from "./news/model.ts";
+import { structuredTrial } from "./news/structured.ts";
 
 // Synthetic supporting details only. Never read a production or review edition.
 const details: Record<string, string> = {
@@ -36,10 +37,20 @@ const models = {
 const [, , size, mode] = process.argv;
 if (
 	(size !== "large" && size !== "small") ||
-	!["empty", "reuse", "repair", "comprehension", "field"].includes(mode) ||
+	![
+		"empty",
+		"reuse",
+		"repair",
+		"comprehension",
+		"field",
+		"structured",
+		"guided",
+	].includes(mode) ||
 	process.env.CI
 )
-	throw Error("trial large|small empty|reuse|repair|comprehension|field");
+	throw Error(
+		"trial large|small empty|reuse|repair|comprehension|field|structured|guided",
+	);
 const model = models[size];
 const day = process.env.TRIAL_UTC || "";
 const remaining = process.env.TRIAL_REMAINING || "";
@@ -71,12 +82,15 @@ const file = `${dir}/${run}-${size}-${mode}.jsonl`;
 const record = (event: object) =>
 	appendFileSync(file, `${JSON.stringify(event)}\n`, { mode: 0o600 });
 const initial = spent;
-const packets =
-	mode === "field"
-		? fieldTrial
-		: mode === "comprehension"
-			? comprehension
-			: undefined;
+const variants = {
+	comprehension,
+	field: fieldTrial,
+	structured: structuredTrial,
+	guided: structuredTrial.map((a) => ({ ...a, guided: true })),
+};
+const packets = Object.hasOwn(variants, mode)
+	? variants[mode as keyof typeof variants]
+	: undefined;
 const stories = packets ?? loadContent("tests/fixtures/demo")[0].articles;
 const outcomes: TrialOutcome[] = [];
 for (const [index, a] of stories.entries()) {

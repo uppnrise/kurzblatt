@@ -15,7 +15,12 @@ import { checks, problems } from "./quality.ts";
 export { problems };
 
 type Story = Pick<Article, "level" | "id" | "facts" | "factIds"> &
-	Partial<Pick<Article, "title">> & { structured?: boolean; guided?: boolean };
+	Partial<Pick<Article, "title">> & {
+		structured?: boolean;
+		guided?: boolean;
+		notes?: Record<string, string[]>;
+		anchored?: boolean;
+	};
 type RequiredWord = { surface: string; occurrence: number };
 export const promptVersion = 9.1;
 const fidelityRules =
@@ -53,6 +58,12 @@ function evidence(a: Story) {
 		);
 }
 type Revision = { entwurf: string; fehlendeWörter: number; aufgabe: string };
+const structuredInstructions = {
+	9.6: "Beginne mit Ort und Nachricht. Nenne Ort, learningWords und officialNames wörtlich. Bilde zu jedem Stichpunkt einen eigenen Satz. Verwende kurze aktive Sätze mit Punkt. Übernimm Datum und Uhrzeit, Anmeldung und Frist zusammen. Behalte jede Zahl mit Einheit und Zeitraum. Nenne alle Beispiele, Bedingungen und Ausnahmen. Beschreibe frühere Versuche mit dem damaligen Verkehrsmittel und der damaligen Zielgruppe. Bewahre Pläne und Schätzungen. Keine erfundenen Gründe, Wiederholungen oder Schlussbilanz.",
+	9.5: "Formuliere aus den Stichpunkten vollständige, kurze Sätze. Jeder Punkt enthält wichtige Angaben. Verbinde die Sätze zu einem zusammenhängenden Bericht. Setze zwischen selbstständigen Aussagen einen Punkt. Behalte jede Zahl mit Einheit, Zeitraum und Bezugsgruppe bei. Unterscheide Pläne, Schätzungen und Ergebnisse. Bewahre Bedingungen und Ausnahmen. Ergänze keine Gründe, Zwecke oder Vermutungen. Verwende learningWords und officialNames wörtlich. Wiederhole keine Aussage.",
+	9.4: "Schreibe pro Absatz mehrere kurze Sätze. Setze zwischen selbstständigen Aussagen einen Punkt. Ordne die Angaben für den Leser neu. Erhalte Termine, Zahlen, Einheiten, Einschränkungen, Beispiele und Ausnahmen. Nenne nur ausdrücklich belegte Unsicherheiten. Pläne bleiben Pläne, Hochrechnungen bleiben Schätzungen. Keine Vermutungen oder Ergänzungen. Verwende learningWords und officialNames wörtlich. Prüfe jede Angabe vor der Ausgabe.",
+	9.3: "Gehe Block für Block vor. Erhalte Termine, Zahlen, Einheiten, Einschränkungen, Beispiele und Ausnahmen. Nenne ausdrücklich, was noch offen ist. Pläne bleiben Pläne, Hochrechnungen bleiben Schätzungen. Keine Vermutungen oder Ergänzungen. Verknüpfe nur Aussagen, die zusammengehören. Verwende learningWords und officialNames wörtlich. Für jede Regel in constraints verwende eine Formulierung aus anyOf und nenne subject, falls vorhanden, im selben Satz. Prüfe vor der Ausgabe, ob jeder Block vollständig ist.",
+};
 export function draftPrompt(
 	a: Story,
 	terms?: RequiredWord[],
@@ -61,19 +72,30 @@ export function draftPrompt(
 ) {
 	const [min, max] = wordLimits[a.level];
 	if (a.structured) {
+		const version = a.anchored ? 9.6 : a.notes ? 9.5 : a.guided ? 9.4 : 9.3;
 		return JSON.stringify({
-			version: a.guided ? 9.4 : 9.3,
+			version,
 			task: "draft",
 			id: a.id,
 			level: a.level,
 			style: style[a.level],
-			format: `Schreibe eine deutsche Meldung mit ${min} bis ${max} Wörtern. Gib nur den Text aus. Jeder Faktenblock ergibt einen Absatz. Gib alle Angaben jedes Blocks in eigenen Worten wieder. Beginne mit der Nachricht. Trenne Absätze durch eine Leerzeile. Keine Überschrift, Blocknummern oder Schlussbilanz.`,
-			facts: a.guided
-				? evidence(a).map(({ constraints: _, ...fact }) => fact)
-				: evidence(a),
-			aufgabe: a.guided
-				? "Schreibe pro Absatz mehrere kurze Sätze. Setze zwischen selbstständigen Aussagen einen Punkt. Ordne die Angaben für den Leser neu. Erhalte Termine, Zahlen, Einheiten, Einschränkungen, Beispiele und Ausnahmen. Nenne nur ausdrücklich belegte Unsicherheiten. Pläne bleiben Pläne, Hochrechnungen bleiben Schätzungen. Keine Vermutungen oder Ergänzungen. Verwende learningWords und officialNames wörtlich. Prüfe jede Angabe vor der Ausgabe."
-				: "Gehe Block für Block vor. Erhalte Termine, Zahlen, Einheiten, Einschränkungen, Beispiele und Ausnahmen. Nenne ausdrücklich, was noch offen ist. Pläne bleiben Pläne, Hochrechnungen bleiben Schätzungen. Keine Vermutungen oder Ergänzungen. Verknüpfe nur Aussagen, die zusammengehören. Verwende learningWords und officialNames wörtlich. Für jede Regel in constraints verwende eine Formulierung aus anyOf und nenne subject, falls vorhanden, im selben Satz. Prüfe vor der Ausgabe, ob jeder Block vollständig ist.",
+			format: a.anchored
+				? `Schreibe eine deutsche Meldung mit ${min} bis ${max} Wörtern. Nur Fließtext ohne Titel. Ziel sind ${{ A2: 9, B1: 10, B2: 11 }[a.level]} kurze Sätze in drei Absätzen. Trenne Absätze durch eine Leerzeile.`
+				: `Schreibe eine deutsche Meldung mit ${min} bis ${max} Wörtern. Gib nur den Text aus. Jeder Faktenblock ergibt einen Absatz. Gib alle Angaben jedes Blocks in eigenen Worten wieder. Beginne mit der Nachricht. Trenne Absätze durch eine Leerzeile. Keine Überschrift, Blocknummern oder Schlussbilanz.`,
+			facts: a.notes
+				? evidence(a).map(
+						({ id, certainty, officialNames, learningWords }) => ({
+							id,
+							certainty,
+							officialNames,
+							learningWords,
+							notizen: a.notes?.[id],
+						}),
+					)
+				: a.guided
+					? evidence(a).map(({ constraints: _, ...fact }) => fact)
+					: evidence(a),
+			aufgabe: structuredInstructions[version],
 			terms: terms?.map(({ surface, occurrence }) => ({ surface, occurrence })),
 			feedback: a.guided
 				? feedback?.map((note) =>
@@ -190,6 +212,13 @@ export async function trial(
 	ask: (prompt: string) => Promise<string>,
 ) {
 	const blocked = evidenceIssues(a);
+	if (
+		a.notes &&
+		a.factIds.some(
+			(id) => !a.notes?.[id]?.length || a.notes[id].some((s) => !s.trim()),
+		)
+	)
+		blocked.push("Notizen für ausgewählte Belege fehlen.");
 	const required = learningWords(a);
 	if (required.length > 5)
 		blocked.push("Höchstens fünf Pflichtwörter im Modellversuch.");

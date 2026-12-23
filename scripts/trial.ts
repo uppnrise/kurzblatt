@@ -15,6 +15,7 @@ import {
 } from "./news/comprehension.ts";
 import { allocation, type Scenario, trial } from "./news/editorial.ts";
 import { workers } from "./news/model.ts";
+import { anchoredTrial, notesTrial, wordOverlap } from "./news/notes.ts";
 import { structuredTrial } from "./news/structured.ts";
 
 // Synthetic supporting details only. Never read a production or review edition.
@@ -45,11 +46,13 @@ if (
 		"field",
 		"structured",
 		"guided",
+		"notes",
+		"anchored",
 	].includes(mode) ||
 	process.env.CI
 )
 	throw Error(
-		"trial large|small empty|reuse|repair|comprehension|field|structured|guided",
+		"trial large|small empty|reuse|repair|comprehension|field|structured|guided|notes|anchored",
 	);
 const model = models[size];
 const day = process.env.TRIAL_UTC || "";
@@ -83,6 +86,8 @@ const record = (event: object) =>
 	appendFileSync(file, `${JSON.stringify(event)}\n`, { mode: 0o600 });
 const initial = spent;
 const variants = {
+	notes: notesTrial,
+	anchored: anchoredTrial,
 	comprehension,
 	field: fieldTrial,
 	structured: structuredTrial,
@@ -120,7 +125,12 @@ for (const [index, a] of stories.entries()) {
 		const start = Date.now();
 		const response = await provider(prompt, task);
 		const { neurons } = response;
-		record({ ...event, prompt, response, ms: Date.now() - start });
+		const ms = Date.now() - start;
+		const overlap =
+			task === "draft"
+				? wordOverlap(JSON.parse(response.raw).text, a)
+				: undefined;
+		record({ ...event, prompt, response, ms, overlap });
 		if (neurons === undefined || neurons > reserve) throw Error("Verbrauch");
 		log({ ...event, delta: neurons - reserve, neurons });
 		spent += neurons;

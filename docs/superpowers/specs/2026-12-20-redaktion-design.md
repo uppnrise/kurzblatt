@@ -152,3 +152,9 @@ Display the recipient, address and scope outside the body. Never infer contact d
 - Compare first-pass eligibility, retry outcomes and actual usage. Inspect sentence length, distinct wording, unsupported causes, vocabulary senses and the scope of examples separately. Literal phrase checks can reject paraphrases and miss contradictory statements.
 - Show a source hint when the whole draft matches the selected evidence after ignoring punctuation, case and whitespace. This checks only full matches against the supplied facts.
 - For a quantity tied once to the previous year in the selected facts, flag repetition or loss of that time reference in the draft. The heuristic covers common German phrases and selected units. A human must resolve the comparison.
+
+### Notes experiment
+
+- Keep synthetic writing notes separate from desk comments. Associate each group with its evidence ID. Preserve dates, figures, names and uncertainty. Stop before a provider call if a selected group has no notes.
+- Give the writer only selected notes and their metadata. Run the existing checks and reviewer against the full selected evidence. Keep the one-retry limit and the manual publication gate.
+- Measure shared sequences of eight words across the final draft of every story, including holds. Count a draft position once even if the sequence occurs repeatedly in the evidence. Report the total number of positions alongside matches. A low rate says nothing about factual completeness.

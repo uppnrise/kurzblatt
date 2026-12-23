@@ -81,3 +81,21 @@ Each variant ran once. Both experiments used a shorter review prompt than the ba
 V9.4 withheld the alternative phrases from the writer and asked for several short sentences per paragraph. Average A2 sentence lengths fell from 16.8 and 20.3 words to 6.6 and 8.0. The lost property and ferry drafts reproduced the full sequence of words in their evidence packets. The harvest text moved a time reference away from its original context. The first repairs draft dropped an exclusion. The retry restored it but repeated a sentence and was held.
 
 The two new runs used 2,037.89 Neurons across 29 calls. The manual counts measure eligibility for inspection only. No stories were approved. The additional period and wording hints were developed after observing these failures and do not change the recorded outcomes. Keep V9.1 as the default. Test short factual notes without ready-made sentences on unseen events before drawing conclusions about independent writing.
+
+## Short writing notes, 23 December 2026
+
+We prepared German notes by hand for the same five fictional packets. This tests writing from notes. It does not evaluate automated extraction. The full evidence remained available for local checks and model review. No private desk notes or publisher material went to the provider.
+
+| Variant | Drafts | Glossaries | Reviews | First pass to manual | Additional after retry | Neurons | Matching eight-word sequences |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| V9.4 guided baseline | 6 | 4 | 4 | 4/5 | 0/5 | 933.57 | 339/431 (78.7%) |
+| V9.5 notes | 9 | 1 | 1 | 1/5 | 0/5 | 615.55 | 19/383 (5.0%) |
+| V9.6 anchored | 10 | 2 | 2 | 0/5 | 2/5 | 783.43 | 8/364 (2.2%) |
+
+We replayed the last draft of every story locally, including held drafts. After normalizing case and ignoring punctuation, we counted consecutive eight-word sequences that also appeared in the original evidence. Each draft position counted once. The figures pool all five stories. Different draft lengths and early holds affect the comparison.
+
+The notes reduced shared wording, but V9.5 missed the lost property office’s location. Its accepted ferry draft changed a previous pedestrian boat trial into a ferry trial. Some holds came from valid German inflections that the checks did not recognize.
+
+V9.6 required place names and a pedestrian boat in the trial, allowed selected grammatical alternatives and requested short sentences. It held the ferry story and caught an ID requirement incorrectly applied to inquiries. The workshop retry dropped the baker and the take-home loaf. The harvest retry added an unsupported evaluation. Both passed model review. Neither was approved.
+
+These two runs consumed 1,398.98 Neurons. Each variant ran once. Keep the default writer unchanged. A future test should check the individual claims behind each sentence, especially who must do what and which facts disappeared on retry.

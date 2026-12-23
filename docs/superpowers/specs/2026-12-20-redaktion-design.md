@@ -138,3 +138,9 @@ Display the recipient, address and scope outside the body. Never infer contact d
 - Store a dictionary reference separately from the news source. Display its publisher and HTTPS link in the word dialog and the desk. A dictionary reference supports the meaning only.
 - Export selected contacts as a readable final Markdown section derived from the structured facts. A matching section is excluded from word counts and term offsets. Reject a conflicting section. Legacy documents without a visible section remain readable.
 - Separate a dated, exact-document reuse assessment from approval to run the automated pipeline. An expired assessment, changed credit, different document, missing permission or altered disclosure invalidates the indicator. No desk indicator publishes an article.
+
+### Supervised trial and teaching checks
+
+- Evaluate the same five fictional packets before and after a prompt change. Record first-draft acceptance separately from eligibility for manual inspection after vocabulary and review. Count preflight holds in the denominator. Preserve the two undated cases in the older comprehension trial.
+- When generating a new glossary, check each required surface form in the draft before requesting vocabulary. Give the writer at most one retry. If a required form is missing from the selected entries, stop before model review.
+- Flag an example repeated across entries and A2 examples longer than twelve words. These are editorial hints. Inspect whether a definition matches the intended sense and whether a usage example changes a condition in the article. Passing the checks does not establish either.

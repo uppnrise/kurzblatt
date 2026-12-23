@@ -50,6 +50,7 @@ type Word = Pick<
 export function vocabularyChecks(level: Story["level"], entries: Word[]) {
 	const tips: string[] = [];
 	const errors: string[] = [];
+	const seenExamples = new Map<string, string>();
 	for (const { surface, definition, examples } of entries) {
 		const all = [definition, ...examples];
 		if (
@@ -73,6 +74,15 @@ export function vocabularyChecks(level: Story["level"], entries: Word[]) {
 			tips.push(`${surface} · Für A2 mit vertrauten Wörtern erklären.`);
 		for (const [i, sentence] of examples.entries()) {
 			const label = `${surface} · Beispiel ${i + 1}`;
+			const key = sentence.normalize("NFC").trim().replace(/\s+/gu, " ");
+			const first = seenExamples.get(key);
+			if (first)
+				tips.push(
+					`${label} · Derselbe Satz steht schon bei „${first}“. Ein anderes Beispiel wählen.`,
+				);
+			else seenExamples.set(key, surface);
+			if (level === "A2" && countWords(sentence) > 12)
+				tips.push(`${label} · Für A2 kürzen. Mehr als zwölf Wörter.`);
 			if (
 				/\b(?:muss|müssen|soll|sollen|kann|können|darf|dürfen)\b[^.!?]*?\p{L}+ieren\s+werden\b/iu.test(
 					sentence,

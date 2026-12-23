@@ -5,7 +5,11 @@ import {
 	termOccurrence,
 	wordLimits,
 } from "../../src/lib/content.ts";
-import { evidenceIssues, learningWords } from "../../src/lib/fidelity.ts";
+import {
+	evidenceIssues,
+	learningWords,
+	wordIssues,
+} from "../../src/lib/fidelity.ts";
 import { checks, problems } from "./quality.ts";
 
 export { problems };
@@ -160,7 +164,8 @@ export async function trial(
 	ask: (prompt: string) => Promise<string>,
 ) {
 	const blocked = evidenceIssues(a);
-	if (learningWords(a).length > 5)
+	const required = learningWords(a);
+	if (required.length > 5)
 		blocked.push("Höchstens fünf Pflichtwörter im Modellversuch.");
 	if (blocked.length) return { status: "held", feedback: blocked };
 	const terms = scenario === "reuse" ? a.terms : undefined;
@@ -175,6 +180,11 @@ export async function trial(
 				: typeof text === "string" && Object.keys(decode(raw)).length === 1
 					? problems(text, a, terms)
 					: ["JSON-Format"];
+		if (!terms && typeof text === "string") {
+			for (const surface of required)
+				if (!termOccurrence(text, { surface, occurrence: 1 }))
+					feedback.push(`Lernwort fehlt · ${surface}`);
+		}
 		if (feedback.length) {
 			if (
 				!attempt &&
@@ -205,15 +215,17 @@ export async function trial(
 			: await ask(
 					JSON.stringify({
 						task: "words",
-						pflicht: learningWords(a),
+						pflicht: required,
 						level: a.level,
 						text,
 						format:
 							"Kopiere für surface sieben verschiedene nützliche Wörter buchstabengetreu aus dem Text. Bewahre Großschreibung und Endungen. Steht dort „spielt“, ist nur „spielt“ zulässig, nie „spielen“. Beginne mit allen Wörtern aus pflicht, zentralen Titelbegriffen, Maßeinheiten und Fachwörtern. Beachte Singular und Plural der Wortform. Keine Eigennamen. Bevorzuge schwierige Schlüsselbegriffe und wiederverwendbare Verben und Wendungen. Erkläre Fachwörter ohne weitere unklare Fachwörter. Vermeide auf B1 und B2 allgemeine Wörter wie Jahr oder Prozent, wenn lehrreichere Wörter vorkommen. Gib für jedes Wort die exakte Wortform aus dem Text (surface), eine einfache deutsche Erklärung der Bedeutung im Satz (definition) und zwei verschiedene vollständige deutsche Beispielsätze (examples) an. Verwende das Wort in beiden Beispielen, einmal im passenden Themenbereich, einmal im Alltag. Nur Deutsch. Die Erklärung soll leichter sein als das Lernwort. Auf A2 genügen kurze Sätze mit vertrauten Wörtern. Nutze natürliche Alltagssituationen ohne Statistiken, erfundene Tatsachen oder Zahlen. Prüfe Passiv und Partizip. Keine neuen Aussagen über die Meldung. JSON mit entries.",
 					}),
 				);
-		const entries = glossary(notes, text, learningWords(a));
+		const entries = glossary(notes, text, required);
 		if (!entries) return { status: "held", feedback: ["Wortschatz"] };
+		const missingWords = wordIssues(a, entries);
+		if (missingWords.length) return { status: "held", feedback: missingWords };
 		const report = checks(text, a, entries);
 		const check = await ask(
 			JSON.stringify({

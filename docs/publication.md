@@ -61,11 +61,14 @@ node --env-file=.env.local scripts/trial.ts small empty
 node --env-file=.env.local scripts/trial.ts large reuse
 node --env-file=.env.local scripts/trial.ts large repair
 node --env-file=.env.local scripts/trial.ts large comprehension
+node --env-file=.env.local scripts/trial.ts large field
 ```
 
-These commands make real requests. The two sizes select Llama 3.3 70B FP8 fast and Llama 3.1 8B Instruct. Both sizes support the same scenarios. The comprehension case uses a separate fictional edition about event conditions, personal limits, percentage points, changing baselines and overlapping classifications. It generates vocabulary after the prose. Two comprehension packets intentionally lack calendar dates. V8 holds these before the first provider call. The other scenarios use the original five packets. The empty case generates new vocabulary. Reuse requires the existing word forms. Repair discards the first article response as a simulated format failure and permits a single rewrite. A failed stage can prevent later calls, so compare counts alongside costs.
+These commands make real requests. The two sizes select Llama 3.3 70B FP8 fast and Llama 3.1 8B Instruct. Both sizes support the same scenarios. The comprehension case uses a separate fictional edition about event conditions, personal limits, percentage points, changing baselines and overlapping classifications. It generates vocabulary after the prose. Two comprehension packets intentionally lack calendar dates. V8 holds these before the first provider call. The field case uses five new fictional packets with explicit dates and mandatory learning words. The other scenarios use the original five packets. The empty case generates new vocabulary. Reuse requires the existing word forms. Repair discards the first article response as a simulated format failure and permits a single rewrite. A failed stage can prevent later calls, so compare counts alongside costs.
 
 The runner limits prompts to 6,500 bytes and outputs to 900 tokens. For the two selected models, 450 Neurons per call allows for 9,000 input tokens including wrappers and schema at 26,668 Neurons per million and 900 output tokens at 204,805 per million, rounded up. Recheck this assumption before changing prompts or rates. The daily ledger reserves the ceiling before sending and settles measured usage afterward. It refuses to spend over 80% of the starting balance. Errors leave a lock. Verify no active process and reconcile the dashboard with outstanding reservations before removing a stale lock. Retain the ledger throughout the day. This local guard cannot see usage in other checkouts or applications.
+
+The summary counts stories that reached vocabulary or review on their first draft, then separates those ready for manual inspection by draft attempt. A story may pass the draft checks and still be held at a later stage. No counter measures publication approval.
 
 Inspect ignored `.review/trials/` JSONL files for requests, response text, timing, tokens, Neurons and decisions. Keep them private. Only share aggregate results. No trial updates the dictionary, article archive or deployment.
 

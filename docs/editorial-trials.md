@@ -44,3 +44,24 @@ The five runs consumed 3,817.06 Neurons in 69 calls, rounded after summing the u
 - Two valid forms triggered numerical holds. The checker now reads a shared percentage unit in a range and recognizes the German word for one thousand before billions. These checks cannot verify which period a value describes.
 - In the fourth run four vocabulary sets failed the exact-match check. A derivative or infinitive can have a different surface form. The last run offered up to seven candidates in teaching order. All five stories supplied five usable matches, with definitions and two examples still subject to editorial review.
 - The final reviewer held the plant story, which added a purpose for the small pots. It cleared the payments story despite a definition that left out single-person households. The rent example also failed to name the two overlapping categories clearly. Require a human to check definitions, exceptions, and the denominator for each percentage. Retain manual publication.
+
+## Field trial, 23 December 2026
+
+Two supervised runs used Llama 3.3 70B FP8 fast on the same five new fictional packets before any human edits. All five packets passed preflight. The second run requested three similarly sized paragraphs, a common length target across instructions for each level and additions based on missing facts. It also asked for shorter, distinct vocabulary examples. We retained the V9.1 prompt after the comparison.
+
+| Prompt | Drafts | Glossaries | Reviews | Input tokens | Output tokens | Seconds | Neurons | First pass to manual | After retry to manual |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| V9.1 | 10 | 3 | 3 | 19913 | 2823 | 72.37 | 1109.20 | 0/5 | 3/5 |
+| Experimental V9.2 | 10 | 1 | 1 | 15642 | 1474 | 32.76 | 719.02 | 0/5 | 1/5 |
+
+| Packet | Level | V9.1 words, first → retry | Experimental words, first → retry |
+| --- | --- | ---: | ---: |
+| Lost property | A2 | 25 → 67 | 41 → 54 |
+| Bread workshop | A2 | 47 → 72 | 56 → 72 |
+| Ferry proposal | B1 | 62 → 79 | 74 → 60 |
+| Harvest estimate | B1 | 62 → 93 | 43 → 42 |
+| Repair statistics | B2 | 109 → 106 | 79 → 84 |
+
+All ten initial drafts were short. The experimental harvest retry also omitted voluntary participation and the repair story dropped the official program name. Early holds skipped later calls, so the lower cost cannot establish savings for a complete edition. Across both runs 28 requests used 1,828.22 Neurons. One run per variant cannot isolate the effect of any single change.
+
+Human inspection found a vocabulary example extending an ID requirement from collection to entering the office. Another definition described harvest time where the article measured the crop. Both passed model review. The experimental bread workshop repeated one example across two terms. A local teaching hint caught the duplicate even though the model accepted it. Keep approval manual. In the next experiment, supply distinct evidence items for conditions and exceptions and check their coverage before expanding short drafts.

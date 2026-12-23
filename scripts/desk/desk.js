@@ -83,7 +83,9 @@ function start({ articles, source, demo, releases = null }) {
 			[
 				a.rightsApproved
 					? "Quellenrechte freigegeben"
-					: "Veröffentlichungsrechte ungeklärt",
+					: a.manualReuseReviewed
+						? "Manuelle Nachnutzung geprüft · Keine automatische Freigabe"
+						: "Veröffentlichungsrechte ungeklärt",
 				a.rightsApproved,
 			],
 		])
@@ -182,6 +184,8 @@ function start({ articles, source, demo, releases = null }) {
 				add(panel, "p", t.definition);
 				for (const example of t.examples) add(panel, "p", example);
 				add(panel, "small", t.forms);
+				if (t.reference)
+					link(`Wortquelle · ${t.reference.publisher}`, t.reference.url);
 			}
 			return;
 		}

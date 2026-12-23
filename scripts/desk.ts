@@ -16,8 +16,11 @@ if (
 		(!date && process.argv.includes("--compare")))
 )
 	throw Error("Nur eine Ausgabe wählen.");
+const v91 = process.argv.includes("--v9.1");
+if (v91 && (!date || !process.argv.includes("--compare")))
+	throw Error("V9.1 benötigt --daily=JJJJ-MM-TT und --compare.");
 const root = date
-	? `.review/issues/${date}`
+	? `.review/issues/${date}${v91 ? "/v9" : ""}`
 	: daily
 		? ".review/daily"
 		: ".review";
@@ -36,7 +39,11 @@ if (
 	throw Error("Entwurf fehlt.");
 const compare = process.argv.includes("--compare");
 if (compare && demo) throw Error("Lokale Probeausgabe fehlt.");
-const revisedRoot = date ? `${root}/v9` : ".review/v2";
+const revisedRoot = v91
+	? `.review/issues/${date}/v9.1`
+	: date
+		? `${root}/v9`
+		: ".review/v2";
 const revised = compare
 	? loadContent(revisedRoot, { preview: true })[0]
 	: undefined;
@@ -70,8 +77,17 @@ const releases = process.argv.includes("--destatis")
 			return null;
 		})
 	: null;
-const port =
-	date && compare ? 4353 : date ? 4351 : daily ? 4344 : compare ? 4343 : 4341;
+const port = v91
+	? 4355
+	: date && compare
+		? 4353
+		: date
+			? 4351
+			: daily
+				? 4344
+				: compare
+					? 4343
+					: 4341;
 server(workspace, source, demo, releases).listen(port, "127.0.0.1", () =>
 	console.log(`http://127.0.0.1:${port}/`),
 );

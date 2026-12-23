@@ -71,6 +71,14 @@ function openWord(term: Term, button: HTMLElement) {
 	el("lemma").textContent = term.lemma;
 	el("forms").textContent = term.partOfSpeech + " · " + term.forms;
 	el("meaning").textContent = term.definition;
+	const reference = el("word-reference") as HTMLAnchorElement;
+	reference.hidden = !term.reference;
+	reference.removeAttribute("href");
+	reference.textContent = "";
+	if (term.reference) {
+		reference.href = term.reference.url;
+		reference.textContent = `Wortquelle · ${term.reference.publisher} ↗`;
+	}
 	el("examples").replaceChildren(
 		...term.examples.map((example) => {
 			const li = document.createElement("li");

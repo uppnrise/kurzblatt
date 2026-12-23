@@ -1,4 +1,9 @@
-import { slots, type Level } from "../../src/lib/content.ts";
+import {
+	type Article,
+	type Level,
+	type Source,
+	slots,
+} from "../../src/lib/content.ts";
 export function berlinDate(now: Date) {
 	return new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Berlin" }).format(
 		now,
@@ -95,6 +100,31 @@ export function allowed(
 	}
 }
 
+// This records a scoped manual reuse assessment only. Pipeline approval still uses allowed().
+export function manualReuse(
+	source: Source,
+	item: Article["sources"][number],
+	today: string,
+) {
+	const scope = source.manualReuse;
+	if (!scope || source.state !== "candidate") return false;
+	const { retrieval, adaptation, webPublication } = source.permissions;
+	return !!(
+		retrieval &&
+		adaptation &&
+		webPublication &&
+		source.sourceId === item.sourceId &&
+		source.checkedAt <= today &&
+		today <= source.reviewBy &&
+		day(source.reviewBy) - day(source.checkedAt) <= 90 &&
+		scope.url === item.url &&
+		source.allowedHosts.includes(new URL(item.url).hostname) &&
+		source.termsUrl === item.licenseUrl &&
+		scope.credit === item.attribution &&
+		item.attribution.includes(source.publisher) &&
+		scope.changes === item.changes
+	);
+}
 export function select<T extends { eventKey: string; category: string }>(
 	stories: T[],
 	published: string[],

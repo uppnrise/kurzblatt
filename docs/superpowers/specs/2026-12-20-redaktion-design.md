@@ -130,3 +130,11 @@ Selected facts can specify exact official names, acceptable headline phrases, re
 Prefer central terms, recurring units and topic-specific vocabulary. Match singular and plural to the highlighted word. Explain the headline concept in context. The desk supports five to eight terms. Model trials select five and prioritize required words. Missing mandatory terms hold the story.
 
 Display the recipient, address and scope outside the body. Never infer contact details or a release number from the URL. Flag Berlin page identifiers used as press release numbers. Never send the structured contact block or desk notes to the writing model.
+
+### V9.1 reading and reuse checks
+
+- When a release claims a first and describes a pilot, explain the chronology. Avoid inferring permanence or priority. Give examples of umbrella terms when the evidence supplies them.
+- Flag uncovered runs of at least 16 letters in A2 copy for human review. A highlighted phrase can cover an inflected word. Length is a heuristic and cannot establish CEFR level. Editors can still require shorter terms explicitly.
+- Store a dictionary reference separately from the news source. Display its publisher and HTTPS link in the word dialog and the desk. A dictionary reference supports the meaning only.
+- Export selected contacts as a readable final Markdown section derived from the structured facts. A matching section is excluded from word counts and term offsets. Reject a conflicting section. Legacy documents without a visible section remain readable.
+- Separate a dated, exact-document reuse assessment from approval to run the automated pipeline. An expired assessment, changed credit, different document, missing permission or altered disclosure invalidates the indicator. No desk indicator publishes an article.

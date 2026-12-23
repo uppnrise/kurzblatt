@@ -10,11 +10,16 @@ import { join } from "node:path";
 import { stringify } from "yaml";
 import { z } from "zod";
 import type { Source } from "../../src/lib/content.ts";
-import { type Article, countWords, wordLimits } from "../../src/lib/content.ts";
+import {
+	type Article,
+	contactMarkdown,
+	countWords,
+	wordLimits,
+} from "../../src/lib/content.ts";
 import { evidenceIssues, wordIssues } from "../../src/lib/fidelity.ts";
 import { problems } from "../news/editorial.ts";
 import { quality, vocabularyChecks } from "../news/quality.ts";
-import { allowed, berlinDate } from "../news/rules.ts";
+import { allowed, berlinDate, manualReuse } from "../news/rules.ts";
 
 const edit = z.strictObject({
 	id: z.string(),
@@ -67,6 +72,12 @@ export function desk(
 			quality: quality(change.text, a),
 			limits: wordLimits[a.level],
 			count: countWords(change.text),
+			manualReuseReviewed:
+				a.sources.length > 0 &&
+				a.sources.every((s) => {
+					const source = sources?.get(s.sourceId);
+					return !!source && manualReuse(source, s, berlinDate(new Date()));
+				}),
 			rightsApproved:
 				a.sources.length > 0 &&
 				a.sources.every((s) => {
@@ -129,6 +140,7 @@ export function desk(
 			a.level +
 			"\n\n" +
 			item.text.trim() +
+			contactMarkdown(a) +
 			"\n"
 		);
 	}

@@ -75,6 +75,7 @@ export const sourceSchema = z.strictObject({
 	sourceId: key,
 	publisher: s,
 	scope: s,
+	manualReuse: z.strictObject({ url, credit: s, changes: s }).optional(),
 	allowedHosts: z.array(z.string().regex(/^[a-z0-9.-]+$/)).min(1),
 	termsUrl: url,
 	license: s,
@@ -193,6 +194,7 @@ const base = {
 	...version,
 	senseId: key,
 	lemma: s,
+	reference: z.strictObject({ publisher: s, url }).optional(),
 	aliases: z.array(key).optional(),
 };
 const dictionary = z.discriminatedUnion("partOfSpeech", [
@@ -225,6 +227,7 @@ const dictionary = z.discriminatedUnion("partOfSpeech", [
 	}),
 ]);
 type Meaning = {
+	reference?: { publisher: string; url: string };
 	lemma: string;
 	partOfSpeech: string;
 	forms: string;
@@ -257,6 +260,14 @@ function check(
 	reason: string,
 ): asserts ok {
 	if (!ok) throw Error(`${file} · ${path} · ${reason}`);
+}
+export function contactMarkdown(a: Pick<Article, "facts" | "factIds">) {
+	const blocks = a.facts.flatMap((f) =>
+		a.factIds.includes(f.id) && f.contact
+			? [[f.contact.recipient, f.contact.email, f.contact.notice].join("\n\n")]
+			: [],
+	);
+	return blocks.length ? "\n\n## Kontakt\n\n" + blocks.join("\n\n") : "";
 }
 function sections(body: string, file: string, expected?: Level) {
 	const parts = body.split(/^## ([^\n]*)$/m);
@@ -385,6 +396,7 @@ export function loadContent(
 			check(m, file, level, "Eine Erklärung und genau zwei Beispiele angeben.");
 			entries.set(level, {
 				lemma: d.lemma,
+				...(d.reference ? { reference: d.reference } : {}),
 				forms,
 				partOfSpeech,
 				definition: m[1],
@@ -433,7 +445,10 @@ export function loadContent(
 			);
 		}
 		const { level, factIds, terms } = d;
-		const text = sections(body, file, level).get(level);
+		const contact = contactMarkdown(d);
+		const passage =
+			contact && body.endsWith(contact) ? body.slice(0, -contact.length) : body;
+		const text = sections(passage, file, level).get(level);
 		check(text, file, level, "Text fehlt.");
 		check(
 			factIds.every((id) => d.facts.some((f) => f.id === id)) &&

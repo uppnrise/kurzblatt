@@ -62,3 +62,5 @@ The [MIT license](LICENSE) covers the software. News articles, editions, source 
 ### V9 editorial review
 
 [Compare a dated revision](docs/publication.md#v9-review) with `pnpm desk --daily=YYYY-MM-DD --compare`. The desk shows automatic checks, human review and source permissions separately. Editors can require specific learning words, official names and headline wording. Verified public contact details appear outside the reading passage.
+
+[V9.1](docs/publication.md#v91-review) adds sourced vocabulary, A2 reading hints and a visible contact section in Markdown exports. Compare V9 and V9.1 with `pnpm desk --daily=YYYY-MM-DD --compare --v9.1` on port 4355.

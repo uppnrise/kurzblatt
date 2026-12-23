@@ -114,6 +114,17 @@ export function styleChecks(
 	const limit = { A2: 10, B1: 14, B2: 18 }[a.level];
 	const language: string[] = [];
 	const teaching: string[] = [];
+	if (a.level === "A2") {
+		const covered = new Set(
+			terms.flatMap((t) => t.surface.match(/\p{L}+/gu) ?? []),
+		);
+		for (const word of new Set(text.match(/\p{L}{16,}/gu) ?? [])) {
+			if (!covered.has(word))
+				teaching.push(
+					`„${word}“ prüfen. Einfacher ausdrücken oder als Lernwort erklären.`,
+				);
+		}
+	}
 	if (
 		/\n/u.test(text.trim()) &&
 		!/\n\s*\n/u.test(text.trim()) &&

@@ -121,3 +121,15 @@ A persistent source warning still allows notes. Correct missing evidence in the 
 Keep the original tree under `.review/issues/YYYY-MM-DD/`. Store a revised copy of its four content directories in the `v9/` subdirectory. Preserve IDs and levels. Leave the revision unpublished. Run `pnpm desk --daily=YYYY-MM-DD --compare` on port 4353. For a reader preview run `KURZBLATT_REVIEW=1 KURZBLATT_V9=YYYY-MM-DD pnpm dev --host 127.0.0.1 --port 4354`. The reader uses Markdown, so unsaved edits and local desk decisions stay private.
 
 For each selected fact, optionally supply `headlineAnyOf` (acceptable phrases), `learningWords` (exact surfaces), `officialNames` (literal strings) and `contact` (recipient, email, notice). Verify the address and limits of the invitation. Keep contacts outside the statement. Use `constraints` for explanations and dates that must stay with specific claims. Editors must supply these rules. An automatic pass cannot establish completeness. The rights indicator reflects recorded permissions and dates. It grants no permissions and never publishes a draft.
+
+### V9.1 review
+
+Keep the V9 baseline in `.review/issues/YYYY-MM-DD/v9/` and place revised source, edition, news and vocabulary trees alongside it in `v9.1/`. Leave IDs and levels unchanged and keep review records separate.
+
+- Run `pnpm desk --daily=YYYY-MM-DD --compare --v9.1` on port 4355.
+- Run `KURZBLATT_REVIEW=1 KURZBLATT_V91=YYYY-MM-DD pnpm dev --host 127.0.0.1 --port 4356` for the private reader.
+- Add an optional `reference` with `publisher` and `url` to a vocabulary file for independently researched definitions. The reference applies to that sense across levels.
+- Edit contact details in the selected facts. Regenerate or remove the derived final `## Kontakt` section after any change. Never include contact text in the reading passage.
+- For a candidate press release, verify the publisher, scope, exceptions and current terms. Record the exact URL, attribution and change disclosure in `manualReuse.url`, `manualReuse.credit` and `manualReuse.changes`. Check the retrieval, adaptation and web publication permissions individually. The review window must be at most 90 days. The local indicator does not grant Git storage, model processing or release approval.
+
+For [Destatis standard publications](https://www.destatis.de/DE/Service/Impressum/copyright-allgemein.html), check sole publisher rights and article-specific terms. Name Statistisches Bundesamt (Destatis) and identify adaptations. Review third-party material, joint releases and GENESIS separately. Avoid domain-wide clearance.

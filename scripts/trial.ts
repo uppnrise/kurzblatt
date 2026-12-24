@@ -7,6 +7,7 @@ import {
 	writeFileSync,
 } from "node:fs";
 import { loadContent } from "../src/lib/content.ts";
+import { claimReport, claimTrial } from "./news/claims.ts";
 import {
 	comprehension,
 	fieldTrial,
@@ -48,11 +49,12 @@ if (
 		"guided",
 		"notes",
 		"anchored",
+		"claims",
 	].includes(mode) ||
 	process.env.CI
 )
 	throw Error(
-		"trial large|small empty|reuse|repair|comprehension|field|structured|guided|notes|anchored",
+		"trial large|small empty|reuse|repair|comprehension|field|structured|guided|notes|anchored|claims",
 	);
 const model = models[size];
 const day = process.env.TRIAL_UTC || "";
@@ -88,6 +90,7 @@ const initial = spent;
 const variants = {
 	notes: notesTrial,
 	anchored: anchoredTrial,
+	claims: anchoredTrial,
 	comprehension,
 	field: fieldTrial,
 	structured: structuredTrial,
@@ -110,10 +113,10 @@ for (const [index, a] of stories.entries()) {
 			: (mode as Scenario);
 	let drafts = 0,
 		accepted = false;
-	const result = await trial(a, scenario, async (prompt) => {
+	const ask = async (prompt: string) => {
 		const { task } = JSON.parse(prompt);
-		if (task === "draft") drafts++;
-		else accepted = true;
+		if (task === "draft" || task === "sentences") drafts++;
+		if (task === "words" || task === "review") accepted = true;
 		const reserve = 450;
 		if (
 			Buffer.byteLength(prompt) > 6500 ||
@@ -135,13 +138,22 @@ for (const [index, a] of stories.entries()) {
 		log({ ...event, delta: neurons - reserve, neurons });
 		spent += neurons;
 		return response.raw;
-	});
+	};
+	const claimed =
+		mode === "claims" ? await claimTrial(anchoredTrial[index], ask) : undefined;
+	const result = claimed ?? (await trial(a, scenario, ask));
 	outcomes.push({ drafts, accepted, status: result.status });
 	record({ id: a.id, result });
+	if (claimed)
+		appendFileSync(
+			file.replace(/\.jsonl$/u, ".txt"),
+			claimReport(anchoredTrial[index], claimed),
+			{ mode: 0o600 },
+		);
 	console.log(
 		a.slug,
 		result.status,
-		result.feedback ?? result.review?.issues,
+		"review" in result ? result.review?.issues : result.feedback,
 		Math.round(spent - initial),
 	);
 }

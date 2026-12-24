@@ -62,7 +62,7 @@ export function parseDraft(raw: string, facts: Fact[]): string | null {
 
 const string = { type: "string" };
 const list = { type: "array", items: string };
-function object(properties: Record<string, unknown>) {
+function object<T extends Record<string, unknown>>(properties: T) {
 	return {
 		type: "object",
 		properties,
@@ -71,7 +71,23 @@ function object(properties: Record<string, unknown>) {
 	};
 }
 const boolean = { type: "boolean" };
+export const claimVerdicts = [
+	"OK",
+	"Fehlt",
+	"Falsch",
+	"Unbelegt",
+	"Unklar",
+] as const;
 const schemas = {
+	sentences: object({
+		sentences: { type: "array", items: object({ id: string, text: string }) },
+	}),
+	verify: object({
+		checks: {
+			type: "array",
+			items: object({ id: string, issue: { ...string, enum: claimVerdicts } }),
+		},
+	}),
 	words: object({
 		entries: {
 			type: "array",
@@ -91,6 +107,17 @@ const schemas = {
 		issues: list,
 	}),
 };
+function responseSchema(task: keyof typeof schemas, prompt: string) {
+	if (task !== "sentences" && task !== "verify") return schemas[task];
+	const key = task === "verify" ? "checks" : "sentences";
+	const count =
+		JSON.parse(prompt)[task === "verify" ? "pairs" : "claims"].length;
+	const list =
+		task === "verify"
+			? schemas.verify.properties.checks
+			: schemas.sentences.properties.sentences;
+	return object({ [key]: { ...list, minItems: count, maxItems: count } });
+}
 export type Provider = (
 	prompt: string,
 	task?: "draft" | keyof typeof schemas,
@@ -131,7 +158,10 @@ export function workers(
 					],
 					response_format:
 						task && task !== "draft"
-							? { type: "json_schema", json_schema: schemas[task] }
+							? {
+									type: "json_schema",
+									json_schema: responseSchema(task, prompt),
+								}
 							: undefined,
 					temperature: 0.2,
 					max_tokens: task ? 900 : 2048,

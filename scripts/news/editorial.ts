@@ -259,59 +259,69 @@ export async function trial(
 			}
 			continue;
 		}
-		const notes = terms
-			? JSON.stringify({
-					entries: terms.map(({ surface, definition, examples }) => ({
-						surface,
-						definition,
-						examples,
-					})),
-				})
-			: await ask(
-					JSON.stringify({
-						task: "words",
-						pflicht: required,
-						level: a.level,
-						text,
-						format:
-							"Kopiere für surface sieben verschiedene nützliche Wörter buchstabengetreu aus dem Text. Bewahre Großschreibung und Endungen. Steht dort „spielt“, ist nur „spielt“ zulässig, nie „spielen“. Beginne mit allen Wörtern aus pflicht, zentralen Titelbegriffen, Maßeinheiten und Fachwörtern. Beachte Singular und Plural der Wortform. Keine Eigennamen. Bevorzuge schwierige Schlüsselbegriffe und wiederverwendbare Verben und Wendungen. Erkläre Fachwörter ohne weitere unklare Fachwörter. Vermeide auf B1 und B2 allgemeine Wörter wie Jahr oder Prozent, wenn lehrreichere Wörter vorkommen. Gib für jedes Wort die exakte Wortform aus dem Text (surface), eine einfache deutsche Erklärung der Bedeutung im Satz (definition) und zwei verschiedene vollständige deutsche Beispielsätze (examples) an. Verwende das Wort in beiden Beispielen, einmal im passenden Themenbereich, einmal im Alltag. Nur Deutsch. Die Erklärung soll leichter sein als das Lernwort. Auf A2 genügen kurze Sätze mit vertrauten Wörtern. Nutze natürliche Alltagssituationen ohne Statistiken, erfundene Tatsachen oder Zahlen. Prüfe Passiv und Partizip. Keine neuen Aussagen über die Meldung. JSON mit entries.",
-					}),
-				);
-		const entries = glossary(notes, text, required);
-		if (!entries) return { status: "held", feedback: ["Wortschatz"] };
-		const missingWords = wordIssues(a, entries);
-		if (missingWords.length) return { status: "held", feedback: missingWords };
-		const report = checks(text, a, entries);
-		const check = await ask(
-			JSON.stringify({
-				task: "review",
-				title: a.title,
-				didaktik: report.teaching,
-				sprache: report.language,
-				level: a.level,
-				style: style[a.level],
-				quellentreue: a.structured
-					? "Prüfe alle Blöcke einschließlich Bedingungen, Ausnahmen und Beispielen. Prüfe jede Worterklärung im Satzkontext."
-					: fidelityRules,
-				clarity,
-				facts: evidence(a),
-				text,
-				entries,
-				format:
-					"Bewerte drei Bereiche getrennt. source (Quellentreue): Übertreibt die Überschrift eine geringe Änderung? Sind Schätzgrundlage, amtliche Namen, Handlungsanweisungen und der Zweck der Meldung klar? Vergleiche jeden Satz mit den ausgewählten Belegen. Fehlen Kernaussagen, Vergleichsgruppen, Bedingungen, Daten, Fristen, Ausnahmen oder Grenzen der Aussage? Bleiben beide Seiten jedes Vergleichs und die jeweilige Messgröße eindeutig? Prüfe jede Zahl samt Bezugsgröße. Erfundenes oder Verallgemeinerungen ergeben false. language (Sprachqualität): Prüfe Grammatik, Satzbau, natürliche Übergänge, Wiederholungen und Niveau. teaching (didaktische Qualität): Sind Schlüsselbegriffe, Überschneidungen und Vergleiche verständlich? Prüfe pro Wort Bedeutung und beide Beispiele auf einfaches Deutsch, richtige Verbformen und unbelegte Behauptungen. Nenne in issues für jeden Fehler Bereich, Textstelle und Grund auf Deutsch. Sonst leere Liste.",
-			}),
-		);
-		return {
-			status: review(check) && !report.errors.length ? "manual" : "held",
-			text,
-			entries,
-			review: decode(check),
-			diagnostics: {
-				source: report.source,
-				language: report.language,
-				teaching: report.teaching,
-			},
-		};
+		return finishArticle(a, text, ask, terms);
 	}
 	return { status: "held", feedback };
+}
+
+export async function finishArticle(
+	a: Story,
+	text: string,
+	ask: (prompt: string) => Promise<string>,
+	terms?: Article["terms"],
+) {
+	const required = learningWords(a);
+	const notes = terms
+		? JSON.stringify({
+				entries: terms.map(({ surface, definition, examples }) => ({
+					surface,
+					definition,
+					examples,
+				})),
+			})
+		: await ask(
+				JSON.stringify({
+					task: "words",
+					pflicht: required,
+					level: a.level,
+					text,
+					format:
+						"Kopiere für surface sieben verschiedene nützliche Wörter buchstabengetreu aus dem Text. Bewahre Großschreibung und Endungen. Steht dort „spielt“, ist nur „spielt“ zulässig, nie „spielen“. Beginne mit allen Wörtern aus pflicht, zentralen Titelbegriffen, Maßeinheiten und Fachwörtern. Beachte Singular und Plural der Wortform. Keine Eigennamen. Bevorzuge schwierige Schlüsselbegriffe und wiederverwendbare Verben und Wendungen. Erkläre Fachwörter ohne weitere unklare Fachwörter. Vermeide auf B1 und B2 allgemeine Wörter wie Jahr oder Prozent, wenn lehrreichere Wörter vorkommen. Gib für jedes Wort die exakte Wortform aus dem Text (surface), eine einfache deutsche Erklärung der Bedeutung im Satz (definition) und zwei verschiedene vollständige deutsche Beispielsätze (examples) an. Verwende das Wort in beiden Beispielen, einmal im passenden Themenbereich, einmal im Alltag. Nur Deutsch. Die Erklärung soll leichter sein als das Lernwort. Auf A2 genügen kurze Sätze mit vertrauten Wörtern. Nutze natürliche Alltagssituationen ohne Statistiken, erfundene Tatsachen oder Zahlen. Prüfe Passiv und Partizip. Keine neuen Aussagen über die Meldung. JSON mit entries.",
+				}),
+			);
+	const entries = glossary(notes, text, required);
+	if (!entries) return { status: "held", feedback: ["Wortschatz"] };
+	const missingWords = wordIssues(a, entries);
+	if (missingWords.length) return { status: "held", feedback: missingWords };
+	const report = checks(text, a, entries);
+	const check = await ask(
+		JSON.stringify({
+			task: "review",
+			title: a.title,
+			didaktik: report.teaching,
+			sprache: report.language,
+			level: a.level,
+			style: style[a.level],
+			quellentreue: a.structured
+				? "Prüfe alle Blöcke einschließlich Bedingungen, Ausnahmen und Beispielen. Prüfe jede Worterklärung im Satzkontext."
+				: fidelityRules,
+			clarity,
+			facts: evidence(a),
+			text,
+			entries,
+			format:
+				"Bewerte drei Bereiche getrennt. source (Quellentreue): Übertreibt die Überschrift eine geringe Änderung? Sind Schätzgrundlage, amtliche Namen, Handlungsanweisungen und der Zweck der Meldung klar? Vergleiche jeden Satz mit den ausgewählten Belegen. Fehlen Kernaussagen, Vergleichsgruppen, Bedingungen, Daten, Fristen, Ausnahmen oder Grenzen der Aussage? Bleiben beide Seiten jedes Vergleichs und die jeweilige Messgröße eindeutig? Prüfe jede Zahl samt Bezugsgröße. Erfundenes oder Verallgemeinerungen ergeben false. language (Sprachqualität): Prüfe Grammatik, Satzbau, natürliche Übergänge, Wiederholungen und Niveau. teaching (didaktische Qualität): Sind Schlüsselbegriffe, Überschneidungen und Vergleiche verständlich? Prüfe pro Wort Bedeutung und beide Beispiele auf einfaches Deutsch, richtige Verbformen und unbelegte Behauptungen. Nenne in issues für jeden Fehler Bereich, Textstelle und Grund auf Deutsch. Sonst leere Liste.",
+		}),
+	);
+	return {
+		status: review(check) && !report.errors.length ? "manual" : "held",
+		text,
+		entries,
+		review: decode(check),
+		diagnostics: {
+			source: report.source,
+			language: report.language,
+			teaching: report.teaching,
+		},
+	};
 }

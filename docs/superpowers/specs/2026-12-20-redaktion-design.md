@@ -158,3 +158,11 @@ Display the recipient, address and scope outside the body. Never infer contact d
 - Keep synthetic writing notes separate from desk comments. Associate each group with its evidence ID. Preserve dates, figures, names and uncertainty. Stop before a provider call if a selected group has no notes.
 - Give the writer only selected notes and their metadata. Run the existing checks and reviewer against the full selected evidence. Keep the one-retry limit and the manual publication gate.
 - Measure shared sequences of eight words across the final draft of every story, including holds. Count a draft position once even if the sequence occurs repeatedly in the evidence. Report the total number of positions alongside matches. A low rate says nothing about factual completeness.
+
+### V10 sentence review experiment
+
+1. Bind each selected note to a stable fact ID and a one-based position within the versioned packet. Keep the original statements for whole-article review. The trial uses editor-prepared notes and checks. It does not derive claims automatically from external pages.
+2. Require one German sentence per requested ID. Retain the source order even when responses arrive out of order. Use typed model responses, validated again locally. Reject duplicate or unexpected IDs. Treat an omitted sentence as missing.
+3. Compare figures, named terms and editorial conditions locally. Most conditions must hold within the same sentence. An explicit block rule may consider a nearby sentence under the same evidence ID. A separate model request must return a verdict for every ID. Only OK clears that check.
+4. Send only failed notes, prior sentences and reasons for one repair. Preserve all other text. Verify every ID again and validate the reconstructed article. A length problem alone cannot authorize a change to an otherwise verified sentence.
+5. Keep vocabulary, language and teaching review after the sentence checks. Save the private comparison, including holds. Never publish from the trial. A verdict indicates eligibility for human review and cannot establish factual accuracy or publication rights.

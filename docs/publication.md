@@ -78,6 +78,14 @@ The summary counts stories that reached vocabulary or review on their first draf
 
 Inspect ignored `.review/trials/` JSONL files for requests, response text, timing, tokens, Neurons and decisions. Keep them private. Only share aggregate results. No trial updates the dictionary, article archive or deployment.
 
+### Sentence review
+
+After verifying the same free-trial prerequisites above, run a single supervised experiment with `node --env-file=.env.local scripts/trial.ts large claims`. This makes live requests with five fictional packets. For offline tests run `pnpm exec vitest run tests/claims.test.ts`.
+
+The writer receives numbered editorial notes. Local checks and a separate call to the same model compare each sentence with its note. Only flagged IDs may be returned on one correction pass. The verifier then checks the entire set again. Whole-article checks, vocabulary and final review still apply. An unsupported ID, malformed reply, unresolved issue or article outside the length range holds the story.
+
+Read the private `*-claims.txt` file beside the JSONL log in `.review/trials/`. Each fact ID links to the original evidence. Check each before and after pair, paragraph flow, source meaning and examples. A clean result means ready for human inspection only. Keep both files out of Git. The local patterns are specific to these packets and require editorial work for other stories. The default writer and publishing workflow do not use them.
+
 ## Local editorial desk
 
 Run `pnpm desk` and open [Redaktion](http://127.0.0.1:4341/). The server binds to IPv4 loopback and reads the newest local review edition at startup. Use `pnpm desk --demo` for fictional material. The demo also loads when there is no review edition. Restart after changing source files. Keep this port private and stop the server with Ctrl+C when finished.

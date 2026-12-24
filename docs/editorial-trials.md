@@ -99,3 +99,20 @@ The notes reduced shared wording, but V9.5 missed the lost property office’s l
 V9.6 required place names and a pedestrian boat in the trial, allowed selected grammatical alternatives and requested short sentences. It held the ferry story and caught an ID requirement incorrectly applied to inquiries. The workshop retry dropped the baker and the take-home loaf. The harvest retry added an unsupported evaluation. Both passed model review. Neither was approved.
 
 These two runs consumed 1,398.98 Neurons. Each variant ran once. Keep the default writer unchanged. A future test should check the individual claims behind each sentence, especially who must do what and which facts disappeared on retry.
+
+## V10 sentence review, 24 December 2026
+
+We reused the five fictional notes packets with Llama 3.3 70B FP8 fast. Each of the 49 notes has an ID within its story. The writer returns one sentence per ID. The same model in a separate request checks each pair. The last run also applies editor-written conditions for these packets. This is a supervised experiment with known examples. No release was approved.
+
+| Run | Writing calls | Sentence checks | Glossaries | Final reviews | Neurons | Manual / 5 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Initial schema | 5 | 0 | 0 | 0 | 71.35 | 0 |
+| Fixed response size | 9 | 9 | 2 | 2 | 1,305.78 | 2 |
+| Explicit verdict categories | 8 | 8 | 2 | 2 | 1,092.69 | 2 |
+| Revised conditions and limited corrections | 8 | 8 | 1 | 1 | 887.35 | 1 |
+
+All 65 calls used 3,357.17 Neurons. The first provider responses contained empty lists. The next schema required the requested number of rows. Free-text verdicts such as “kein Fehler gefunden” triggered unnecessary changes, so later runs required an explicit verdict. A low cost can reflect early holds.
+
+In the last run, four of 49 sentences were sent for correction across three stories. Two changed. All 45 unflagged sentences remained identical. The figure for repairs and its comparison survived a correction to the conclusion. The story was still six words short. The lost property draft changed a local move into a move to the town. The ferry draft attached a limit to the passengers instead of the route. The model also rejected a supported preliminary estimate.
+
+The workshop alone reached human review. Inspection found the parents registering themselves instead of their children. After the run we added local checks for this distinction and the scope of the ferry limit. Offline inspection flagged both stored sentences. No new model result is implied. The checker remains specific to the prepared claims. A fresh edition with independent review is needed to measure generalization.

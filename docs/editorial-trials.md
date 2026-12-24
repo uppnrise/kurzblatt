@@ -116,3 +116,9 @@ All 65 calls used 3,357.17 Neurons. The first provider responses contained empty
 In the last run, four of 49 sentences were sent for correction across three stories. Two changed. All 45 unflagged sentences remained identical. The figure for repairs and its comparison survived a correction to the conclusion. The story was still six words short. The lost property draft changed a local move into a move to the town. The ferry draft attached a limit to the passengers instead of the route. The model also rejected a supported preliminary estimate.
 
 The workshop alone reached human review. Inspection found the parents registering themselves instead of their children. After the run we added local checks for this distinction and the scope of the ferry limit. Offline inspection flagged both stored sentences. No new model result is implied. The checker remains specific to the prepared claims. A fresh edition with independent review is needed to measure generalization.
+
+## V10.1 editorial follow-up
+
+Human review of the last V10 run found a change of destination, added obligations, misplaced restrictions and a change to the object of an estimate. These cases informed new tests and packet-specific checks. The five revised German texts and 26 vocabulary entries were edited manually for comparison. The repairs packet still reports the first half of 2027 in an edition dated 24 December 2026. Preserve the evidence and hold the article pending a verified correction.
+
+These revisions are excluded from model results. The revised writer and vocabulary instructions have not been benchmarked. General headline and vocabulary hints complement the checks for these five packets.

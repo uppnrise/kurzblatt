@@ -166,3 +166,10 @@ Display the recipient, address and scope outside the body. Never infer contact d
 3. Compare figures, named terms and editorial conditions locally. Most conditions must hold within the same sentence. An explicit block rule may consider a nearby sentence under the same evidence ID. A separate model request must return a verdict for every ID. Only OK clears that check.
 4. Send only failed notes, prior sentences and reasons for one repair. Preserve all other text. Verify every ID again and validate the reconstructed article. A length problem alone cannot authorize a change to an otherwise verified sentence.
 5. Keep vocabulary, language and teaching review after the sentence checks. Save the private comparison, including holds. Never publish from the trial. A verdict indicates eligibility for human review and cannot establish factual accuracy or publication rights.
+
+### V10.1 editorial follow-up
+
+- Preserve the actor, object, location, time, scope of a restriction and degree of certainty. Check each planned action, even when an earlier sentence already calls the project a proposal. A suggested action must not become an obligation. Keep the estimated quantity explicit.
+- If the first selected core fact is planned or estimated and the headline has no corresponding cue, request a human check. Explicit headline rules take precedence. The cue list cannot establish whether a title is accurate.
+- Check selected confirmed evidence and copy against the edition date. Block statements that appear to report completed results for a German half-year that has not ended. This narrow check recognizes common reporting verbs and explicit half-year labels. Verify other periods and mixed statements manually.
+- Flag exact sentence reuse between article and examples. For A2, prefer present or perfect tense and examples up to twelve words. Flag selected past-tense forms and three or more purpose clauses with “um … zu”. Treat these signals as teaching advice.

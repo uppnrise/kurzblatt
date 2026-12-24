@@ -137,7 +137,7 @@ export async function claimTrial(
 	const byId = new Map<string, string>();
 	for (let pass = 0; pass < 2; pass++) {
 		const request = JSON.stringify({
-			version: 10,
+			version: 10.1,
 			task: "sentences",
 			level: a.level,
 			claims: pending.map(({ id, note, required }) => ({
@@ -148,7 +148,7 @@ export async function claimTrial(
 				issues: trace.passes[0]?.[id],
 				zahlen: figures(note).split("|").filter(Boolean),
 			})),
-			format: `Schreibe pro ID genau einen vollständigen deutschen Satz mit Punkt für Deutschlernende. Ziel etwa ${Math.round((min + max) / 2 / plan.length)} Wörter pro Satz. Gib sentences mit id und text zurück. Übernimm alle Angaben der jeweiligen Notiz, die Zahlen vollständig und required wortgetreu. Verwende Artikel vor Nomen, wo sie zum natürlichen Deutsch gehören. Alle Einzelheiten der Notiz behalten, besonders die Handlung, Zeitangaben und Einschränkungen. Keine zusätzlichen Fakten oder Wertungen. Keine direkte Leseransprache. Pläne und Schätzungen bleiben offen. Kurze natürliche Sätze, aktive Verben. Nur die angeforderten IDs bearbeiten.`,
+			format: `Schreibe pro ID genau einen vollständigen deutschen Satz mit Punkt für Deutschlernende. Ziel etwa ${Math.round((min + max) / 2 / plan.length)} Wörter pro Satz. Gib sentences mit id und text zurück. Übernimm alle Angaben der jeweiligen Notiz, die Zahlen vollständig und required wortgetreu. Verwende Artikel vor Nomen, wo sie zum natürlichen Deutsch gehören. Nenne den Handelnden und das richtige Objekt. Erhalte den Bezug von „nur“, den Unterschied zwischen Ort und Ziel sowie die Bezugsgröße einer Schätzung. Erfinde keine Pflicht. Keine zusätzlichen Fakten oder Wertungen. Keine direkte Leseransprache. Kennzeichne jede geplante Maßnahme einzeln. Ein Ausdruck für Unsicherheit genügt. Kurze natürliche Sätze, aktive Verben. Nur die angeforderten IDs bearbeiten.`,
 		});
 		if (Buffer.byteLength(request) > 6500) return hold("Satzauftrag zu lang");
 		const raw = await ask(request);
@@ -168,7 +168,7 @@ export async function claimTrial(
 			text: trace.final[i].text,
 		}));
 		const prompt = JSON.stringify({
-			version: 10,
+			version: 10.1,
 			task: "verify",
 			pairs,
 			format:

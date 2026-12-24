@@ -7,7 +7,8 @@ import {
 import { fidelity, wordIssues } from "../../src/lib/fidelity.ts";
 import { parseDraft } from "./model.ts";
 
-type Story = Pick<Article, "level" | "facts" | "factIds">;
+type Story = Pick<Article, "level" | "facts" | "factIds"> &
+	Partial<Pick<Article, "title" | "date">>;
 export function problems(
 	text: string,
 	a: Story,
@@ -47,10 +48,22 @@ type Word = Pick<
 	Article["terms"][number],
 	"surface" | "definition" | "examples"
 >;
-export function vocabularyChecks(level: Story["level"], entries: Word[]) {
+export function vocabularyChecks(
+	level: Story["level"],
+	entries: Word[],
+	body = "",
+) {
 	const tips: string[] = [];
 	const errors: string[] = [];
 	const seenExamples = new Map<string, string>();
+	const articleSentences = new Set(
+		body
+			.normalize("NFC")
+			.trim()
+			.replace(/\s+/gu, " ")
+			.split(/(?<=[.!?])\s+/u),
+	);
+	let purpose = 0;
 	for (const { surface, definition, examples } of entries) {
 		const all = [definition, ...examples];
 		if (
@@ -75,6 +88,21 @@ export function vocabularyChecks(level: Story["level"], entries: Word[]) {
 		for (const [i, sentence] of examples.entries()) {
 			const label = `${surface} · Beispiel ${i + 1}`;
 			const key = sentence.normalize("NFC").trim().replace(/\s+/gu, " ");
+			if (articleSentences.has(key))
+				tips.push(
+					`${label} · Satz aus der Meldung. Ein eigenes Beispiel schreiben.`,
+				);
+			if (level === "A2") {
+				if (/,\s*um\b.*\bzu\s+\p{L}+/iu.test(key)) purpose++;
+				if (
+					/\b(?:kneteten?|trug(?:en)?|brachte[n]?|nahm(?:en)?|zeigte[n]?)\b/iu.test(
+						key,
+					)
+				)
+					tips.push(
+						`${label} · Präteritum prüfen. Passt Präsens oder Perfekt?`,
+					);
+			}
 			const first = seenExamples.get(key);
 			if (first)
 				tips.push(
@@ -102,6 +130,10 @@ export function vocabularyChecks(level: Story["level"], entries: Word[]) {
 				tips.push(`${label} · Tatsachenbehauptung prüfen.`);
 		}
 	}
+	if (purpose >= 3)
+		tips.push(
+			"A2 · Häufiges „um … zu“. Kürzere Hauptsätze für die Beispiele wählen.",
+		);
 	return { tips, errors };
 }
 
@@ -260,9 +292,26 @@ function previousYearHints(text: string, a: Story) {
 }
 export function checks(text: string, a: Story, terms: Word[]) {
 	const style = styleChecks(text, a, terms);
-	const vocabulary = vocabularyChecks(a.level, terms);
+	const vocabulary = vocabularyChecks(a.level, terms, text);
 	const { language } = style;
 	const source = [...fidelity(text, a), ...previousYearHints(text, a)];
+	const lead = a.facts.find((f) => f.core && a.factIds.includes(f.id));
+	if (a.title && lead && !lead.headlineAnyOf) {
+		if (
+			lead.certainty === "planned" &&
+			!/\b(?:plan(?:t|en|ung)?|geplant|soll(?:en)?|will|wollen|vorgesehen|möchte[n]?|vorschlag)\b/iu.test(
+				a.title,
+			)
+		)
+			source.push("Überschrift prüfen · Wird der Plan als solcher erkennbar?");
+		if (
+			lead.certainty === "estimated" &&
+			!/\b(?:rund|etwa|geschätzt|schätzt|erwartet|erwarten|prognose|dürfte[n]?|voraussichtlich|vorläufig|hochrechnung)\b/iu.test(
+				a.title,
+			)
+		)
+			source.push("Überschrift prüfen · Ist die Schätzung erkennbar?");
+	}
 	const wording = (value: string) =>
 		value
 			.normalize("NFC")
@@ -277,6 +326,14 @@ export function checks(text: string, a: Story, terms: Word[]) {
 	if (original && original === wording(text))
 		source.push(
 			"Wortlaut entspricht vollständig den ausgewählten Belegen. Eigenständige Formulierung prüfen.",
+		);
+	if (
+		/\bkann\b[^.!?]*\bmöglicherweise\b|\bzählt die Zahl\b|\bvon Bahnhof\b|\babgeschlossene Reparaturen durchgeführt\b/iu.test(
+			text,
+		)
+	)
+		language.push(
+			"Satzbau und Wiederholungen prüfen. Direkte Verben und passende Artikel verwenden.",
 		);
 	if (text.includes("?"))
 		language.push(

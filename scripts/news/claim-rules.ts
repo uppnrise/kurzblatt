@@ -13,12 +13,15 @@ const packets: Record<string, Record<string, Rule[]>> = {
 		f1: [
 			{
 				must: [/umzug|zieht.*um|umzieh|wechselt.*standort/iu],
-				avoid: /nach Kieseltal/iu,
+				avoid: /(?:nach|ins) Kieseltal/iu,
 				hint: "Das Fundbüro in Kieseltal wechselt den Standort. Kieseltal ist kein neues Ziel.",
 			},
-			rule(/Januar/u, /Rathaus/u),
+			{ must: [/Januar/u, /Rathaus/u], avoid: /geöffnet|öffnet/iu },
 			rule(/Eingang/u, /Brunnen/u),
-			rule(/ersten? Stock|erste[nr]? Etage/iu, /Aufzug/u),
+			{
+				must: [/erste[nr]? Stock|erste[nr]? Etage/iu, /Aufzug/u],
+				avoid: /Fundbüro.*hat.*Aufzug/iu,
+			},
 		],
 		f2: [
 			rule(/Briefkasten/u, /Hafen/u, /nur/u),
@@ -36,7 +39,10 @@ const packets: Record<string, Record<string, Rule[]>> = {
 			rule(/Januar/u, /Uhr/u),
 		],
 		f2: [
-			rule(/mitbring|bring.*mit|mitzubr/iu),
+			{
+				must: [/mitbring|bring.*mit|mitzubr/iu],
+				avoid: /muss|müssen|pflicht/iu,
+			},
 			rule(/Mehl/u, /Wasser/u),
 			rule(/Bäckerin/u, /zeig|erklär|anleit|leitet/iu),
 			rule(/knet/iu, /Hand|Händen/u),
@@ -55,14 +61,23 @@ const packets: Record<string, Record<string, Rule[]>> = {
 					/bis/iu,
 					/Januar/u,
 				],
-				avoid: /\bsich\b/iu,
+				avoid: /\b(?:sich|muss|müssen)\b/iu,
 				hint: "Die Eltern melden ihre Kinder an, nicht sich selbst.",
 			},
 		],
 	},
 	faehre: {
 		f1: [
-			rule(/Sommer/u, /Bahnhof/u, /Insel/u, /plan|soll|will/iu),
+			{
+				must: [
+					/Gemeinde/u,
+					/Sommer/u,
+					/Bahnhof/u,
+					/Insel/u,
+					/plan|soll|will/iu,
+				],
+				avoid: /von Bahnhof/iu,
+			},
 			rule(/Gemeinderat/u, /kein|nicht/iu, /Geld|Mittel/u),
 			rule(/Kosten/u, /April/u, /entscheid/iu),
 		],
@@ -70,7 +85,10 @@ const packets: Record<string, Record<string, Rule[]>> = {
 			rule(/Inselleben/u, /vorsch|vorgesch/iu),
 			rule(/Brücke/u, /Norden/u, /einzig|nur/iu),
 		],
-		f3: [rule(/Fahrr/iu, /plan|soll|vorgesehen/iu), rule(/Auto/u, /Brücke/u)],
+		f3: [
+			rule(/Fahrr/iu, /plan|soll|vorgesehen/iu),
+			rule(/Auto/u, /Brücke/u, /soll|plan|vorgesehen/iu),
+		],
 		f4: [
 			{
 				must: [/Sommer/u, /Westufer/u, /versuch|test|probier/iu],
@@ -91,8 +109,8 @@ const packets: Record<string, Record<string, Rule[]>> = {
 		],
 		f2: [
 			rule(/August/u, /Betrieb/u, /\bfreiwillig/iu),
-			rule(/Äpfel/u, /ausgewählt/iu, /Bäum/u),
-			rule(/Obstverband/u, /schätz/iu, /Tal/u),
+			{ must: [/Äpfel/u, /ausgewählt/iu, /Bäum/u], avoid: /zählt die Zahl/iu },
+			rule(/Obstverband/u, /schätz/iu, /Tal/u, /Menge|Ernte|Äpfel/iu),
 		],
 		f3: [
 			rule(/Vorjahr|letzten Jahr|vergangenen Jahr/iu, /Tonnen/u),
@@ -100,18 +118,24 @@ const packets: Record<string, Record<string, Rule[]>> = {
 		],
 		f4: [
 			rule(/September/u, /Ernte/u),
-			rule(/Sturm/u, /Äpfel/u, /kann|könn|möglich/iu),
+			{
+				must: [/Sturm/u, /Äpfel/u, /kann|könn|möglich/iu],
+				avoid: /kann.*möglicherweise/iu,
+			},
 			rule(/November/u, /endgültig/iu),
 		],
 	},
 	werkstatt: {
 		f1: [
 			rule(/Programm/u, /Gemeinde/u),
-			rule(/Halbjahr/u, /Werkstatt/u),
+			{
+				must: [/Halbjahr/u, /Werkstatt/u],
+				avoid: /abgeschlossene Reparaturen durchgeführt/iu,
+			},
 			rule(/Vorjahr|letzten Jahr|vergangenen Jahr/iu, /Zeitraum|Halbjahr/u),
 		],
 		f2: [
-			rule(/Gerät/u, /einzeln|jedes/iu),
+			{ must: [/Gerät/u, /einzeln|jedes/iu], avoid: /Zähleinheit/u },
 			rule(/Toaster/u, /Lampe/u, /zwei/iu),
 			rule(/Personen|Menschen/u, /nicht|kein/iu),
 		],
@@ -126,10 +150,13 @@ const packets: Record<string, Record<string, Rule[]>> = {
 				must: [/nicht (?:addieren|zusammenzählen|addiert werden)/iu],
 				hint: "Die beiden Werte lassen sich wegen der Überschneidung nicht addieren.",
 			},
-			rule(
-				/erfolglose|gescheiterte/iu,
-				/ausgeschlossen|nicht|fehl|unberücksichtigt/iu,
-			),
+			{
+				must: [
+					/erfolglose|gescheiterte/iu,
+					/ausgeschlossen|nicht|fehl|unberücksichtigt/iu,
+				],
+				avoid: /Versuche der Statistik/iu,
+			},
 		],
 	},
 };

@@ -1,7 +1,7 @@
 import type { Article } from "./content.ts";
 
 type Evidence = Pick<Article, "facts" | "factIds"> &
-	Partial<Pick<Article, "title" | "sources">>;
+	Partial<Pick<Article, "title" | "sources" | "date">>;
 export function learningWords(a: Evidence) {
 	return [
 		...new Set(
@@ -36,8 +36,40 @@ function normalize(text: string) {
 		" "
 	);
 }
+// Narrow release guard for reported results. Plans and forecasts can refer
+// to future periods. The issue date is the editorial date in Berlin.
+function periodIssues(a: Evidence, text: string) {
+	if (!a.date) return [];
+	const issues = new Set<string>();
+	const selected = a.facts
+		.filter((f) => a.factIds.includes(f.id) && f.certainty === "confirmed")
+		.map((f) => f.statement);
+	for (const value of [...selected, text]) {
+		for (const sentence of value.split(/[!?]+\s+|\.(?!\s*Halbjahr)\s+/iu)) {
+			if (
+				!/\b(?:hat|haben|hatte|hatten|wurden?|waren?|betrug|meldete[n]?)\b/iu.test(
+					sentence,
+				) ||
+				/\b(?:plant|planen|geplant|vorgesehen|angekündigt|beschlossen|vereinbart|soll|sollen|erwartet|voraussichtlich|prognostiziert|geschätzt)\b/iu.test(
+					sentence,
+				)
+			)
+				continue;
+			for (const [, part, year] of sentence.matchAll(
+				/\b(erste[sn]?|zweite[sn]?|[12]\.)\s+Halbjahr\s+(\d{4})\b/giu,
+			)) {
+				const end = year + (/^(?:erste|1)/iu.test(part) ? "-06-30" : "-12-31");
+				if (end > a.date)
+					issues.add(
+						`Zeitraum prüfen · Das ${end.endsWith("06-30") ? "erste" : "zweite"} Halbjahr ${year} endet nach dem Ausgabedatum. Ergebnis mit der Quelle abgleichen.`,
+					);
+			}
+		}
+	}
+	return [...issues];
+}
 export function evidenceIssues(a: Evidence, text = "") {
-	const issues: string[] = [];
+	const issues = periodIssues(a, text);
 	if (
 		missingDate(text) ||
 		a.facts.some(

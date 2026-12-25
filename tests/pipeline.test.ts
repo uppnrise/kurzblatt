@@ -180,6 +180,28 @@ test("untrusted drafts accept a school year such as 2027/28 but no other slash",
 	])
 		expect(parseDraft(JSON.stringify({ text: invalid }), facts)).toBeNull();
 });
+test("untrusted drafts treat 22:40 Uhr and 22.40 Uhr as the same time", () => {
+	const facts = [
+		{
+			statement: "Die letzte Abfahrt ist um 22.40 Uhr.",
+			certainty: "confirmed",
+		},
+	];
+	const ok = "Die letzte Abfahrt ist um 22:40 Uhr.";
+	expect(parseDraft(JSON.stringify({ text: ok }), facts)).toBe(ok);
+	expect(
+		parseDraft(
+			JSON.stringify({ text: "Die letzte Abfahrt ist um 22:41 Uhr." }),
+			facts,
+		),
+	).toBeNull();
+	expect(
+		parseDraft(
+			JSON.stringify({ text: "Die letzte Abfahrt ist um 22:40." }),
+			facts,
+		),
+	).toBeNull();
+});
 test("provider refuses redirects and quota errors without retry", async () => {
 	let calls = 0;
 	const provider = workers(

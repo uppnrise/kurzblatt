@@ -9,6 +9,11 @@ export function fresh(published: string, cutoff: string, previous?: string) {
 type Fact = { statement: string; certainty: string };
 
 export function figures(text: string) {
+	// 22:40 Uhr and 22.40 Uhr name the same time.
+	text = text.replace(
+		/(?<![\d.,:])([01]?\d|2[0-3]):([0-5]\d)(?=\s*Uhr\b)/gu,
+		"$1.$2",
+	);
 	text = text.replace(
 		/(?<![\d.,:])[1-9]\d{0,2}(?:\.\d{3})+(?!\d|[.:]\d)/gu,
 		(value) => value.replaceAll(".", ""),

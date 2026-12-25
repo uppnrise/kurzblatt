@@ -191,4 +191,27 @@ Two findings changed the code. The draft filter rejected a correct draft because
 
 The earlier table overstates what carries over. On unseen drafts the hints found roughly one defect in four. Human review stays required.
 
-Next measurements should keep the same separation, add more notices, and use real model output from the generator instead of a stand-in.
+### V11.2 staged run
+
+The first staged generator ran on ten invented notices, the five of V11 and the five unseen ones, with the same Llama 3.3 70B model. It uses five stages: facts with a quoted span and a modality, draft from the facts only, headline written last, learning terms chosen from a candidate list, and one targeted repair per stage. Offline gates check each stage. A fresh agent reviewed every output blind.
+
+The first pass lost six of 39 model answers to JSON that closed a list with a brace. The repair prompt lacked the output format, and the runner kept going after an empty fact list and wrote text about its own task for three stories. These were plumbing faults. We fixed them (a deterministic bracket repair, the format in the repair prompt, a stop on empty facts) and reran only those six stories. The numbers below describe the final ten outputs.
+
+| Measure | V11 raw (5 notices) | Staged run (10 notices) |
+| --- | ---: | ---: |
+| Inside the word range | 0 of 5 | 7 of 10 |
+| Passed every gate | 0 of 5 | 4 of 10 |
+| Blind verdict: publishable as is | not rated | 0 of 10 |
+| Blind verdict: after small edits | not rated | 8 of 10 |
+| Blind verdict: not publishable | not rated | 2 of 10 |
+| Severity-3 defects | 5 | 2 |
+
+The raw V11 run was never rated with this verdict scale, and its defect list came from a different review, so compare the columns as a direction, not as a rate. The staged outputs keep the facts far better: on the five set-one notices 4 of 47 ledger defects remain, against 47 in the raw run. The two unpublishable stories show where the design is weak. One dropped the end of the loan period and the other turned numbers from the notice into a start date that the notice does not give. No gate sees that second kind, because every figure occurs in the notice.
+
+The hints found 8 of the 78 defects the reviewer listed, 1 of the 2 severity-3 ones. They also raised 23 tips about examples without numbers and a sentence-length tip on 7 stories, which mostly point at nothing. The pre-set bar (all ranges met, no dropped number or restriction word, no severity-3 defect) was not met, so this design stays an experiment. Every story still needs an editor, which the project accepts for now ("needs human" is a valid outcome).
+
+One more code fix came out of the run: the draft filter treated 22:40 Uhr and 22.40 Uhr as different figures. It now treats them as the same time.
+
+Prompts tuned on these ten notices would no longer be blind to them, so the next trial needs a third notice set. The next experiment is a claim-by-claim check that compares each sentence of the draft with the facts, which costs about one more call per story.
+
+Next measurements should keep the same separation and add more notices.

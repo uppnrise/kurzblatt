@@ -68,11 +68,14 @@ export function vocabularyChecks(
 	let purpose = 0;
 	for (const { surface, definition, examples } of entries) {
 		const all = [definition, ...examples];
+		// The opening words ("Der Median ist ...", "Im Bürgerbüro bekommen ...")
+		// only name the word; a repeat after them leaves the reader without help.
+		const word = RegExp.escape(surface);
+		const rest = definition.trim().split(/\s+/u).slice(3).join(" ");
 		if (
-			new RegExp(
-				`(?<![\\p{L}\\p{M}-])${RegExp.escape(surface)}(?![\\p{L}\\p{M}-])`,
-				"iu",
-			).test(definition)
+			new RegExp(`(?<![\\p{L}\\p{M}-])${word}(?![\\p{L}\\p{M}-])`, "iu").test(
+				rest,
+			)
 		)
 			tips.push(
 				`${surface} · Erklärung prüfen. Kommt sie ohne das Lernwort aus?`,

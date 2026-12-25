@@ -173,9 +173,9 @@ We turned the review into 54 executable predicates. A predicate states whether o
 | Wrong sense or explanation | 5 | 0 | 1 |
 | Invented content | 2 | 1 | 1 |
 | Format (length, punctuation, term mismatch) | 12 | 6 | 12 |
-| Circular definition | 3 | 0 | 2 |
+| Circular definition | 3 | 0 | 1 |
 | Verbatim copying, style, grammar | 3 | 0 | 0 |
-| **Total** | **47** | **7** | **25** |
+| **Total** | **47** | **7** | **24** |
 
 Read this table as a regression record. The defects come from one review of one run, and we wrote the mapping from hint to defect after seeing the output. It does not estimate how the checks perform on unseen notices. The reference produced none of these coverage hints, so they stay quiet on a faithful rewrite of these five notices.
 
@@ -187,7 +187,7 @@ The first measurement on notices nobody had reviewed followed the protocol above
 
 The hints pointed at 5 of the 22 defects: three dropped numbers or restriction words, one weakened restriction and one circular definition. They missed all three severity-3 defects (a wrong sense of "werktags", "keine Gebühr" for a narrower fee rule, a headline about record spending for a figure the notice calls of limited use). They also missed changed modality ("soll höchstens" became "darf höchstens"), dropped caveats without a marker word and every headline problem. On the five drafts the number hints raised no false alarm and one restriction hint was a paraphrase.
 
-Two findings changed the code. The draft filter rejected a correct draft because the school year "2027/28" contains a slash. It now accepts that one date pattern and still rejects other slashes. The tip that asks whether a definition manages without its headword fired on 35 of 39 terms, because quick drafts open definitions with the headword. It is advisory and the blind reviewer judged one of them circular, so it carries little information. Whether to narrow it is still open.
+Two findings changed the code. The draft filter rejected a correct draft because the school year "2027/28" contains a slash. It now accepts that one date pattern and still rejects other slashes. The tip that asks whether a definition manages without its headword fired on 35 of 39 terms, because quick drafts open definitions with the headword. It is advisory and the blind reviewer judged one of them circular, so it carried little information. The tip now ignores the first three words of a definition ("Der Median ist ...", "Im Bürgerbüro bekommen ...") and fires only on a later repeat. On the same drafts it now fires on none, so the one circular definition the reviewer found is no longer hinted (4 of 22 instead of 5). On the raw run it still fires on the definitions that repeat the word later, and the table above drops from 25 to 24.
 
 The earlier table overstates what carries over. On unseen drafts the hints found roughly one defect in four. Human review stays required.
 

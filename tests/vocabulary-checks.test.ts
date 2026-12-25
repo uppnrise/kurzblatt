@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
-import { missingDate } from "../src/lib/fidelity.ts";
 import { vocabularyChecks } from "../scripts/news/quality.ts";
+import { missingDate } from "../src/lib/fidelity.ts";
 
 test("recurring weekday hours do not mask separate deadlines", () => {
 	const schedule = "werktags von Montag bis Freitag zwischen 7 und 9 Uhr";
@@ -44,10 +44,7 @@ test("requires closing punctuation in definitions and examples", () => {
 	const entry = {
 		surface: "Vorabend",
 		definition: "Der Abend vor einem Tag",
-		examples: [
-			"Am Vorabend packe ich meine Tasche",
-			"Der Vorabend ist ruhig.",
-		],
+		examples: ["Am Vorabend packe ich meine Tasche", "Der Vorabend ist ruhig."],
 	};
 	const errors = vocabularyChecks("A2", [entry]).errors.join();
 	expect(errors).toContain("Erklärung · Satzzeichen am Ende");
@@ -62,4 +59,38 @@ test("requires closing punctuation in definitions and examples", () => {
 			},
 		]).errors,
 	).toEqual([]);
+});
+test("a definition that only opens with its headword is not flagged, a repeat inside it is", () => {
+	const tips = (surface: string, definition: string) =>
+		vocabularyChecks("B1", [{ surface, definition, examples: [] }]).tips.join();
+	expect(
+		tips("Median", "Der Median ist der mittlere Wert in einer Reihe."),
+	).toBe("");
+	expect(
+		tips(
+			"anmelden",
+			"Anmelden heißt: Man sagt offiziell, dass man mitmachen will.",
+		),
+	).toBe("");
+	expect(
+		tips("Gemeinde", "Die Gemeinde ist die kleinste Verwaltung in einem Ort."),
+	).toBe("");
+	expect(
+		tips(
+			"Bürgerbüro",
+			"Im Bürgerbüro bekommen Menschen Hilfe bei Fragen zu Ämtern.",
+		),
+	).toBe("");
+	expect(
+		tips(
+			"Erkenntnisse",
+			"Neue Informationen oder Erkenntnisse aus der Forschung.",
+		),
+	).toContain("Erkenntnisse");
+	expect(
+		tips(
+			"Verfahren",
+			"Ein Verfahren ist ein Verfahren mit mehreren Schritten.",
+		),
+	).toContain("Verfahren");
 });

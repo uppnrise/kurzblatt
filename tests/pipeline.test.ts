@@ -165,7 +165,10 @@ test("untrusted drafts reject markup, invented figures, units and certainty", ()
 });
 test("untrusted drafts accept a school year such as 2027/28 but no other slash", () => {
 	const facts = [
-		{ statement: "Anmeldung für das Kindergartenjahr 2027/28.", certainty: "confirmed" },
+		{
+			statement: "Anmeldung für das Kindergartenjahr 2027/28.",
+			certainty: "confirmed",
+		},
 	];
 	const ok = "Die Anmeldung gilt für das Kindergartenjahr 2027/28.";
 	expect(parseDraft(JSON.stringify({ text: ok }), facts)).toBe(ok);

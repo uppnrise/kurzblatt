@@ -166,7 +166,7 @@ test("separate glossary warnings from prose and catch unsupported claims and gra
 	];
 	const q = quality(a.text, { ...a, terms });
 	expect(q.tips).toEqual(quality(a.text, a).tips);
-	expect(q.vocabulary.join()).toMatch(/Deutsch.*A2.*Partizip.*Zahlen/);
+	expect(q.vocabulary.join()).toMatch(/Deutsch.*A2.*Partizip.*Tatsachenbehauptung/);
 	expect(
 		quality(a.text, {
 			...a,

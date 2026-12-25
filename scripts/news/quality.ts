@@ -50,6 +50,14 @@ type Word = Pick<
 	Article["terms"][number],
 	"surface" | "definition" | "examples"
 >;
+// An invented figure in a learner example ("um 7 Uhr") is harmless; a figure
+// copied from the story makes the example read like a second claim.
+const numbers = (text: string) =>
+	text.match(/(?<![\d.,])\d+(?:[.,]\d+)*(?![\d]|[.,]\d)/gu) ?? [];
+function repeatsStoryNumber(sentence: string, body: string) {
+	const story = new Set(numbers(body));
+	return numbers(sentence).some((n) => story.has(n));
+}
 export function vocabularyChecks(
 	level: Story["level"],
 	entries: Word[],
@@ -139,8 +147,10 @@ export function vocabularyChecks(
 				tips.push(message);
 				errors.push(message);
 			}
-			if (/\d/u.test(sentence))
-				tips.push(`${label} · Zahlen belegen oder ein Alltagsbeispiel wählen.`);
+			if (repeatsStoryNumber(sentence, body))
+				tips.push(
+					`${label} · Zahl aus der Meldung. Ein eigenes Alltagsbeispiel wählen.`,
+				);
 			else if (
 				/\b(?:in Deutschland|in der EU|laut (?:einer |der )?Studie|die Statistik zeigt, dass)\b/iu.test(
 					sentence,

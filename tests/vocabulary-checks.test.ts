@@ -94,3 +94,21 @@ test("a definition that only opens with its headword is not flagged, a repeat in
 		),
 	).toContain("Verfahren");
 });
+test("number tip fires only when an example repeats a number from the story", () => {
+	const entry = (example: string) => ({
+		surface: "Quote",
+		definition: "Die Quote zeigt, wie viele von hundert etwas getan haben.",
+		examples: [example],
+	});
+	const body = "Nach einer Woche waren 95 Prozent der Becher zurück.";
+	const tips = (example: string) =>
+		vocabularyChecks("B1", [entry(example)], body)
+			.tips.filter((t) => t.includes("Beispiel 1 · Zahl"))
+			.join();
+	expect(tips("In unserer Klasse hat jeder dritte Schüler ein Rad.")).toBe("");
+	expect(tips("Ich stehe jeden Tag um 7 Uhr auf.")).toBe("");
+	expect(tips("Im Verein sind 95 Prozent der Mitglieder gekommen.")).toContain(
+		"Zahl aus der Meldung",
+	);
+	expect(tips("Es kamen 195 Leute.")).toBe("");
+});

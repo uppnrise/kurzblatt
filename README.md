@@ -59,6 +59,10 @@ The [MVP design](docs/superpowers/specs/2026-12-20-kurzblatt-design.md) covers d
 
 The [MIT license](LICENSE) covers the software. News articles, editions, source material and vocabulary entries, including fictional fixtures, are excluded. Check each item's attribution and license before reuse. Third-party dependencies and fonts retain their respective licenses.
 
+### V11 dense administrative German
+
+The [V11 trial](docs/editorial-trials.md#v11-dense-administrative-german-24-december-2026) gave one model five fictional official notices with exact dates, hours and exclusions. None of the five stories reached the word range and the human review found omitted facts, shifted boundaries and misleading headlines. The page also lists a hand-edited reference and a record of the defects. The desk now shows [coverage hints](docs/publication.md#coverage-hints-and-vocabulary-format) for dropped numbers, restrictions and boundaries. These hints are derived from the evidence, never block publication and cannot establish completeness. Dictionary entries can carry a short `senseLabel` for words with several senses. The generator has not been improved yet. No real edition has been approved and nothing is published.
+
 ### V10 sentence review experiment
 
 The [claims trial](docs/publication.md#sentence-review) assigns a stable ID to each item in a fictional fact sheet. A correction can change only flagged sentences. The private German report shows the original evidence, sentence edits, warnings and vocabulary. The model and local rules can both miss mistakes. The publication workflow stays manual.

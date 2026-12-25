@@ -122,3 +122,63 @@ The workshop alone reached human review. Inspection found the parents registerin
 Human review of the last V10 run found a change of destination, added obligations, misplaced restrictions and a change to the object of an estimate. These cases informed new tests and packet-specific checks. The five revised German texts and 26 vocabulary entries were edited manually for comparison. The repairs packet still reports the first half of 2027 in an edition dated 24 December 2026. Preserve the evidence and hold the article pending a verified correction.
 
 These revisions are excluded from model results. The revised writer and vocabulary instructions have not been benchmarked. General headline and vocabulary hints complement the checks for these five packets.
+
+## V11 dense administrative German, 24 December 2026
+
+We wrote five fictional administrative notices in dense official German: an entrance change at a public pool, a postponed bulky-waste collection, a council order to examine opening a courtyard to bicycles, a deposit-cup return rate and a processing-time statistic with a changed measuring method. They fill the usual slots (two A2, two B1, one B2). The notices carry exact dates, hours, quantities, exclusions and one deliberately ambiguous decision. Llama 3.3 70B FP8 fast received only the notice and the target level. The rubric and any model answers were not shown to it. The author of the rubric also knew the notices, so this is not a blinded rating, and no independent reader test has been run. No article was approved.
+
+| Pass | Calls | Neurons | Outcome |
+| --- | ---: | ---: | --- |
+| One call per notice for headline, body and terms | 5 | 549.34 | 4 of 5 replies were invalid JSON. The readable body text had 24, 27, 56, 31 and 112 words. |
+| Headline and three paragraphs, then terms in a second call | 10 | 769.62 | All replies parsed except one vocabulary reply that hit the 900-token ceiling. Bodies had 38, 56, 74, 78 and 95 words, so 0 of 5 reached the 60–80, 80–120 or 120–150 range. |
+
+Together the two passes used 15 calls and 1,318.96 Neurons without a paid fallback. Splitting the request made the output parseable but not usable. Neither pass shows that unattended generation works.
+
+### What human review found in the second pass
+
+The reviewer compared every sentence, headline and vocabulary entry with the notice.
+
+- **Omissions.** Names, dates, hours, a weekday range, a month and an end point were dropped. A hedge on prior registration and a reference to unchanged services also went missing.
+- **Changed scope or boundary.** An inclusive start ("from 6 p.m.") became an exclusive one ("after 6 p.m."). A median was explained as a value that holds for "half of the cases".
+- **Headlines.** Four of five headlines named the topic and not the news. One reported the result of a review that the notice only commissioned.
+- **Copying.** In the longest B1 text, four of six sentences were verbatim from the notice.
+- **Vocabulary.** Of 20 entries, 9 had an example that began with a comma and 15 had no closing punctuation in the definition. Six repeated their own headword and a review that also counted related words found eight. Several definitions explained the wrong sense. One example invented a figure that the notice does not contain. One story had no list.
+
+The local checks of the time flagged the length, one mismatch between a term and the text and a false recurring-deadline warning. They missed the content errors.
+
+### Editorial reference
+
+The five texts and 30 vocabulary entries were then rewritten by hand against the same notices. They are a target for the next generator. They are not a model result, and a clean pass of the automatic checks on them says nothing about the generator.
+
+| Measure | Raw model output | Hand-edited reference |
+| --- | ---: | ---: |
+| Stories inside the word range | 0 of 5 | 5 of 5 |
+| Words in total | 341 | 476 |
+| Vocabulary entries | 20 | 30 |
+| Entries with a comma-prefixed example | 9 | 0 |
+| Definitions without closing punctuation | 15 | 0 |
+| Definitions repeating the exact headword | 6 | 0 |
+| Terms that do not occur in the text | 1 | 0 |
+| Stories without a list | 1 | 0 |
+
+### Defect ledger and the new checks
+
+We turned the review into 54 executable predicates. A predicate states whether one known defect is present in a text. 47 of them fire on the raw output and none fires on the reference. The ledger records which defects the desk hinted at before and after we added the coverage and format checks described in the [editorial guidelines](superpowers/specs/2026-12-20-redaktion-design.md#v11-coverage-and-format-checks).
+
+| Defect class | Defects in raw output | Hinted before | Hinted after |
+| --- | ---: | ---: | ---: |
+| Omitted fact | 14 | 0 | 7 |
+| Changed scope or boundary | 3 | 0 | 1 |
+| Headline | 5 | 0 | 1 |
+| Wrong sense or explanation | 5 | 0 | 1 |
+| Invented content | 2 | 1 | 1 |
+| Format (length, punctuation, term mismatch) | 12 | 6 | 12 |
+| Circular definition | 3 | 0 | 2 |
+| Verbatim copying, style, grammar | 3 | 0 | 0 |
+| **Total** | **47** | **7** | **25** |
+
+Read this table as a regression record. The defects come from one review of one run, and we wrote the mapping from hint to defect after seeing the output. It does not estimate how the checks perform on unseen notices. The reference produced none of these coverage hints, so they stay quiet on a faithful rewrite of these five notices.
+
+The remaining gaps are semantic. A hint cannot tell that a word is defined in the wrong sense, that a headline carries no news or that a sentence is copied. A verb requirement for headlines would catch some of the headline cases. It was tried and dropped because nominal headlines are normal in the demo editions and in the guidelines.
+
+Next measurements should use independent notices that nobody has reviewed, write the expected anchors before the run and keep raw output, automatic hints, human findings and edited references in separate records.

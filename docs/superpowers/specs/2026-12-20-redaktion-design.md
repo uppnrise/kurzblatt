@@ -57,7 +57,7 @@ Mark only expressions that occur in the text. Favor reusable everyday vocabulary
 | Adjective | Base form and appropriate comparative forms or a note | teuer, teurer, am teuersten |
 | Phrase | Full phrase and usage | eine Entscheidung treffen |
 
-For “steigen” in the sense of an increase at A2, use “Etwas wird mehr oder höher.” Examples are “Im Sommer steigt die Temperatur.” and “Die Preise für Brot steigen.” Create a separate sense for “in den Zug steigen”. Identical spelling alone cannot establish the same meaning.
+For “steigen” in the sense of an increase at A2, use “Etwas wird mehr oder höher.” Examples are “Im Sommer steigt die Temperatur.” and “Die Preise für Brot steigen.” Create a separate sense for “in den Zug steigen”. Identical spelling alone cannot establish the same meaning. When two senses of one word appear in the same story or in the saved list, give each entry a short `senseLabel` so readers can tell them apart.
 
 ## Approval checklist
 
@@ -173,3 +173,13 @@ Display the recipient, address and scope outside the body. Never infer contact d
 - If the first selected core fact is planned or estimated and the headline has no corresponding cue, request a human check. Explicit headline rules take precedence. The cue list cannot establish whether a title is accurate.
 - Check selected confirmed evidence and copy against the edition date. Block statements that appear to report completed results for a German half-year that has not ended. This narrow check recognizes common reporting verbs and explicit half-year labels. Verify other periods and mixed statements manually.
 - Flag exact sentence reuse between article and examples. For A2, prefer present or perfect tense and examples up to twelve words. Flag selected past-tense forms and three or more purpose clauses with “um … zu”. Treat these signals as teaching advice.
+
+### V11 coverage and format checks
+
+- Compare the draft and headline with the selected evidence. Derive anchors from the evidence text so that no editor has to write a rule per story. Report a number, a month name or a weekday that the draft drops. Years and ordinal period names such as "3. Quartal" stay optional. A four-digit quantity followed by a unit is not a year. The draft may write a number with or without a thousands separator, or as a word from two to twelve.
+- Report a restriction such as nur, ausschließlich, frühestens, spätestens, mindestens, höchstens, bereits, unverändert or vorläufig when the draft has no equivalent. The mapping lists the accepted wordings and errs on the permissive side.
+- Report a boundary the draft turns from inclusive to exclusive, for example "ab 18 Uhr" written as "nach 18 Uhr", "bis 7 Uhr" as "vor 7 Uhr", "mindestens" as "mehr als" and "höchstens" as "weniger als". Report an end point such as "bis zum Veranstaltungsende" that the draft no longer mentions.
+- Report a headline that does not signal a review or an open decision when the selected evidence describes one ("Prüfung", "beauftragt", "nicht gefasst"). The check works from the evidence text and so also applies when the fact is marked as confirmed. An explicit `headlineAnyOf` takes precedence.
+- Show all of this as desk hints. None of it blocks approval or a release. A hint means "look here". It does not prove an omission, because the draft may express an anchor in words the mapping does not cover. Passing the hints does not establish completeness, the right sense or independent phrasing. Do not require a verb in a headline.
+- Reject a dictionary entry whose example begins with a comma or whose definition or example lacks closing punctuation. The build and the desk use the same function. Advise when a definition contains its own headword. The check compares the exact surface and neither resolves stems nor judges meaning. Allow five to eight learning terms per story and block desk approval outside that range.
+- Let a dictionary entry carry an optional short `senseLabel` such as "Menge" or "Arbeit". The reader shows "Ernte (Menge)" in the dialog, the word list and saved words, and it pronounces only the lemma.

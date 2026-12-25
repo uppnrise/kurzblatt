@@ -43,7 +43,7 @@ Each terms entry contains senseId, surface and occurrence. After Unicode NFC nor
 
 ### Dictionary
 
-The senseId matches the filename without its extension. Also require lemma, partOfSpeech and forms appropriate to the part of speech. Preserve the same meaning across levels. Give each required level its own body heading, one explanatory paragraph and exactly two list items containing examples. Validate the presence of a matching section for each senseId and level combination in use. Include optional word families only when the relationship is verified.
+The senseId matches the filename without its extension. Also require lemma, partOfSpeech and forms appropriate to the part of speech. Preserve the same meaning across levels. Give each required level its own body heading, one explanatory paragraph and exactly two list items containing examples. Validate the presence of a matching section for each senseId and level combination in use. Include optional word families only when the relationship is verified. An optional `senseLabel` (at most 40 characters) names the sense next to the lemma, for example "Ernte (Menge)". It does not replace the senseId and is never used for matching. Definitions and examples must end with a full stop, question mark or exclamation mark, and an example must not start with a comma.
 
 Keep the same ID when improving an explanation. Assign a new ID to a new meaning. When merging entries, keep aliases so older articles and saved lists still work. Updating a dictionary entry triggers validation of every referencing story.
 

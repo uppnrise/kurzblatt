@@ -150,3 +150,12 @@ Keep the V9 baseline in `.review/issues/YYYY-MM-DD/v9/` and place revised source
 - For a candidate press release, verify the publisher, scope, exceptions and current terms. Record the exact URL, attribution and change disclosure in `manualReuse.url`, `manualReuse.credit` and `manualReuse.changes`. Check the retrieval, adaptation and web publication permissions individually. The review window must be at most 90 days. The local indicator does not grant Git storage, model processing or release approval.
 
 For [Destatis standard publications](https://www.destatis.de/DE/Service/Impressum/copyright-allgemein.html), check sole publisher rights and article-specific terms. Name Statistisches Bundesamt (Destatis) and identify adaptations. Review third-party material, joint releases and GENESIS separately. Avoid domain-wide clearance.
+
+### Coverage hints and vocabulary format
+
+The desk compares every saved draft and headline with the selected evidence and lists what is missing or changed under the source hints: numbers, months, weekdays, restrictions such as "nur" or "mindestens", a boundary written as "nach" instead of "ab" and a dropped end point such as "bis zum Veranstaltungsende". It also asks for a second look at a headline that reports a result while the evidence describes a review. The rules and their limits are in the [editorial guidelines](superpowers/specs/2026-12-20-redaktion-design.md#v11-coverage-and-format-checks).
+
+- The hints never block approval or a release. They are derived from the evidence text, so no rule has to be written per story. A hint can be wrong when the draft says the same thing in other words.
+- An empty list means only that none of these patterns fired. Check completeness, the sense of each learning word and independent phrasing by hand.
+- The release build and the desk both reject a dictionary example that starts with a comma and a definition or example without closing punctuation. The desk also refuses to mark a story as checked with fewer than five or more than eight learning terms.
+- Add an optional `senseLabel` to a vocabulary file when one spelling has several senses. The reader shows "Ernte (Menge)" next to the lemma and reads out only the word.

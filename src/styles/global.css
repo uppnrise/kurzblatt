@@ -442,6 +442,7 @@ small {
 	margin-top: 6px;
 }
 .number {
+	flex-shrink: 0;
 	color: var(--green);
 	font:
 		600 14px "DM Sans",

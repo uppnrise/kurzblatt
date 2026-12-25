@@ -221,3 +221,16 @@ test("a labelled sense shows its label but is pronounced as the plain word", asy
 	await page.getByRole("link", { name: "Wörter", exact: true }).click();
 	await expect(page.locator("main")).toContainText("Bank (Geld)");
 });
+test("keeps the story number on one line next to a long headline", async ({
+	page,
+}) => {
+	await page.setViewportSize({ width: 390, height: 844 });
+	await page.goto("./2026/12/20/");
+	const number = page.locator(".row .number").first();
+	const before = (await number.boundingBox())!.height;
+	await page.locator(".row div").first().evaluate((el) => {
+		el.firstChild!.textContent =
+			"Ins Hallenbad Falkenried geht es nur durch den Seiteneingang und über den Mühlenweg";
+	});
+	expect((await number.boundingBox())!.height).toBeLessThanOrEqual(before + 1);
+});

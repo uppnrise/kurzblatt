@@ -181,4 +181,14 @@ Read this table as a regression record. The defects come from one review of one 
 
 The remaining gaps are semantic. A hint cannot tell that a word is defined in the wrong sense, that a headline carries no news or that a sentence is copied. A verb requirement for headlines would catch some of the headline cases. It was tried and dropped because nominal headlines are normal in the demo editions and in the guidelines.
 
-Next measurements should use independent notices that nobody has reviewed, write the expected anchors before the run and keep raw output, automatic hints, human findings and edited references in separate records.
+### V11 unseen check
+
+The first measurement on notices nobody had reviewed followed the protocol above. One agent wrote five new invented notices, a second wrote easy-German drafts in one quick pass, and a third compared drafts and notices blind to the checks and listed 22 defects. The list was frozen before the checks ran.
+
+The hints pointed at 5 of the 22 defects: three dropped numbers or restriction words, one weakened restriction and one circular definition. They missed all three severity-3 defects (a wrong sense of "werktags", "keine Gebühr" for a narrower fee rule, a headline about record spending for a figure the notice calls of limited use). They also missed changed modality ("soll höchstens" became "darf höchstens"), dropped caveats without a marker word and every headline problem. On the five drafts the number hints raised no false alarm and one restriction hint was a paraphrase.
+
+Two findings changed the code. The draft filter rejected a correct draft because the school year "2027/28" contains a slash. It now accepts that one date pattern and still rejects other slashes. The tip that asks whether a definition manages without its headword fired on 35 of 39 terms, because quick drafts open definitions with the headword. It is advisory and the blind reviewer judged one of them circular, so it carries little information. Whether to narrow it is still open.
+
+The earlier table overstates what carries over. On unseen drafts the hints found roughly one defect in four. Human review stays required.
+
+Next measurements should keep the same separation, add more notices, and use real model output from the generator instead of a stand-in.

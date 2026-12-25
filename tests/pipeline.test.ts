@@ -163,6 +163,20 @@ test("untrusted drafts reject markup, invented figures, units and certainty", ()
 	])
 		expect(parseDraft(JSON.stringify({ text: invalid }), facts)).toBeNull();
 });
+test("untrusted drafts accept a school year such as 2027/28 but no other slash", () => {
+	const facts = [
+		{ statement: "Anmeldung für das Kindergartenjahr 2027/28.", certainty: "confirmed" },
+	];
+	const ok = "Die Anmeldung gilt für das Kindergartenjahr 2027/28.";
+	expect(parseDraft(JSON.stringify({ text: ok }), facts)).toBe(ok);
+	for (const invalid of [
+		"Die Anmeldung gilt für 2027/28 und/oder 2027.",
+		"Die Anmeldung gilt für 2027/28/29.",
+		"Die Anmeldung gilt für das Jahr 2027/ab.",
+		"Die Anmeldung gilt für 2027/28 unter /pfad/datei.",
+	])
+		expect(parseDraft(JSON.stringify({ text: invalid }), facts)).toBeNull();
+});
 test("provider refuses redirects and quota errors without retry", async () => {
 	let calls = 0;
 	const provider = workers(

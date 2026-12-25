@@ -35,7 +35,8 @@ export function parseDraft(raw: string, facts: Fact[]): string | null {
 			!text.trim() ||
 			text.length > 4000 ||
 			/[<>[\]{}#`*_\\/]|\b(?:https?|javascript|data|mailto|ftp|file):|[a-z]+:(?=\S)|www\.|\p{L}\.\p{L}/iu.test(
-				text,
+				// A school year such as 2027/28 is a date, not a path.
+				text.replace(/(?<![\w/])\d{4}\/\d{2}(?![\w/])/gu, ""),
 			) ||
 			figures(text).some((value) => !known.has(value))
 		)

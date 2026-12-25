@@ -93,6 +93,7 @@ export const sourceSchema = z.strictObject({
 	}),
 });
 export type Source = z.infer<typeof sourceSchema>;
+export const termLimits = { min: 5, max: 8 } as const;
 const termSchema = z.strictObject({
 	senseId: key,
 	surface: s,
@@ -158,7 +159,7 @@ export const articleSchema = z.strictObject({
 		),
 	level: z.enum(levels),
 	factIds: ids,
-	terms: z.array(termSchema).min(5).max(8),
+	terms: z.array(termSchema).min(termLimits.min).max(termLimits.max),
 	revisions: z
 		.array(
 			z.strictObject({
@@ -194,6 +195,7 @@ const base = {
 	...version,
 	senseId: key,
 	lemma: s,
+	senseLabel: z.string().trim().min(1).max(40).optional(),
 	reference: z.strictObject({ publisher: s, url }).optional(),
 	aliases: z.array(key).optional(),
 };
@@ -229,11 +231,31 @@ const dictionary = z.discriminatedUnion("partOfSpeech", [
 type Meaning = {
 	reference?: { publisher: string; url: string };
 	lemma: string;
+	senseLabel?: string;
 	partOfSpeech: string;
 	forms: string;
 	definition: string;
 	examples: string[];
 };
+// Shared by the release build and the desk so both reject the same
+// malformed dictionary text. The messages are relative to one entry.
+export function entryFormatIssues(
+	definition: string,
+	examples: readonly string[],
+) {
+	const closed = (text: string) => /[.!?]["“”»)]?$/u.test(text.trim());
+	return [
+		...(closed(definition) ? [] : ["Erklärung · Satzzeichen am Ende fehlt."]),
+		...examples.flatMap((example, i) => [
+			...(example.trim().startsWith(",")
+				? [`Beispiel ${i + 1} · Komma am Satzanfang entfernen.`]
+				: []),
+			...(closed(example)
+				? []
+				: [`Beispiel ${i + 1} · Satzzeichen am Ende fehlt.`]),
+		]),
+	];
+}
 export type Term = z.infer<typeof termSchema> &
 	Meaning & { start: number; end: number };
 type Reading = {
@@ -394,8 +416,11 @@ export function loadContent(
 		for (const [level, text] of sections(body, file)) {
 			const m = text.match(/^([^\n]+)\n+[-*] (.+)\n[-*] (.+)$/);
 			check(m, file, level, "Eine Erklärung und genau zwei Beispiele angeben.");
+			for (const issue of entryFormatIssues(m[1], [m[2], m[3]]))
+				check(false, file, level, issue);
 			entries.set(level, {
 				lemma: d.lemma,
+				...(d.senseLabel ? { senseLabel: d.senseLabel } : {}),
 				...(d.reference ? { reference: d.reference } : {}),
 				forms,
 				partOfSpeech,

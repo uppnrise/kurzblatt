@@ -125,3 +125,82 @@ it("allows candidate material only in an explicit editorial preview", () => {
 		rmSync(dir, { recursive: true, force: true });
 	}
 });
+it("keeps a future half-year result in preview only, even in a published edition", () => {
+	const dir = mkdtempSync(join(tmpdir(), "kurzblatt-"));
+	try {
+		cpSync("tests/fixtures/demo", dir, { recursive: true });
+		const source = join(
+			dir,
+			"news/2026/12/2026-12-20-ein-bus-fuer-den-markt.md",
+		);
+		const result =
+			"Die Werkstatt in Moorwinkel hat im ersten Halbjahr 2027 insgesamt 600 Reparaturen abgeschlossen.";
+		writeFileSync(
+			source,
+			readFileSync(source, "utf8").replace(
+				"statement: ",
+				"statement: " + result + " ",
+			),
+		);
+		expect(
+			loadContent(dir, { preview: true })[0].articles[0].facts[0].statement,
+		).toContain(result);
+		expect(() => loadContent(dir)).toThrow(
+			/Zeitraum prüfen.*erste Halbjahr 2027/,
+		);
+	} finally {
+		rmSync(dir, { recursive: true, force: true });
+	}
+});
+it("passes an optional sense label from the dictionary to the reader", () => {
+	const dir = mkdtempSync(join(tmpdir(), "kurzblatt-"));
+	try {
+		cpSync("tests/fixtures/demo", dir, { recursive: true });
+		const file = join(dir, "vocabulary/m/markt-ort.md");
+		writeFileSync(
+			file,
+			readFileSync(file, "utf8").replace("lemma:", "senseLabel: Ort\nlemma:"),
+		);
+		expect(
+			loadContent(dir)[0].articles[0].terms.find(
+				(t) => t.senseId === "markt-ort",
+			)?.senseLabel,
+		).toBe("Ort");
+	} finally {
+		rmSync(dir, { recursive: true, force: true });
+	}
+});
+it("rejects dictionary examples that start with a comma", () => {
+	const dir = mkdtempSync(join(tmpdir(), "kurzblatt-"));
+	try {
+		cpSync("tests/fixtures/demo", dir, { recursive: true });
+		const file = join(dir, "vocabulary/m/markt-ort.md");
+		writeFileSync(
+			file,
+			readFileSync(file, "utf8").replace(
+				"- Am Samstag kaufe",
+				"- ,Am Samstag kaufe",
+			),
+		);
+		expect(() => loadContent(dir)).toThrow(/Beispiel 1 · Komma am Satzanfang/);
+	} finally {
+		rmSync(dir, { recursive: true, force: true });
+	}
+});
+it("rejects dictionary definitions and examples without closing punctuation", () => {
+	const dir = mkdtempSync(join(tmpdir(), "kurzblatt-"));
+	try {
+		cpSync("tests/fixtures/demo", dir, { recursive: true });
+		const file = join(dir, "vocabulary/m/markt-ort.md");
+		const source = readFileSync(file, "utf8");
+		writeFileSync(
+			file,
+			source.replace("kleinen Ständen Waren an.", "kleinen Ständen Waren an"),
+		);
+		expect(() => loadContent(dir)).toThrow(/Erklärung · Satzzeichen am Ende/);
+		writeFileSync(file, source.replace("vor dem Markt.", "vor dem Markt"));
+		expect(() => loadContent(dir)).toThrow(/Beispiel 2 · Satzzeichen am Ende/);
+	} finally {
+		rmSync(dir, { recursive: true, force: true });
+	}
+});

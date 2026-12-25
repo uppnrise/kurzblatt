@@ -1,6 +1,7 @@
 import {
 	type Article,
 	countWords,
+	entryFormatIssues,
 	termOccurrence,
 	wordLimits,
 } from "../../src/lib/content.ts";
@@ -67,6 +68,15 @@ export function vocabularyChecks(
 	for (const { surface, definition, examples } of entries) {
 		const all = [definition, ...examples];
 		if (
+			new RegExp(
+				`(?<![\\p{L}\\p{M}-])${RegExp.escape(surface)}(?![\\p{L}\\p{M}-])`,
+				"iu",
+			).test(definition)
+		)
+			tips.push(
+				`${surface} · Erklärung prüfen. Kommt sie ohne das Lernwort aus?`,
+			);
+		if (
 			all.some((s) =>
 				/\b(?:situations|something|someone|which|where|happens|things|people|means)\b/iu.test(
 					s,
@@ -85,6 +95,11 @@ export function vocabularyChecks(
 				))
 		)
 			tips.push(`${surface} · Für A2 mit vertrauten Wörtern erklären.`);
+		for (const issue of entryFormatIssues(definition, examples)) {
+			const message = `${surface} · ${issue}`;
+			tips.push(message);
+			errors.push(message);
+		}
 		for (const [i, sentence] of examples.entries()) {
 			const label = `${surface} · Beispiel ${i + 1}`;
 			const key = sentence.normalize("NFC").trim().replace(/\s+/gu, " ");

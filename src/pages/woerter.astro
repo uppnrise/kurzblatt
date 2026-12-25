@@ -24,6 +24,7 @@ import {base} from '../lib/reading';
  </template>
 </Layout>
 <script>
+ import {wordTitle} from '../lib/reading';
  import {words,remove,keep} from '../lib/words';
  import {notify,save} from '../lib/preferences';
  const list=document.getElementById('list')!;
@@ -35,7 +36,7 @@ import {base} from '../lib/reading';
   clear.hidden=!data.length;
   for (const word of data){
    const el=document.querySelector<HTMLTemplateElement>('#word')!.content.cloneNode(true) as DocumentFragment;
-   el.querySelector('h2')!.textContent=word.lemma;
+   el.querySelector('h2')!.textContent=wordTitle(word);
    el.querySelector('small')!.textContent=(['A2','B1','B2'].includes(word.level)?word.level+' · ':'')+word.forms;
    el.querySelector('p')!.textContent=word.definition;
    for(const example of word.examples){

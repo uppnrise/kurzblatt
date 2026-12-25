@@ -20,3 +20,19 @@ export function dateLabel(date: string, monthOnly = false) {
 		...(monthOnly ? {} : { day: "numeric", weekday: "long" }),
 	});
 }
+
+type LabelTerm = Pick<
+	import("./content").Term,
+	"lemma" | "senseId" | "definition" | "senseLabel"
+>;
+export function wordTitle(term: Pick<LabelTerm, "lemma" | "senseLabel">) {
+	return term.senseLabel ? `${term.lemma} (${term.senseLabel})` : term.lemma;
+}
+export function termLabel(term: LabelTerm, terms: readonly LabelTerm[]) {
+	if (term.senseLabel) return wordTitle(term);
+	return terms.some(
+		(other) => other.lemma === term.lemma && other.senseId !== term.senseId,
+	)
+		? `${term.lemma} · ${term.definition}`
+		: term.lemma;
+}

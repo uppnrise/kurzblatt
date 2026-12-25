@@ -14,6 +14,7 @@ import {
 	type Article,
 	contactMarkdown,
 	countWords,
+	termLimits,
 	wordLimits,
 } from "../../src/lib/content.ts";
 import { evidenceIssues, wordIssues } from "../../src/lib/fidelity.ts";
@@ -56,6 +57,11 @@ export function desk(
 	function immutableIssues(a: Article) {
 		return [
 			...evidenceIssues(a),
+			...(a.terms.length < termLimits.min || a.terms.length > termLimits.max
+				? [
+						`Lernwörter prüfen · ${a.terms.length} vorhanden, benötigt werden ${termLimits.min} bis ${termLimits.max}.`,
+					]
+				: []),
 			...wordIssues(a, a.terms),
 			...vocabularyChecks(a.level, a.terms).errors,
 		];

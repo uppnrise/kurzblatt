@@ -19,7 +19,10 @@ export function wordIssues(a: Evidence, terms: { surface: string }[]) {
 const undated =
 	/\b(?:am|bis(?: zum)?)\s+(?:Montag|Dienstag|Mittwoch|Donnerstag|Freitag|Samstag|Sonntag)\b(?!,?\s+(?:(?:dem|den)\s+)?\d{1,2}\.)/iu;
 export function missingDate(text: string) {
-	return undated.test(text);
+	// A recurring schedule has no single calendar date. Keep any other
+	// weekday mention in the same document available for deadline checks.
+	const recurring = /\bwerktags\s+von\s+Montag\s+bis\s+Freitag\b/giu;
+	return undated.test(text.replace(recurring, " "));
 }
 
 // Treat editor-supplied strings literally, never as regular expressions.

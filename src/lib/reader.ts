@@ -2,6 +2,7 @@ import { stop } from "./audio";
 import type { Level, Term } from "./content";
 import { notify, read, save } from "./preferences";
 
+import { termLabel, wordTitle } from "./reading";
 import { keep, remove, words } from "./words";
 
 const el = (id: string) => document.getElementById(id)!;
@@ -53,10 +54,12 @@ if (root.dataset.current === "true") {
 		});
 	}
 }
-for (const button of root.querySelectorAll<HTMLButtonElement>(".term")) {
-	const term: Term = JSON.parse(button.dataset.term!);
+const buttons = [...root.querySelectorAll<HTMLButtonElement>(".term")];
+const terms: Term[] = buttons.map((button) => JSON.parse(button.dataset.term!));
+for (const [i, button] of buttons.entries()) {
+	const term = terms[i];
 	const item = document.createElement("button");
-	item.textContent = term.lemma;
+	item.textContent = termLabel(term, terms);
 	item.onclick = () => openWord(term, item);
 	allTerms.append(item);
 	button.onclick = () => openWord(term, button);
@@ -68,7 +71,8 @@ el("terms").onclick = () => {
 function openWord(term: Term, button: HTMLElement) {
 	stop();
 	el("word-status").textContent = "";
-	el("lemma").textContent = term.lemma;
+	el("lemma").textContent = wordTitle(term);
+	el("lemma").dataset.lemma = term.lemma;
 	el("forms").textContent = term.partOfSpeech + " · " + term.forms;
 	el("meaning").textContent = term.definition;
 	const reference = el("word-reference") as HTMLAnchorElement;

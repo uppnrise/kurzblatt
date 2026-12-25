@@ -61,7 +61,7 @@ listen.onclick = () => {
 };
 stopButton.onclick = stop;
 document.getElementById("pronounce")!.onclick = () =>
-	speak(document.getElementById("lemma")!.innerText, false);
+	speak(document.getElementById("lemma")!.dataset.lemma!, false);
 window.addEventListener("pagehide", stop);
 document.addEventListener("preferences", () => {
 	if (current && current.rate !== Number(preferences.speed)) stop();

@@ -16,6 +16,9 @@ function add(parent, tag, text) {
 	parent.append(element);
 	return element;
 }
+function termTitle({ surface, senseLabel }) {
+	return senseLabel ? `${surface} (${senseLabel})` : surface;
+}
 function link(text, url) {
 	const a = add(panel, "a", `${text} ↗`);
 	a.href = url;
@@ -121,9 +124,9 @@ function start({ articles, source, demo, releases = null }) {
 			add(panel, "small", counts(old.quality));
 			advice(panel, old.quality);
 			add(panel, "h2", "Lernwörter vorher");
-			add(panel, "p", old.terms.map((t) => t.surface).join(" · "));
+			add(panel, "p", old.terms.map(termTitle).join(" · "));
 			add(panel, "h2", "Lernwörter jetzt");
-			add(panel, "p", a.terms.map((t) => t.surface).join(" · "));
+			add(panel, "p", a.terms.map(termTitle).join(" · "));
 			if (old.note) {
 				const notes = add(panel, "details", "");
 				add(notes, "summary", "Bisherige interne Notiz");
@@ -180,7 +183,7 @@ function start({ articles, source, demo, releases = null }) {
 		}
 		if (name === "terms") {
 			for (const t of a.terms) {
-				add(panel, "h2", t.surface);
+				add(panel, "h2", termTitle(t));
 				add(panel, "p", t.definition);
 				for (const example of t.examples) add(panel, "p", example);
 				add(panel, "small", t.forms);

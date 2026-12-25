@@ -179,3 +179,24 @@ test("dated desks isolate editions and reject invalid or ambiguous paths", () =>
 	])
 		expect(() => dailyDate(args)).toThrow();
 });
+test("an unreadable or incomplete word list cannot be marked checked", () => {
+	const path = mkdtempSync(join(tmpdir(), "review-"));
+	try {
+		for (const terms of [[], a.terms.slice(0, 4)]) {
+			const db = desk(path, [{ ...a, terms }]);
+			const initial = db.list()[0];
+			expect(initial.sourceBlockers.join()).toContain("Lernwörter");
+			expect(() =>
+				db.save({
+					id: a.id,
+					version: initial.version,
+					text: a.text,
+					note: "",
+					status: "checked",
+				}),
+			).toThrow(/Bitte zuerst alle Hinweise prüfen/);
+		}
+	} finally {
+		rmSync(path, { recursive: true, force: true });
+	}
+});

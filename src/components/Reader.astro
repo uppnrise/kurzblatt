@@ -1,6 +1,6 @@
 ---
 import Layout from './Layout.astro';
-import {base,dayPath,dateLabel,articleLink} from '../lib/reading';
+import {wordTitle,base,dayPath,dateLabel,articleLink} from '../lib/reading';
 import {categories,type Edition} from '../lib/content';
 import ArrowLeft from '@lucide/astro/icons/arrow-left';
 import ArrowRight from '@lucide/astro/icons/arrow-right';
@@ -44,7 +44,7 @@ const demo=article.sources.some(s=>s.sourceId==='musterblatt');
         <p class="story">{article.terms.map((t,i)=><>{article.text.slice(i?article.terms[i-1].end:0,t.start)}<button class="term" data-term={JSON.stringify(t)}>{t.surface}</button></>)}{article.text.slice(article.terms.at(-1)?.end??0)}</p>
       </div>
     {article.facts.map(f=>f.contact&&article.factIds.includes(f.id)&&<aside class="my-4 border-l-2 pl-4 text-base wrap-anywhere"><strong>Kontakt · {f.contact.recipient}</strong><p><a href={'mailto:'+f.contact.email}>{f.contact.email}</a></p><p>{f.contact.notice}</p></aside>)}
-    <noscript><details><summary>Wörter im Text</summary>{article.terms.map(t=><p><b>{t.lemma}</b> {t.definition} {t.examples.join(' ')}</p>)}</details></noscript>
+    <noscript><details><summary>Wörter im Text</summary>{article.terms.map(t=><p><b>{wordTitle(t)}</b> {t.definition} {t.examples.join(' ')}</p>)}</details></noscript>
     <div class="tools flex flex-wrap items-center">
       <button class="js action" id="listen"><Listen size={19}/><span>Anhören</span></button>
       <button class="action" id="stop" hidden>Stopp</button>

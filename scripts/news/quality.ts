@@ -5,6 +5,7 @@ import {
 	termOccurrence,
 	wordLimits,
 } from "../../src/lib/content.ts";
+import { coverageIssues, headlineHints } from "../../src/lib/coverage.ts";
 import { fidelity, wordIssues } from "../../src/lib/fidelity.ts";
 import { parseDraft } from "./model.ts";
 
@@ -309,7 +310,12 @@ export function checks(text: string, a: Story, terms: Word[]) {
 	const style = styleChecks(text, a, terms);
 	const vocabulary = vocabularyChecks(a.level, terms, text);
 	const { language } = style;
-	const source = [...fidelity(text, a), ...previousYearHints(text, a)];
+	const source = [
+		...fidelity(text, a),
+		...previousYearHints(text, a),
+		...coverageIssues(text, a),
+		...headlineHints(a),
+	];
 	const lead = a.facts.find((f) => f.core && a.factIds.includes(f.id));
 	if (a.title && lead && !lead.headlineAnyOf) {
 		if (

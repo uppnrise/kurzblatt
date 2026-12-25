@@ -4,6 +4,12 @@ import { quality } from "../scripts/news/quality.ts";
 import { loadContent } from "../src/lib/content.ts";
 
 const a = loadContent("tests/fixtures/demo")[0].articles[0];
+// These tests probe style rules with short invented sentences. Coverage
+// hints compare a draft with the evidence, so they are left out here.
+const styleTips = (...args: Parameters<typeof quality>) =>
+	quality(...args).tips.filter(
+		(tip) => !/^(?:Zahl|Monat|Wochentag|Einschränkung) fehlt · /u.test(tip),
+	);
 test("editorial rules preserve baselines, agency and level without leaking review notes", () => {
 	const p = draftPrompt({ ...a, ...{ note: "privat" } });
 	expect(JSON.parse(p).version).toBe(9.1);
@@ -15,10 +21,10 @@ test("measurement counts decimal percentages, dates and sentence boundaries", ()
 	const text =
 		"Am 4. Januar lag der Anteil bei 2,1 Prozent. Im Mai waren es 3 Prozent.";
 	expect(quality(text, a).sentences).toBe(2);
-	expect(quality(text, a).tips).toEqual([]);
+	expect(styleTips(text, a)).toEqual([]);
 	const dense = "Der Anteil stieg von 2,1 Prozent auf 3 Prozent.";
 	expect(quality(dense, a).tips.join()).toContain("Prozentangaben");
-	expect(quality(dense, { ...a, level: "B2" }).tips).toEqual([]);
+	expect(styleTips(dense, { ...a, level: "B2" })).toEqual([]);
 });
 test("advice distinguishes uncertainty and terminology from hard stops", () => {
 	const tips = quality(
@@ -109,10 +115,10 @@ test("explain scale and point changes in the article even with glossary support"
 	expect(tips).toContain("Prozentpunkte");
 	expect(tips).toContain("Billion");
 	expect(
-		quality(
+		styleTips(
 			"Prozentpunkte messen den Abstand zwischen zwei Prozentwerten. Eine Billion sind tausend Milliarden.",
 			b,
-		).tips,
+		),
 	).toEqual([]);
 });
 test("avoid implicit conditions for early learners", () => {
@@ -125,7 +131,7 @@ test("avoid implicit conditions for early learners", () => {
 			level: "B1",
 		}).tips.join(),
 	).toContain("direkt");
-	expect(quality("Alle können mitmachen.", a).tips).toEqual([]);
+	expect(styleTips("Alle können mitmachen.", a)).toEqual([]);
 });
 
 test("flag an undated event and fragmented prose, allow dated and recurring events", () => {

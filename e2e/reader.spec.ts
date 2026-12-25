@@ -183,3 +183,41 @@ test("day overview shows five fixed levels and permanent links", async ({
 	await expect(page.locator(".story-level")).toHaveText("B2");
 	await expect(page.locator(".story")).toHaveCount(1);
 });
+test("a labelled sense shows its label but is pronounced as the plain word", async ({
+	page,
+}) => {
+	await page.addInitScript(() => {
+		const spoken: string[] = [];
+		Object.assign(window, {
+			spoken,
+			SpeechSynthesisUtterance: class {
+				voice: unknown;
+				lang = "";
+				rate = 1;
+				constructor(public text: string) {}
+			},
+		});
+		Object.defineProperty(window, "speechSynthesis", {
+			value: {
+				getVoices: () => [{ localService: true, lang: "de-DE" }],
+				speak: (u: SpeechSynthesisUtterance) => spoken.push(u.text),
+				cancel: () => {},
+				pause: () => {},
+				resume: () => {},
+				paused: false,
+			},
+		});
+	});
+	await page.goto("./2026/12/20/eine-bank-zieht-um/");
+	await page.locator(".term:visible", { hasText: /^Bank$/ }).first().click();
+	const dialog = page.getByRole("dialog");
+	await expect(dialog.locator("h2")).toHaveText("Bank (Geld)");
+	await page.locator("#pronounce").click();
+	expect(
+		await page.evaluate(() => (window as unknown as { spoken: string[] }).spoken),
+	).toEqual(["Bank"]);
+	await dialog.getByText("Speichern", { exact: true }).click();
+	await page.keyboard.press("Escape");
+	await page.getByRole("link", { name: "Wörter", exact: true }).click();
+	await expect(page.locator("main")).toContainText("Bank (Geld)");
+});

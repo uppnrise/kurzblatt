@@ -2,6 +2,7 @@
 schemaVersion: 1
 senseId: bank-geld
 lemma: Bank
+senseLabel: Geld
 partOfSpeech: noun
 forms:
   article: die

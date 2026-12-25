@@ -8,7 +8,7 @@ export function fresh(published: string, cutoff: string, previous?: string) {
 
 type Fact = { statement: string; certainty: string };
 
-function figures(text: string) {
+export function figures(text: string) {
 	text = text.replace(
 		/(?<![\d.,:])[1-9]\d{0,2}(?:\.\d{3})+(?!\d|[.:]\d)/gu,
 		(value) => value.replaceAll(".", ""),

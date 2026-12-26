@@ -45,6 +45,34 @@ From D+14, eligible new runs can add only new Markdown articles and an edition t
 
 If deployment fails, retry Pages on current main without generation. For a live regression, pause, restore known-good files via a reviewed revert on main, then resume and dispatch Pages. The automated rollback test exercises a simulated deployment adapter. Real rollback requires operator action. For factual corrections, retain the original path and add a dated revision reason. For withdrawal, suspend imports, remove affected material from the archive and offline bundle, rebuild and verify links. Previously distributed copies may survive in Git history or on disconnected devices until their next successful update.
 
+## Promote a draft
+
+Drafts of `pnpm draft` are not content. To turn one into content, mark it **Geprüft** in `pnpm desk:drafts` (the desk allows that only when its checks pass), write a plan file and run `pnpm promote <folder> <n1> --plan=<plan.json>`. The plan is strict JSON:
+
+```json
+{
+  "date": "2026-12-26",
+  "generatedAt": "2026-12-26T09:00:00Z",
+  "slug": "freibad-schliesst",
+  "category": "alltag",
+  "eventKey": "freibad-lindenau",
+  "source": {
+    "sourceId": "gemeinde-lindenau",
+    "url": "https://example.org/bekanntmachung",
+    "publishedAt": "2026-12-25",
+    "accessedAt": "2026-12-26T08:00:00Z",
+    "attribution": "Name der Quelle",
+    "licenseUrl": "https://example.org/lizenz",
+    "changes": "Vereinfachter Text"
+  },
+  "senses": {
+    "Saison": { "lemma": "Saison", "partOfSpeech": "noun", "forms": { "article": "die", "gender": "feminin", "plural": "Saisons" } }
+  }
+}
+```
+
+There is one entry in `senses` for every learning word of the draft, keyed by its form in the text. Nouns need `article`, `gender` and `plural`, verbs `infinitive`, `present`, `past` and `perfect`, adjectives `base` with either `comparative` and `superlative` or a `note`, and phrases `phrase` and `usage`. The tool writes `vocabulary/<letter>/<senseId>.md` (a sense id replaces ä, ö, ü and ß by ae, oe, ue and ss), `news/YYYY/MM/<id>.md` and `editions/YYYY/MM/<date>.md`. An existing dictionary entry with the article's level is reused and its text wins. An entry without that level gets the missing section in A2, B1, B2 order. The edition is partial and unpublished until five stories exist. The source record is never written by the tool: create `sources/<sourceId>.md` with the checked rights first. Preview the result with `KURZBLATT_REVIEW=1` as described below. Release builds still require approved sources and a publication time.
+
 ## Local editorial review
 
 Prepare a complete content tree in the ignored `.review/` folder. Use `publishedAt: null` for the edition. For a historical exercise document the actual dates, missing timestamp precision and source scope. Candidate records are readable only in preview. Rejected and suspended records stay blocked. Check permission for local processing before adding material. No preview setting grants publication rights.

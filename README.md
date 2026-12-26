@@ -33,6 +33,8 @@ The command calls Cloudflare Workers AI and spends Neurons of the free tier. Onl
 
 The desk shows the open points of the generator and its claim check next to each draft. Drafts cannot be exported as Markdown: they have no source record and no dictionary entries, so they must be promoted into a proper article first. The gate issues also go to `report.md` in the draft folder.
 
+`pnpm promote <folder> <n1> --plan=<plan.json>` turns one draft that the desk has marked "Geprüft" into an article, dictionary entries and an edition file under `.review/issues/<date>/`, then loads that tree with the real loader in preview mode. The plan file holds what a generator cannot know: the source facts, and the part of speech and forms of every learning word. The source record `sources/<sourceId>.md` must already exist in the tree, created by whoever reviewed the rights. Nothing is guessed and nothing is published. See [promote a draft](docs/publication.md#promote-a-draft).
+
 ## Verify the app
 
 | Command | Purpose |

@@ -17,6 +17,7 @@
 		"desk": "node scripts/desk.ts",
 		"desk:drafts": "node scripts/desk-drafts.ts",
 		"draft": "node scripts/draft.ts",
+		"promote": "node scripts/promote.ts",
 		"pipeline": "node scripts/pipeline.ts"
 	},
 	"dependencies": {

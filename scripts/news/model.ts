@@ -134,6 +134,7 @@ export function workers(
 	token: string,
 	model: string,
 	send: typeof fetch = fetch,
+	limits: { bytes?: number; tokens?: number } = {},
 ): Provider {
 	if (
 		!/^[a-f0-9]{32}$/.test(account) ||
@@ -142,7 +143,8 @@ export function workers(
 	)
 		throw new Error("Modellkonfiguration");
 	return async (prompt, task) => {
-		if (Buffer.byteLength(prompt) > 12000) throw new Error("Eingabelimit");
+		if (Buffer.byteLength(prompt) > (limits.bytes ?? 12000))
+			throw new Error("Eingabelimit");
 		const response = await send(
 			`https://api.cloudflare.com/client/v4/accounts/${account}/ai/run/${model}`,
 			{
@@ -170,7 +172,7 @@ export function workers(
 								}
 							: undefined,
 					temperature: 0.2,
-					max_tokens: task ? 900 : 2048,
+					max_tokens: task ? 900 : (limits.tokens ?? 2048),
 				}),
 				redirect: "error",
 				signal: AbortSignal.timeout(45000),
@@ -190,7 +192,7 @@ export function workers(
 			typeof raw !== "string" ||
 			![input, output].every((n) => Number.isSafeInteger(n) && n >= 0) ||
 			(neurons !== undefined && (!Number.isFinite(neurons) || neurons < 0)) ||
-			output > (task ? 900 : 2048)
+			output > (task ? 900 : (limits.tokens ?? 2048))
 		)
 			throw new Error("Verbrauch unbekannt");
 		return {

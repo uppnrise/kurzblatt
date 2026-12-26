@@ -268,8 +268,10 @@ function start({ articles, source, demo, releases = null }) {
 		const box = $("#generator");
 		box.replaceChildren();
 		if (a.generator) {
-			add(box, "b", "Entwurf vom Generator · Belegprüfung");
-			for (const issue of a.generator.claimIssues) add(box, "div", issue);
+			add(box, "b", "Entwurf vom Generator · offene Punkte und Belegprüfung");
+			for (const open of a.generator.open) add(box, "div", open);
+			for (const issue of a.generator.claimIssues)
+				add(box, "div", `Belegprüfung · ${issue}`);
 			add(
 				box,
 				"small",

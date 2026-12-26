@@ -61,3 +61,19 @@ test("generator open points and claim issues travel with the article", () => {
 	expect(a.generator.open).toEqual(result.open);
 	expect(a.generator.claimIssues).toEqual(result.claimIssues);
 });
+test("a generator draft cannot be exported as Markdown, even when checked", () => {
+	const dir = join(mkdtempSync(join(tmpdir(), "desk-")), "d");
+	const clean = deskArticle(
+		{
+			...result,
+			text: Array(70).fill("Wort").join(" "),
+			open: [],
+			claimIssues: [],
+		},
+		{ id: "n2", notice, heading: "A2 Freibad", date: "2026-12-26" },
+	);
+	const db = desk(dir, [clean]);
+	const item = db.list()[0];
+	// the export path must refuse before it looks at status or warnings
+	expect(() => db.markdown(item.id, item.version)).toThrow("Generator");
+});

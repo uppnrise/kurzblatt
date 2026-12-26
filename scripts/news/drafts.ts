@@ -1,5 +1,11 @@
-import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import {
+	existsSync,
+	mkdirSync,
+	readdirSync,
+	readFileSync,
+	writeFileSync,
+} from "node:fs";
+import { isAbsolute, join, relative, resolve } from "node:path";
 import type { StagedResult } from "./staged.ts";
 import { deskArticle } from "./staged-articles.ts";
 
@@ -35,5 +41,37 @@ export function loadDrafts(dir: string) {
 			throw Error(`${file} ist kein gültiger Entwurf.`);
 		}
 		return deskArticle(draft.result, draft);
+	});
+}
+
+// Drafts hold real notices and edits. They may live only below <root>/.review,
+// which git ignores; "..", absolute paths elsewhere and ".review" itself fail.
+export function insideReview(root: string, folder: string) {
+	const base = resolve(root, ".review");
+	const path = resolve(root, folder || ".");
+	const rel = relative(base, path);
+	if (!folder || !rel || rel.startsWith("..") || isAbsolute(rel))
+		throw Error("Entwürfe gehören in einen Unterordner von .review/.");
+	return path;
+}
+// Resume: a finished draft is kept, but only if it belongs to the same notice.
+// Ids are positions, so an inserted or corrected notice must not inherit one.
+export function pendingNotices<
+	T extends { id: string; heading: string; notice: string },
+>(notices: T[], dir: string) {
+	return notices.filter((n) => {
+		const file = join(dir, `${n.id}.json`);
+		if (!existsSync(file)) return true;
+		let stored: Partial<Draft>;
+		try {
+			stored = JSON.parse(readFileSync(file, "utf8"));
+		} catch {
+			throw Error(`${n.id}.json ist kein gültiger Entwurf.`);
+		}
+		if (stored.notice !== n.notice || stored.heading !== n.heading)
+			throw Error(
+				`${n.id}.json gehört zu einem anderen Beleg. Anderen Ordner wählen oder den Entwurf bewusst löschen.`,
+			);
+		return false;
 	});
 }

@@ -162,6 +162,8 @@ export async function stagedDraft(
 	}
 	open.push(...dIssues.map((i) => `draft · ${i}`));
 	result.text = text;
+	// Nothing to title, explain or check: stop before spending three more stages.
+	if (!text) return result;
 
 	// 3 headline: two candidates, the one with fewer hints wins
 	let title = "";
@@ -279,4 +281,31 @@ export async function stagedDraft(
 	}
 	result.status = open.length ? "needs human" : "ok";
 	return result;
+}
+
+// The biggest prompt a notice can cause, with worst-case previous output
+// inside it. A notice that does not fit is refused before a Neuron is spent.
+export function largestPrompt(notice: string, level: Level) {
+	const [, max] = wordLimits[level];
+	const fact = {
+		id: "f1",
+		statement: notice,
+		span: notice,
+		modality: "restriction",
+	};
+	const draft = "Wort ".repeat(max).trim();
+	const cands = candidates(`${notice} ${draft}`);
+	const prompts = [
+		P.factsPrompt(notice),
+		P.factsRepair(notice, JSON.stringify([fact]), ["Problem ".repeat(30)]),
+		P.draftPrompt(level, [fact]),
+		P.draftRepair(level, [fact], draft, ["Problem ".repeat(30)]),
+		P.headlinePrompt([fact], draft),
+		P.termsPrompt(level, draft, cands),
+		P.termsRepair(level, draft, cands, "x".repeat(900), [
+			"Problem ".repeat(30),
+		]),
+		P.claimPrompt(notice, sentencesOf(draft)),
+	];
+	return Math.max(...prompts.map((p) => Buffer.byteLength(p)));
 }

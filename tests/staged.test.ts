@@ -1,6 +1,7 @@
 import { expect, test } from "vitest";
+import { PROMPT_BYTES } from "../scripts/news/budget.ts";
 import { sentencesOf } from "../scripts/news/sentence-claims.ts";
-import { stagedDraft } from "../scripts/news/staged.ts";
+import { largestPrompt, stagedDraft } from "../scripts/news/staged.ts";
 
 const notice =
 	"Das Freibad Lindenau schließt am 14. September 2026 für die Saison. Danach ist die Kasse nur samstags von 10 bis 12 Uhr geöffnet. Bereits gekaufte Zehnerkarten gelten weiter. Ob das Bad im Winter öffnet, ist noch nicht entschieden.";
@@ -202,4 +203,21 @@ test("a draft that drops a limit of the notice is an open point", async () => {
 	const r = await stagedDraft(scripted(q).ask, { notice, level: "A2" });
 	expect(r.status).toBe("needs human");
 	expect(r.open.join()).toContain("draft ·");
+});
+test("an empty draft after the repair stops the run before headline, terms and claims", async () => {
+	const empty = JSON.stringify({ text: "" });
+	const q = good();
+	q.draft = [empty, empty];
+	const s = scripted(q);
+	const r = await stagedDraft(s.ask, { notice, level: "A2" });
+	expect(s.calls).toEqual(["facts", "draft", "draft"]);
+	expect(r.status).toBe("needs human");
+	expect(r.open.join()).toContain("draft ·");
+});
+test("the largest prompt of a notice is known before any call is paid for", () => {
+	expect(largestPrompt(notice, "A2")).toBeLessThanOrEqual(PROMPT_BYTES);
+	expect(largestPrompt(notice.repeat(8), "A2")).toBeGreaterThan(PROMPT_BYTES);
+	expect(largestPrompt(notice.repeat(3), "A2")).toBeGreaterThan(
+		largestPrompt(notice, "A2"),
+	);
 });

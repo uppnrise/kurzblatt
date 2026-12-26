@@ -123,6 +123,10 @@ export function desk(
 	function markdown(id: string, version: string) {
 		const a = articles.find((item) => item.id === id);
 		if (!a) throw Error();
+		// A generator draft has no source record, no dictionary senses and carries
+		// the private notice. It must be promoted, never exported as it is.
+		if ("generator" in a)
+			throw Error("Generator-Entwürfe lassen sich nicht exportieren.");
 		const item = read(a);
 		if (
 			item.version !== version ||

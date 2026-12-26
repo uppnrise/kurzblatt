@@ -264,6 +264,20 @@ function start({ articles, source, demo, releases = null }) {
 					]
 				: []),
 		].join(" · ");
+		// Draft of the generator: the claim check is the one hint no other check gives.
+		const box = $("#generator");
+		box.replaceChildren();
+		if (a.generator) {
+			add(box, "b", "Entwurf vom Generator · Belegprüfung");
+			for (const issue of a.generator.claimIssues) add(box, "div", issue);
+			add(
+				box,
+				"small",
+				a.generator.claimIssues.length
+					? "Die Prüfung vergleicht jeden Satz mit einem Ausschnitt der Meldung. Gemeldete Sätze gegen die Meldung lesen."
+					: "Keine Meldung der Belegprüfung. Das heißt nicht, dass nichts fehlt: Weggelassene Einschränkungen findet sie nicht.",
+			);
+		}
 		$("#state").textContent = dirty() ? "In Bearbeitung" : labels[a.status];
 	}
 	function render() {

@@ -25,6 +25,12 @@ With two private draft trees, run `pnpm desk --compare` to [compare revisions](d
 
 For a new private edition, see [daily draft review](docs/publication.md#daily-draft-review). Use `pnpm desk --daily` to review the latest unpublished edition under `.review/daily/` independently of earlier exercises. Use `pnpm desk --daily=YYYY-MM-DD` for an isolated review in `.review/issues/YYYY-MM-DD/` on port 4351.
 
+## Draft from a notice
+
+`pnpm draft <notices.md>` turns reviewed notices into drafts for the desk and `pnpm desk:drafts <folder>` opens them on port 4346. A notices file has one heading per story that starts with its level, for example `## B1 Kasse zieht um`, followed by the notice text. The generator extracts facts that quote the notice, writes the text, picks a headline and learning words and then checks every sentence against a quoted span of the notice. The result is a draft that always needs an editor. Measured on invented notices, none was publishable without edits, so treat it as a first draft. See [the trial notes](docs/editorial-trials.md) for the numbers.
+
+The command calls Cloudflare Workers AI and spends Neurons of the free tier. Set `TRIAL_UTC` to today's UTC date and `TRIAL_REMAINING` to the whole Neurons left today from the dashboard. It stops at 80 percent of that figure, writes a ledger under `.review/trials/` and refuses to run twice at once. Drafts and the ledger stay under the ignored `.review/` folder. Add `CF_ACCOUNT` and `WORKERS_AI_TOKEN` to `.env.local` and run `node --env-file=.env.local scripts/draft.ts <notices.md>`.
+
 ## Verify the app
 
 | Command | Purpose |
@@ -39,7 +45,7 @@ Browser tests use the fictional dataset. Once production content exists, run `KU
 
 ## Release status
 
-The [publication runbook](docs/publication.md) describes the source contract, pilot approval workflow and deployment gates. The current generator accepts reviewed structured facts and existing vocabulary. It does not convert arbitrary news feeds into fact sheets. Before a live pilot, verify source rights, prepare a real input adapter or editorial queue, check the free AI budget and replace preview-only operator information. Keep credentials outside Git. See the [measured results](docs/editorial-trials.md). The [local model trials](docs/publication.md#local-measured-trials) measure usage on fictional stories and test German vocabulary and review after drafting. Production costs, language-level accuracy, physical device installation and deployment remain unverified.
+The [publication runbook](docs/publication.md) describes the source contract, pilot approval workflow and deployment gates. The production generator accepts reviewed structured facts and existing vocabulary and does not convert arbitrary news feeds into fact sheets. For single reviewed notices, `pnpm draft` produces desk drafts, which still need an editor and a dictionary entry per learning word before they can become an edition. Before a live pilot, verify source rights, prepare a real input adapter or editorial queue, check the free AI budget and replace preview-only operator information. Keep credentials outside Git. See the [measured results](docs/editorial-trials.md). The [local model trials](docs/publication.md#local-measured-trials) measure usage on fictional stories and test German vocabulary and review after drafting. Production costs, language-level accuracy, physical device installation and deployment remain unverified.
 
 ## Where to start
 

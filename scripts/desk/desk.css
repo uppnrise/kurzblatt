@@ -224,6 +224,17 @@ footer {
 #error {
 	color: #943b1e;
 }
+#generator:not(:empty) {
+	padding: 12px;
+	margin-top: 12px;
+	background: #eef3f7;
+	border: 1px solid var(--line);
+}
+#generator div,
+#generator small {
+	display: block;
+	margin-top: 6px;
+}
 #warnings:not(:empty) {
 	padding: 12px;
 	background: #fff0df;
